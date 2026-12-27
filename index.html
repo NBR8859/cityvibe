@@ -3,193 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#fdf4f6" />
   <title>CityVibe</title>
   <style>
-    :root {
-      --bg: #fdf4f6;
-      --card: #fffaf7;
-      --surface: #ffffff;
-      --border: #ecd9df;
-      --ink: #2b2630;
-      --muted: #6f6678;
-      --accent: #ff85a1;
-      --accent-border: #e06584;
-      --gold: #ffd166;
-      --gold-border: #e2b340;
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      touch-action: manipulation;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: calc(8px + env(safe-area-inset-top)) 12px 10px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 2px solid var(--border);
-    }
-    .fila {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-    .fila::-webkit-scrollbar { display: none; }
-    .pill, button {
-      flex: 0 0 auto;
-      min-height: 40px;
-      border: 1.5px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-    }
-    .pill { cursor: default; background: var(--surface); }
-    button:active:not(:disabled) { transform: scale(0.97); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.activo { background: var(--accent); color: #fff; border-color: var(--accent-border); }
-    button.amarillo { background: var(--gold); border-color: var(--gold-border); color: var(--ink); }
-
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 10px 12px calc(84px + env(safe-area-inset-bottom));
-      display: grid;
-      gap: 10px;
-    }
-    .visor {
-      position: relative;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-    }
-    .visor img {
-      width: 100%;
-      height: clamp(210px, 38dvh, 430px);
-      object-fit: cover;
-      display: block;
-    }
-    .barra {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 4px;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    @media (min-width: 720px) {
-      .barra { grid-template-columns: 1.5fr auto auto; align-items: center; }
-    }
-    .panel {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      display: grid;
-      gap: 10px;
-    }
-    .sep { color: var(--muted); font-size: 12px; padding: 0 2px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 8px;
-    }
-    @media (min-width: 640px) {
-      .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-    }
-    .card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card h4 { margin: 0 0 4px; font-size: 14px; line-height: 1.25; }
-    .meta { font-size: 12px; color: var(--muted); line-height: 1.35; }
-    .pie {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    .pie button { min-height: 36px; padding: 6px 12px; }
-
-    .nav-movil {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 20;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(8px);
-      border-top: 2px solid var(--border);
-    }
-    .nav-movil button { min-height: 44px; padding: 6px 4px; font-size: 12px; }
-    @media (min-width: 820px) {
-      .nav-movil { display: none; }
-      main { padding-bottom: 32px; }
-    }
-
-    .aviso {
-      position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: calc(72px + env(safe-area-inset-bottom));
-      z-index: 30;
-      margin: 0 auto;
-      max-width: 420px;
-      background: var(--ink);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      text-align: center;
-      display: none;
-    }
-    @media (min-width: 820px) {
-      .aviso { left: auto; right: 16px; bottom: 16px; text-align: left; }
-    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #fdf4f6; color: #2b2630; touch-action: manipulation; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 10px 14px; background: #fff; border-bottom: 2px solid #ecd9df; position: sticky; top: 0; z-index: 10; }
+    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill, button { border: 1.5px solid #ecd9df; background: #fffaf7; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 40px; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.activo { background: #ff85a1; color: #fff; border-color: #e06584; }
+    button.amarillo { background: #ffd166; border-color: #e2b340; }
+    main { max-width: 1180px; margin: 14px auto; padding: 0 12px 76px; display: grid; gap: 12px; }
+    .visor { background: #fff; border: 2px solid #ecd9df; border-radius: 16px; overflow: hidden; }
+    .visor img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .barra { background: #fff; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
+    .panel { background: #fff; border: 1.5px solid #ecd9df; border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .card { background: #fffaf7; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .card h4 { margin: 0 0 4px; font-size: 14px; }
+    .meta { font-size: 12px; color: #6f6678; }
+    .pie { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .nav-movil { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid #ecd9df; }
+    .aviso { position: fixed; bottom: 72px; right: 14px; background: #2b2630; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; display: none; z-index: 30; }
   </style>
 </head>
 <body>
   <header>
     <div class="fila">
-      <span class="pill" id="uiNivel">Nivel 1/100</span>
+      <span class="pill" id="uiNivel">Nivel 1</span>
       <span class="pill" id="uiXP">XP 0/100</span>
       <span class="pill" id="uiDinero">$5.000</span>
       <span class="pill" id="uiGemas">💎 50</span>
@@ -219,7 +60,7 @@
         <button id="mPedidos" onclick="setMenu('pedidos')">Pedidos</button>
         <button id="mMuebles" onclick="setMenu('muebles')">Muebles</button>
         <button id="mAlmacen" onclick="setMenu('almacen')">Almacén</button>
-        <span class="sep">|</span>
+        <span class="meta">|</span>
         <button id="tModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
         <button id="tPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
       </div>
@@ -227,7 +68,7 @@
     </section>
   </main>
 
-  <nav class="nav-movil" aria-label="Menú principal">
+  <nav class="nav-movil">
     <button id="nmTienda" onclick="setMenu('tienda')">Tienda</button>
     <button id="nmPedidos" onclick="setMenu('pedidos')">Pedidos</button>
     <button id="nmMuebles" onclick="setMenu('muebles')">Muebles</button>
@@ -238,8 +79,6 @@
 
   <script>
     const KEY = 'cityvibe_v4';
-    const NIVEL_MAX = 100;
-
     const VISTAS = {
       dos: ['./tienda-2-plantas.jpg', './tienda.jpg'],
       moda: ['./planta-0-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
@@ -287,7 +126,6 @@
     try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 
     let ultimaListaImg = '';
-    function xpNecesaria(nivel) { return 100 + (nivel - 1) * 15; }
     function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
     function aviso(msg) {
       const el = document.getElementById('aviso');
@@ -295,15 +133,10 @@
       clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2200);
     }
     function subirXP(n) {
-      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = xpNecesaria(NIVEL_MAX); return; }
+      if (s.nivel >= 100) return;
       s.xp += n;
-      while (s.nivel < NIVEL_MAX && s.xp >= xpNecesaria(s.nivel)) {
-        s.xp -= xpNecesaria(s.nivel);
-        s.nivel++;
-        s.gemas += 5;
-        aviso(s.nivel >= NIVEL_MAX ? '¡Nivel 100! Electrónica desbloqueada' : '¡Nivel ' + s.nivel + '!');
-      }
-      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = xpNecesaria(NIVEL_MAX); }
+      while (s.xp >= 100 && s.nivel < 100) { s.xp -= 100; s.nivel++; s.gemas += 5; aviso('¡Nivel ' + s.nivel + '!'); }
+      if (s.nivel >= 100) s.xp = 100;
     }
     function ponerImg(lista) {
       const firma = lista.join('|');
@@ -358,9 +191,8 @@
     }
 
     function render() {
-      const reqXP = xpNecesaria(s.nivel);
-      document.getElementById('uiNivel').textContent = 'Nivel ' + s.nivel + '/' + NIVEL_MAX;
-      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/' + reqXP;
+      document.getElementById('uiNivel').textContent = 'Nivel ' + s.nivel;
+      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
       document.getElementById('uiDinero').textContent = '$' + s.dinero.toLocaleString('es-ES');
       document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
 
@@ -377,7 +209,7 @@
 
       document.getElementById('tModa').classList.toggle('activo', s.planta === 'moda');
       document.getElementById('tPerf').classList.toggle('activo', s.planta === 'perfumeria');
-      document.getElementById('uiMeta').textContent = s.nivel >= NIVEL_MAX ? '¡Nivel 100! Electrónica lista' : 'Meta Nivel 100: Electrónica';
+      document.getElementById('uiMeta').textContent = s.nivel >= 100 ? '¡Nivel 100! Electrónica lista' : 'Meta Nivel 100: Electrónica';
 
       const imgKey = s.menu === 'muebles'
         ? (s.planta === 'moda' ? './muebles-moda.jpg' : './muebles-perfumeria.jpg')
@@ -413,62 +245,4 @@
           const [nom, pack, req, coste, seg, venta] = it;
           const st = s.stock[s.planta + '_' + nom] || 0;
           const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b> · Niv ' + req + '</div></div><div class="pie"><span>$' + coste + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
-          grid.appendChild(d);
-        });
-      } else if (s.menu === 'muebles') {
-        MUEBLES[s.planta].forEach((it, i) => {
-          const [nom, req, cd, cg, ef] = it;
-          const cant = s.muebles[s.planta + '_' + nom] || 0;
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">' + ef + ' · Tienes: <b>' + cant + '</b> · Niv ' + req + '</div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprar(' + i + ')">Comprar</button></div>';
-          grid.appendChild(d);
-        });
-      } else {
-        const items = Object.entries(s.stock).filter(([, c]) => c > 0);
-        if (!items.length) {
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Haz un pedido en <b>Pedidos</b> y espera a que llegue el camión.</div>';
-          grid.appendChild(d);
-        } else {
-          items.forEach(([k, c]) => {
-            const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            const d = document.createElement('div'); d.className = 'card';
-            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Unidades listas: <b>' + c + '</b></div></div><div class="pie"><button class="amarillo" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
-            grid.appendChild(d);
-          });
-        }
-      }
-    }
-
-    setInterval(() => {
-      const ahora = Date.now();
-      let cambio = false;
-      s.entregas = s.entregas.filter(e => {
-        if (e.fin <= ahora) {
-          const k = e.planta + '_' + e.nom;
-          s.stock[k] = (s.stock[k] || 0) + e.pack;
-          subirXP(10);
-          aviso('Llegó el camión: +' + e.pack + ' ' + e.nom + ' (en Almacén)');
-          cambio = true;
-          return false;
-        }
-        return true;
-      });
-      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
-      if (keys.length && Math.random() < 0.25) {
-        const k = keys[Math.floor(Math.random() * keys.length)];
-        const idx = k.indexOf('_');
-        const pl = k.slice(0, idx);
-        const nom = k.slice(idx + 1);
-        const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
-        s.stock[k]--; s.dinero += p ? p[5] : 90; subirXP(5); cambio = true;
-      }
-      if (cambio) guardar();
-      render();
-    }, 1000);
-
-    render();
-  </script>
-</body>
-</html>
+          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b> · Niv ' + req + '</div></div><div class="pie"><span>$' + coste + '</span><button
