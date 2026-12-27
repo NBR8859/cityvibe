@@ -13,8 +13,9 @@
     button.amarillo { background: #ffd166; border-color: #e2b340; }
     main { max-width: 1180px; margin: 14px auto; padding: 0 12px 32px; display: grid; gap: 12px; }
     .visor { background: #fff; border: 2px solid #ecd9df; border-radius: 16px; overflow: hidden; }
-    .visor img { width: 100%; max-height: 580px; object-fit: cover; display: block; }
+    .visor img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
     .barra { background: #fff; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
+    .panel { background: #fff; border: 1.5px solid #ecd9df; border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
     .card { background: #fffaf7; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .card h4 { margin: 0 0 4px; font-size: 14px; }
@@ -42,7 +43,7 @@
 
   <main>
     <div class="visor">
-      <img id="imgJuego" src="./tienda.jpg" alt="CityVibe" />
+      <img id="imgJuego" src="./tienda-2-plantas.jpg" alt="CityVibe" />
     </div>
 
     <div class="barra">
@@ -51,25 +52,23 @@
       <span id="uiMeta">Meta Nivel 100: Electrónica</span>
     </div>
 
-    <div class="fila">
-      <button id="tModa" class="activo" onclick="setPlanta('moda')">Planta 0: Moda</button>
-      <button id="tPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
-    </div>
-
-    <div class="grid" id="grid"></div>
+    <section class="panel">
+      <div class="fila">
+        <button id="tModa" class="activo" onclick="setPlanta('moda')">Planta 0: Moda</button>
+        <button id="tPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
+        <span class="meta" id="uiTituloMenu">Catálogo de pedidos</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
   </main>
 
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v2';
-    const IMGS = {
+    const KEY = 'cityvibe_v3';
+    const VISTAS = {
       dos: ['./tienda-2-plantas.jpg', './tienda.jpg'],
-      moda: ['./planta-0-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
-      pedidos_moda: ['./pedidos-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
-      muebles_moda: ['./muebles-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
-      pedidos_perfumeria: ['./pedidos-perfumeria.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
-      muebles_perfumeria: ['./muebles-perfumeria.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+      moda: ['./planta-0-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
     const PEDIDOS = {
@@ -171,9 +170,10 @@
       document.getElementById('tModa').classList.toggle('activo', s.planta === 'moda');
       document.getElementById('tPerf').classList.toggle('activo', s.planta === 'perfumeria');
       document.getElementById('uiMeta').textContent = s.nivel >= 100 ? '¡Nivel 100! Electrónica lista' : 'Meta Nivel 100: Electrónica';
+      document.getElementById('uiTituloMenu').textContent =
+        (s.menu === 'pedidos' ? 'Pedidos' : 'Muebles') + ' · ' + (s.planta === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería');
 
-      const clave = s.menu === 'pedidos' ? 'pedidos_' + s.planta : (s.menu === 'muebles' ? 'muebles_' + s.planta : s.vista);
-      ponerImg(IMGS[clave] || IMGS.dos);
+      ponerImg(VISTAS[s.vista] || VISTAS.dos);
 
       const ahora = Date.now();
       document.getElementById('uiCamion').textContent = s.entregas.length
