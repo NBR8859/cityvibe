@@ -12,6 +12,18 @@
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .escena img.fondo { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
+    /* Tapar el texto "CityVibe" del fondo en la parte superior central si aparece en la imagen */
+    .tapa-logo {
+      position: fixed;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: clamp(140px, 28vw, 240px);
+      height: clamp(46px, 8vh, 72px);
+      z-index: 12;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(235, 228, 220, 0.96) 0%, rgba(235, 228, 220, 0.85) 65%, rgba(235, 228, 220, 0) 100%);
+    }
+
     .camion-anim {
       position: absolute; z-index: 16; pointer-events: none;
       left: -18%; top: 20%;
@@ -66,19 +78,26 @@
     .cliente-1 .sprite-cliente-crop img { width: 320%; height: 112%; left: -107%; top: -8%; }
     .cliente-2 .sprite-cliente-crop img { width: 325%; height: 112%; left: -214%; top: -4%; }
 
-    .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.44s ease-in-out infinite; }
-    .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.44s ease-in-out infinite; }
+    /* Movimientos de caminar más naturales (balanceo suave + paso) */
+    .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
     .personaje.parado .sprite-cliente-crop { animation: respirarDer 2.8s ease-in-out infinite; }
     .personaje.parado.izq .sprite-cliente-crop { animation: respirarIzq 2.8s ease-in-out infinite; }
     .cajera.parado .sprite-cajera { animation: respirarCajera 3s ease-in-out infinite; }
 
     @keyframes andarDer {
-      0%, 100% { transform: translateY(0) rotate(-2.5deg) scaleX(1); }
-      50% { transform: translateY(-6px) rotate(2.5deg) scaleX(1); }
+      0%   { transform: translateY(0px) rotate(-3deg) scaleX(1) scaleY(1); }
+      25%  { transform: translateY(-5px) rotate(0deg) scaleX(1) scaleY(1.02); }
+      50%  { transform: translateY(0px) rotate(3deg) scaleX(1) scaleY(0.98); }
+      75%  { transform: translateY(-5px) rotate(0deg) scaleX(1) scaleY(1.02); }
+      100% { transform: translateY(0px) rotate(-3deg) scaleX(1) scaleY(1); }
     }
     @keyframes andarIzq {
-      0%, 100% { transform: translateY(0) rotate(2.5deg) scaleX(-1); }
-      50% { transform: translateY(-6px) rotate(-2.5deg) scaleX(-1); }
+      0%   { transform: translateY(0px) rotate(3deg) scaleX(-1) scaleY(1); }
+      25%  { transform: translateY(-5px) rotate(0deg) scaleX(-1) scaleY(1.02); }
+      50%  { transform: translateY(0px) rotate(-3deg) scaleX(-1) scaleY(0.98); }
+      75%  { transform: translateY(-5px) rotate(0deg) scaleX(-1) scaleY(1.02); }
+      100% { transform: translateY(0px) rotate(3deg) scaleX(-1) scaleY(1); }
     }
     @keyframes respirarDer {
       0%, 100% { transform: scaleY(1) scaleX(1); }
@@ -211,6 +230,7 @@
   <div class="app">
     <div class="escena" id="escena">
       <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=25" alt="Tienda Planta 0: Moda">
+      <div class="tapa-logo"></div>
       <div class="camion-anim" id="camionAnim">🚚 <span id="camionTexto">Pedido en camino</span></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
     </div>
@@ -321,20 +341,22 @@
       ]
     };
 
+    /* Puntos de entrada, recorrido amplio por toda la tienda y salida */
     const SPAWN_PUNTOS = [
       [8, 86], [14, 92], [20, 88]
     ];
     const PUERTA_FUERA = [28, 76];
     const PUERTA_DENTRO = [34, 67];
     const PUNTOS_INTERIOR = [
-      [40, 61], [48, 56], [53, 52], [44, 50], [38, 55], [46, 62]
+      [35, 58], [41, 63], [48, 59], [54, 54], [49, 48], [43, 52],
+      [37, 50], [45, 56], [52, 60], [39, 66], [46, 45], [56, 58]
     ];
     const MOSTRADOR = [41, 47];
 
     const CLIENTES = [
-      { id: 0, x: 8,  y: 86, tx: 8,  ty: 86, dir: 'der', estado: 'fuera', esperaHasta: 600,  cola: [], el: null, vaAComprar: false, llegoMostrador: false },
-      { id: 1, x: 14, y: 92, tx: 14, ty: 92, dir: 'der', estado: 'fuera', esperaHasta: 2800, cola: [], el: null, vaAComprar: false, llegoMostrador: false },
-      { id: 2, x: 20, y: 88, tx: 20, ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 5200, cola: [], el: null, vaAComprar: false, llegoMostrador: false }
+      { id: 0, x: 8,  y: 86, tx: 8,  ty: 86, dir: 'der', estado: 'fuera', esperaHasta: 500,  cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 10.5 },
+      { id: 1, x: 14, y: 92, tx: 14, ty: 92, dir: 'der', estado: 'fuera', esperaHasta: 2400, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 12.2 },
+      { id: 2, x: 20, y: 88, tx: 20, ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 4600, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.2 }
     ];
 
     const base = () => ({
@@ -462,11 +484,16 @@
       c.el.style.zIndex = String(Math.round(c.y));
       c.el.className = 'personaje cliente-' + c.id + ' parado der';
 
-      const pasos = 2 + Math.floor(Math.random() * 2);
+      const pasos = 3 + Math.floor(Math.random() * 3);
       const cola = [PUERTA_FUERA, PUERTA_DENTRO];
+      let ultimoIdx = -1;
       for (let i = 0; i < pasos; i++) {
-        cola.push(PUNTOS_INTERIOR[Math.floor(Math.random() * PUNTOS_INTERIOR.length)]);
+        let idx;
+        do { idx = Math.floor(Math.random() * PUNTOS_INTERIOR.length); } while (idx === ultimoIdx);
+        ultimoIdx = idx;
+        cola.push(PUNTOS_INTERIOR[idx]);
       }
+
       const hayStock = Object.values(s.stock).some(v => v > 0);
       if (hayStock) {
         cola.push(MOSTRADOR);
@@ -520,7 +547,7 @@
             if (!c.cola.length) {
               c.estado = 'fuera';
               c.el.className = 'personaje cliente-' + c.id + ' parado oculto ' + c.dir;
-              c.esperaHasta = now + 2600 + Math.random() * 3400;
+              c.esperaHasta = now + 2400 + Math.random() * 3200;
               return;
             }
             const [nx, ny] = c.cola.shift();
@@ -534,12 +561,12 @@
         const dx = c.tx - c.x;
         const dy = c.ty - c.y;
         const dist = Math.hypot(dx, dy);
-        const speed = 11.5;
+        const speed = c.speed;
 
         if (dist <= speed * dt) {
           c.x = c.tx; c.y = c.ty;
           c.estado = 'pausa';
-          c.esperaHasta = now + (c.llegoMostrador ? 1200 : (!c.cola.length ? 300 : 500 + Math.random() * 800));
+          c.esperaHasta = now + (c.llegoMostrador ? 1100 : (!c.cola.length ? 300 : 450 + Math.random() * 900));
         } else {
           c.x += (dx / dist) * speed * dt;
           c.y += (dy / dist) * speed * dt;
