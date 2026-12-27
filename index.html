@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>CityVibe</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,72 +30,59 @@
       100% { left: -14%; top: 48%; transform: scale(0.9); }
     }
 
-    /* CAJERA Y CLIENTES MÁS GRANDES Y CON MOVIMIENTO REAL */
+    /* CAJERA Y CLIENTES SIN CARTELES, CON ANDAR MÁS NATURAL */
     .capa-personajes { position: absolute; inset: 0; z-index: 14; pointer-events: none; overflow: hidden; }
     .personaje {
       position: absolute; transform: translate(-50%, -100%);
       display: flex; flex-direction: column; align-items: center;
-      transition: left 2.4s cubic-bezier(0.42, 0, 0.58, 1), top 2.4s cubic-bezier(0.42, 0, 0.58, 1);
+      transition: left 3.1s linear, top 3.1s linear;
       will-change: left, top;
     }
-    .etiqueta-pj {
-      background: rgba(255,255,255,0.96); border: 1.5px solid #e06584; color: #2b2630;
-      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-      white-space: nowrap; margin-bottom: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.22);
-    }
-    .cajera .etiqueta-pj { border-color: #d9a72a; background: #fff4d1; }
-
     .sprite-wrap {
       position: relative;
       display: flex; flex-direction: column; align-items: center;
     }
     .icono-pj {
-      font-size: clamp(44px, 7vw, 60px);
+      font-size: clamp(46px, 7.2vw, 62px);
       line-height: 1;
       display: inline-block;
       transform-origin: bottom center;
       filter: drop-shadow(0 4px 5px rgba(0,0,0,0.28));
     }
     .sombra-pj {
-      width: 34px; height: 10px;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0) 72%);
+      width: 36px; height: 10px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0) 72%);
       border-radius: 50%;
       margin-top: -6px;
+      transition: transform 0.28s ease-in-out;
     }
 
-    /* Animación al caminar (rebote + ligero balanceo) */
-    .personaje.caminando .icono-pj {
-      animation: pasoReal 0.52s ease-in-out infinite;
-    }
-    .personaje.caminando.izq .icono-pj {
-      animation: pasoRealIzq 0.52s ease-in-out infinite;
-    }
-    .personaje.parado.izq .icono-pj {
-      transform: scaleX(-1);
-    }
-    /* Respiración suave cuando están parados */
-    .personaje.parado .icono-pj {
-      animation: respirar 2.6s ease-in-out infinite;
-    }
-    .personaje.parado.izq .icono-pj {
-      animation: respirarIzq 2.6s ease-in-out infinite;
-    }
+    .personaje.caminando .icono-pj { animation: andarDer 0.44s ease-in-out infinite; }
+    .personaje.caminando.izq .icono-pj { animation: andarIzq 0.44s ease-in-out infinite; }
+    .personaje.caminando .sombra-pj { animation: sombraPaso 0.44s ease-in-out infinite; }
 
-    @keyframes pasoReal {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-7px) rotate(3deg); }
+    .personaje.parado .icono-pj { animation: respirarDer 2.8s ease-in-out infinite; }
+    .personaje.parado.izq .icono-pj { animation: respirarIzq 2.8s ease-in-out infinite; }
+
+    @keyframes andarDer {
+      0%, 100% { transform: translateY(0) rotate(-2.5deg) scaleX(1); }
+      50% { transform: translateY(-6px) rotate(2.5deg) scaleX(1); }
     }
-    @keyframes pasoRealIzq {
-      0%, 100% { transform: scaleX(-1) translateY(0) rotate(-3deg); }
-      50% { transform: scaleX(-1) translateY(-7px) rotate(3deg); }
+    @keyframes andarIzq {
+      0%, 100% { transform: translateY(0) rotate(2.5deg) scaleX(-1); }
+      50% { transform: translateY(-6px) rotate(-2.5deg) scaleX(-1); }
     }
-    @keyframes respirar {
-      0%, 100% { transform: scaleY(1); }
-      50% { transform: scaleY(1.03); }
+    @keyframes sombraPaso {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(0.78); opacity: 0.55; }
+    }
+    @keyframes respirarDer {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.025) scaleX(1); }
     }
     @keyframes respirarIzq {
-      0%, 100% { transform: scaleX(-1) scaleY(1); }
-      50% { transform: scaleX(-1) scaleY(1.03); }
+      0%, 100% { transform: scaleY(1) scaleX(-1); }
+      50% { transform: scaleY(1.025) scaleX(-1); }
     }
 
     .hud-top {
@@ -215,7 +202,7 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img class="fondo" id="imgJuego" src="./modelonivel0.jpg" alt="Tienda Planta 0: Moda" />
+      <img class="fondo" id="imgJuego" src="./modelonivel0.jpg" alt="Tienda Planta 0: Moda">
       <div class="camion-anim" id="camionAnim">🚚 <span id="camionTexto">Pedido en camino</span></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
     </div>
@@ -278,7 +265,7 @@
         </div>
         <button class="btn-cerrar" onclick="cerrarModal()">✕ Cerrar</button>
       </div>
-      <img id="bannerArte" class="banner-arte" src="./pedidos-moda.jpg" alt="Catálogo" />
+      <img id="bannerArte" class="banner-arte" src="./pedidos-moda.jpg" alt="Catálogo">
       <div class="modal-body">
         <div class="grid" id="gridModal"></div>
       </div>
@@ -288,7 +275,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v15';
+    const KEY = 'cityvibe_v16';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -326,14 +313,23 @@
       ]
     };
 
-    const PUNTOS_TIENDA = [
-      [34, 62, 'Mirando'], [42, 56, 'Viendo ropa'], [49, 51, '¿Hay talla?'],
-      [39, 49, 'Mirando'], [30, 69, 'Entrando'], [45, 61, 'Para comprar']
+    /* Trayectos por el suelo del local (X%, Y%) */
+    const RUTAS_CLIENTES = [
+      [
+        [33, 68], [38, 61], [45, 56], [51, 52], [44, 49], [37, 54], [32, 64]
+      ],
+      [
+        [52, 54], [46, 59], [40, 64], [35, 67], [42, 53], [49, 50], [54, 57]
+      ],
+      [
+        [29, 71], [36, 65], [43, 58], [48, 53], [41, 48], [35, 56], [30, 67]
+      ]
     ];
+
     const CLIENTES = [
-      { id: 0, icon: '🧍‍♀️', paso: 0, x: 34, y: 62, dir: 'der', caminando: false },
-      { id: 1, icon: '🧍‍♂️', paso: 2, x: 49, y: 51, dir: 'izq', caminando: false },
-      { id: 2, icon: '🚶‍♀️', paso: 4, x: 30, y: 69, dir: 'der', caminando: false }
+      { id: 0, icon: '🧍‍♀️', idx: 0, x: 33, y: 68, dir: 'der', ocupada: false },
+      { id: 1, icon: '🧍‍♂️', idx: 0, x: 52, y: 54, dir: 'izq', ocupada: false },
+      { id: 2, icon: '🚶‍♀️', idx: 0, x: 29, y: 71, dir: 'der', ocupada: false }
     ];
 
     const base = () => ({
@@ -433,53 +429,50 @@
 
     function initPersonajes() {
       const capa = document.getElementById('capaPersonajes');
-      let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:45%">' +
-        '<span class="etiqueta-pj" id="lblCajera">Cajera · Lista</span>' +
+      let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:45%;z-index:12">' +
         '<div class="sprite-wrap"><span class="icono-pj">👩‍💼</span><div class="sombra-pj"></div></div>' +
         '</div>';
 
       CLIENTES.forEach(c => {
-        html += '<div class="personaje parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%">' +
-          '<span class="etiqueta-pj" id="lbl_' + c.id + '">Mirando</span>' +
+        html += '<div class="personaje parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap"><span class="icono-pj">' + c.icon + '</span><div class="sombra-pj"></div></div>' +
           '</div>';
       });
       capa.innerHTML = html;
     }
 
-    function actualizarEtiquetasPersonajes() {
-      const hayStock = Object.values(s.stock).some(c => c > 0);
-      const lblC = document.getElementById('lblCajera');
-      if (lblC) lblC.textContent = hayStock ? 'Cajera · Cobrando' : 'Cajera · Lista';
-      CLIENTES.forEach(c => {
-        const lbl = document.getElementById('lbl_' + c.id);
-        if (!lbl) return;
-        const [, , txt] = PUNTOS_TIENDA[c.paso % PUNTOS_TIENDA.length];
-        lbl.textContent = c.caminando ? 'Caminando...' : (hayStock ? (c.paso % 2 === 0 ? 'Para comprar' : 'Mirando') : txt);
-      });
-    }
+    function pasoCliente(c) {
+      if (c.ocupada) return;
+      const el = document.getElementById('pj_' + c.id);
+      if (!el) return;
 
-    function moverClientes() {
-      CLIENTES.forEach(c => {
-        const el = document.getElementById('pj_' + c.id);
-        if (!el) return;
-        c.paso++;
-        const [nx, ny] = PUNTOS_TIENDA[c.paso % PUNTOS_TIENDA.length];
-        c.dir = nx < c.x ? 'izq' : 'der';
-        c.x = nx; c.y = ny;
-        c.caminando = true;
-        el.className = 'personaje caminando ' + c.dir;
-        el.style.left = nx + '%';
-        el.style.top = ny + '%';
-        actualizarEtiquetasPersonajes();
+      const ruta = RUTAS_CLIENTES[c.id];
+      c.idx = (c.idx + 1) % ruta.length;
+      const [nx, ny] = ruta[c.idx];
+      const dx = nx - c.x;
+      const dy = ny - c.y;
+      const dist = Math.hypot(dx, dy);
+      const durMs = Math.max(1600, Math.min(3600, Math.round(dist * 155)));
 
-        /* Se detiene al llegar para simular que mira ropa */
+      c.dir = dx < -0.5 ? 'izq' : 'der';
+      c.x = nx;
+      c.y = ny;
+      c.ocupada = true;
+
+      el.style.transition = 'left ' + durMs + 'ms linear, top ' + durMs + 'ms linear';
+      el.style.zIndex = String(Math.round(ny));
+      el.className = 'personaje caminando ' + c.dir;
+      el.style.left = nx + '%';
+      el.style.top = ny + '%';
+
+      setTimeout(() => {
+        el.className = 'personaje parado ' + c.dir;
+        const pausa = 700 + Math.random() * 1400;
         setTimeout(() => {
-          c.caminando = false;
-          el.className = 'personaje parado ' + c.dir;
-          actualizarEtiquetasPersonajes();
-        }, 2400);
-      });
+          c.ocupada = false;
+          pasoCliente(c);
+        }, pausa);
+      }, durMs);
     }
 
     function renderModal() {
@@ -588,14 +581,12 @@
       const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
       document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
 
-      actualizarEtiquetasPersonajes();
       renderModal();
     }
 
     initPersonajes();
     render();
-    setTimeout(moverClientes, 800);
-    setInterval(moverClientes, 4200);
+    CLIENTES.forEach((c, i) => setTimeout(() => pasoCliente(c), 500 + i * 700));
 
     setInterval(() => {
       const ahora = Date.now();
