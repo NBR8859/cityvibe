@@ -30,39 +30,53 @@
       100% { left: -14%; top: 48%; transform: scale(0.9); }
     }
 
-    /* CAJERA Y CLIENTES SIN CARTELES, CON ANDAR MÁS NATURAL */
+    /* CAJERA Y CLIENTES CON SPRITES DEL REPO */
     .capa-personajes { position: absolute; inset: 0; z-index: 14; pointer-events: none; overflow: hidden; }
     .personaje {
       position: absolute; transform: translate(-50%, -100%);
       display: flex; flex-direction: column; align-items: center;
-      transition: left 3.1s linear, top 3.1s linear;
       will-change: left, top;
     }
-    .sprite-wrap {
+    .sprite-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+    .sprite-cajera {
+      width: clamp(92px, 14vw, 132px);
+      height: clamp(92px, 14vw, 132px);
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+    }
+
+    .sprite-cliente-crop {
+      width: clamp(54px, 8.5vw, 76px);
+      height: clamp(78px, 12vw, 108px);
+      overflow: hidden;
       position: relative;
-      display: flex; flex-direction: column; align-items: center;
-    }
-    .icono-pj {
-      font-size: clamp(46px, 7.2vw, 62px);
-      line-height: 1;
-      display: inline-block;
+      mix-blend-mode: multiply;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.26));
       transform-origin: bottom center;
-      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.28));
     }
+    .sprite-cliente-crop img {
+      position: absolute; top: 0;
+      width: 300%; height: 100%; max-width: none;
+      object-fit: cover;
+    }
+    .cliente-0 .sprite-cliente-crop img { left: 0%; }
+    .cliente-1 .sprite-cliente-crop img { left: -100%; }
+    .cliente-2 .sprite-cliente-crop img { left: -200%; }
+
     .sombra-pj {
-      width: 36px; height: 10px;
+      width: 38px; height: 10px;
       background: radial-gradient(ellipse at center, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0) 72%);
-      border-radius: 50%;
-      margin-top: -6px;
-      transition: transform 0.28s ease-in-out;
+      border-radius: 50%; margin-top: -6px;
     }
 
-    .personaje.caminando .icono-pj { animation: andarDer 0.44s ease-in-out infinite; }
-    .personaje.caminando.izq .icono-pj { animation: andarIzq 0.44s ease-in-out infinite; }
+    .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.44s ease-in-out infinite; }
+    .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.44s ease-in-out infinite; }
     .personaje.caminando .sombra-pj { animation: sombraPaso 0.44s ease-in-out infinite; }
-
-    .personaje.parado .icono-pj { animation: respirarDer 2.8s ease-in-out infinite; }
-    .personaje.parado.izq .icono-pj { animation: respirarIzq 2.8s ease-in-out infinite; }
+    .personaje.parado .sprite-cliente-crop { animation: respirarDer 2.8s ease-in-out infinite; }
+    .personaje.parado.izq .sprite-cliente-crop { animation: respirarIzq 2.8s ease-in-out infinite; }
+    .cajera.parado .sprite-cajera { animation: respirarCajera 3s ease-in-out infinite; }
 
     @keyframes andarDer {
       0%, 100% { transform: translateY(0) rotate(-2.5deg) scaleX(1); }
@@ -74,7 +88,7 @@
     }
     @keyframes sombraPaso {
       0%, 100% { transform: scale(1); opacity: 0.9; }
-      50% { transform: scale(0.78); opacity: 0.55; }
+      50% { transform: scale(0.76); opacity: 0.52; }
     }
     @keyframes respirarDer {
       0%, 100% { transform: scaleY(1) scaleX(1); }
@@ -83,6 +97,10 @@
     @keyframes respirarIzq {
       0%, 100% { transform: scaleY(1) scaleX(-1); }
       50% { transform: scaleY(1.025) scaleX(-1); }
+    }
+    @keyframes respirarCajera {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.02); }
     }
 
     .hud-top {
@@ -275,7 +293,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v16';
+    const KEY = 'cityvibe_v19';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -313,23 +331,17 @@
       ]
     };
 
-    /* Trayectos por el suelo del local (X%, Y%) */
-    const RUTAS_CLIENTES = [
-      [
-        [33, 68], [38, 61], [45, 56], [51, 52], [44, 49], [37, 54], [32, 64]
-      ],
-      [
-        [52, 54], [46, 59], [40, 64], [35, 67], [42, 53], [49, 50], [54, 57]
-      ],
-      [
-        [29, 71], [36, 65], [43, 58], [48, 53], [41, 48], [35, 56], [30, 67]
-      ]
+    const PUERTA_FUERA = [28, 76];
+    const PUERTA_DENTRO = [34, 67];
+    const PUNTOS_INTERIOR = [
+      [40, 61], [48, 56], [53, 52], [44, 50], [38, 55], [46, 62]
     ];
+    const MOSTRADOR = [41, 47];
 
     const CLIENTES = [
-      { id: 0, icon: '🧍‍♀️', idx: 0, x: 33, y: 68, dir: 'der', ocupada: false },
-      { id: 1, icon: '🧍‍♂️', idx: 0, x: 52, y: 54, dir: 'izq', ocupada: false },
-      { id: 2, icon: '🚶‍♀️', idx: 0, x: 29, y: 71, dir: 'der', ocupada: false }
+      { id: 0, x: 14, y: 84, tx: 14, ty: 84, dir: 'der', estado: 'espera', esperaHasta: 400, cola: [], el: null },
+      { id: 1, x: 6,  y: 88, tx: 6,  ty: 88, dir: 'der', estado: 'espera', esperaHasta: 2400, cola: [], el: null },
+      { id: 2, x: 22, y: 80, tx: 22, ty: 80, dir: 'der', estado: 'espera', esperaHasta: 4600, cola: [], el: null }
     ];
 
     const base = () => ({
@@ -429,50 +441,113 @@
 
     function initPersonajes() {
       const capa = document.getElementById('capaPersonajes');
-      let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:45%;z-index:12">' +
-        '<div class="sprite-wrap"><span class="icono-pj">👩‍💼</span><div class="sombra-pj"></div></div>' +
-        '</div>';
+      let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
+        '<div class="sprite-wrap">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg" alt="Cajera" onerror="this.style.display=\'none\'">' +
+          '<div class="sombra-pj"></div>' +
+        '</div>' +
+      '</div>';
 
       CLIENTES.forEach(c => {
-        html += '<div class="personaje parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
-          '<div class="sprite-wrap"><span class="icono-pj">' + c.icon + '</span><div class="sombra-pj"></div></div>' +
-          '</div>';
+        html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
+          '<div class="sprite-wrap">' +
+            '<div class="sprite-cliente-crop"><img src="./munecos.jpg" alt="Cliente" onerror="this.parentElement.style.display=\'none\'"></div>' +
+            '<div class="sombra-pj"></div>' +
+          '</div>' +
+        '</div>';
       });
       capa.innerHTML = html;
+      CLIENTES.forEach(c => { c.el = document.getElementById('pj_' + c.id); });
     }
 
-    function pasoCliente(c) {
-      if (c.ocupada) return;
-      const el = document.getElementById('pj_' + c.id);
-      if (!el) return;
+    function planificarVisita(c) {
+      const pasos = 2 + Math.floor(Math.random() * 3);
+      const cola = [PUERTA_FUERA, PUERTA_DENTRO];
+      for (let i = 0; i < pasos; i++) {
+        cola.push(PUNTOS_INTERIOR[Math.floor(Math.random() * PUNTOS_INTERIOR.length)]);
+      }
+      const hayStock = Object.values(s.stock).some(v => v > 0);
+      if (hayStock && Math.random() < 0.75) {
+        cola.push(MOSTRADOR);
+        c.vaAComprar = true;
+      } else {
+        c.vaAComprar = false;
+      }
+      cola.push(PUERTA_DENTRO, PUERTA_FUERA, [8 + Math.random() * 14, 83 + Math.random() * 7]);
+      c.cola = cola;
+      c.estado = 'en_visita';
+    }
 
-      const ruta = RUTAS_CLIENTES[c.id];
-      c.idx = (c.idx + 1) % ruta.length;
-      const [nx, ny] = ruta[c.idx];
-      const dx = nx - c.x;
-      const dy = ny - c.y;
-      const dist = Math.hypot(dx, dy);
-      const durMs = Math.max(1600, Math.min(3600, Math.round(dist * 155)));
+    function venderAutomaticoSiHayStock() {
+      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
+      if (!keys.length) return;
+      const k = keys[Math.floor(Math.random() * keys.length)];
+      const idx = k.indexOf('_');
+      const pl = k.slice(0, idx);
+      const nom = k.slice(idx + 1);
+      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+      const precio = p ? p[5] : 85;
+      s.stock[k]--; s.dinero += precio; subirXP(10);
+      lanzarPopVenta('+$' + precio, 41, 38);
+      guardar();
+      render();
+    }
 
-      c.dir = dx < -0.5 ? 'izq' : 'der';
-      c.x = nx;
-      c.y = ny;
-      c.ocupada = true;
+    let lastFrame = performance.now();
+    function tickAnimacion(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
 
-      el.style.transition = 'left ' + durMs + 'ms linear, top ' + durMs + 'ms linear';
-      el.style.zIndex = String(Math.round(ny));
-      el.className = 'personaje caminando ' + c.dir;
-      el.style.left = nx + '%';
-      el.style.top = ny + '%';
+      CLIENTES.forEach(c => {
+        if (!c.el) return;
+        if (c.estado === 'espera') {
+          if (now >= c.esperaHasta) planificarVisita(c);
+          return;
+        }
 
-      setTimeout(() => {
-        el.className = 'personaje parado ' + c.dir;
-        const pausa = 700 + Math.random() * 1400;
-        setTimeout(() => {
-          c.ocupada = false;
-          pasoCliente(c);
-        }, pausa);
-      }, durMs);
+        if (c.estado === 'pausa') {
+          c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir;
+          if (now >= c.esperaHasta) {
+            if (c.llegoMostrador && c.vaAComprar) {
+              c.vaAComprar = false;
+              c.llegoMostrador = false;
+              venderAutomaticoSiHayStock();
+            }
+            if (!c.cola.length) {
+              c.estado = 'espera';
+              c.esperaHasta = now + 2200 + Math.random() * 3200;
+              return;
+            }
+            const [nx, ny] = c.cola.shift();
+            c.tx = nx; c.ty = ny;
+            c.llegoMostrador = (nx === MOSTRADOR[0] && ny === MOSTRADOR[1]);
+            c.estado = 'andar';
+          }
+          return;
+        }
+
+        const dx = c.tx - c.x;
+        const dy = c.ty - c.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = 11.5;
+
+        if (dist <= speed * dt) {
+          c.x = c.tx; c.y = c.ty;
+          c.estado = 'pausa';
+          c.esperaHasta = now + (c.llegoMostrador ? 1300 : 550 + Math.random() * 900);
+        } else {
+          c.x += (dx / dist) * speed * dt;
+          c.y += (dy / dist) * speed * dt;
+          if (Math.abs(dx) > 0.25) c.dir = dx < 0 ? 'izq' : 'der';
+        }
+
+        c.el.style.left = c.x.toFixed(2) + '%';
+        c.el.style.top = c.y.toFixed(2) + '%';
+        c.el.style.zIndex = String(Math.round(c.y));
+        c.el.className = 'personaje cliente-' + c.id + ' caminando ' + c.dir;
+      });
+
+      requestAnimationFrame(tickAnimacion);
     }
 
     function renderModal() {
@@ -586,7 +661,7 @@
 
     initPersonajes();
     render();
-    CLIENTES.forEach((c, i) => setTimeout(() => pasoCliente(c), 500 + i * 700));
+    requestAnimationFrame(tickAnimacion);
 
     setInterval(() => {
       const ahora = Date.now();
@@ -602,21 +677,15 @@
         }
         return true;
       });
-      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
-      if (keys.length && Math.random() < 0.25) {
-        const k = keys[Math.floor(Math.random() * keys.length)];
-        const idx = k.indexOf('_');
-        const pl = k.slice(0, idx);
-        const nom = k.slice(idx + 1);
-        const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
-        const precio = p ? p[5] : 85;
-        s.stock[k]--; s.dinero += precio; subirXP(10);
-        lanzarPopVenta('+$' + precio, 41, 38);
-        cambio = true;
+      if (cambio) { guardar(); render(); }
+      else {
+        const ahoraText = Date.now();
+        if (s.entregas.length) {
+          document.getElementById('camionTexto').textContent = s.entregas[0].nom + ' (' + Math.max(1, Math.ceil((s.entregas[0].fin - ahoraText) / 1000)) + 's)';
+          document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahoraText) / 1000)) + 's)').join(' · ');
+        }
       }
-      if (cambio) guardar();
-      render();
-    }, 1500);
+    }, 1000);
   </script>
 </body>
 </html>
