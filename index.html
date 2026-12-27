@@ -46,8 +46,8 @@
     }
 
     .sprite-cliente-crop {
-      width: clamp(78px, 11vw, 108px);
-      height: clamp(96px, 13.5vw, 132px);
+      width: clamp(72px, 10vw, 98px);
+      height: clamp(92px, 13vw, 124px);
       overflow: hidden;
       position: relative;
       mix-blend-mode: multiply;
@@ -55,14 +55,14 @@
     }
     .sprite-cliente-crop img {
       position: absolute;
-      width: 320%;
-      height: 108%;
+      width: 340%;
+      height: 112%;
       max-width: none;
       object-fit: cover;
     }
-    .cliente-0 .sprite-cliente-crop img { left: -14%; top: -8%; }
-    .cliente-1 .sprite-cliente-crop img { left: -112%; top: -2%; }
-    .cliente-2 .sprite-cliente-crop img { left: -210%; top: -8%; }
+    .cliente-0 .sprite-cliente-crop img { left: -24%; top: -14%; }
+    .cliente-1 .sprite-cliente-crop img { left: -124%; top: -2%; }
+    .cliente-2 .sprite-cliente-crop img { left: -222%; top: -12%; }
 
     .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.44s ease-in-out infinite; }
     .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.44s ease-in-out infinite; }
@@ -427,34 +427,18 @@
       aviso('Vendido: ' + nom + ' (+$' + precio + ')');
     }
 
-    function reintentarSprite(img, candidatos) {
-      const paso = Number(img.dataset.reintento || '0');
-      if (paso < candidatos.length) {
-        img.dataset.reintento = String(paso + 1);
-        img.src = candidatos[paso];
-        return;
-      }
-      img.onerror = null;
-    }
-
     function initPersonajes() {
       const capa = document.getElementById('capaPersonajes');
-      const rutasMunecos = [
-        './modelosdemunecos.jpg?v=25',
-        './modelosdemunecos.jpg',
-        './munecos.jpg?v=25',
-        './munecos.jpg'
-      ];
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
-          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=25" alt="Cajera" onerror="reintentarSprite(this, [\'./modelodecajera.jpg\'])">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=25" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
         '</div>' +
       '</div>';
 
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=25" alt="Cliente" onerror="reintentarSprite(this, ' + JSON.stringify(rutasMunecos).replace(/"/g, '"') + ')"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=25" alt="Cliente" onerror="this.onerror=null;this.src=\'./modelosdemunecos.jpg\'"></div>' +
           '</div>' +
         '</div>';
       });
