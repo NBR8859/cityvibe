@@ -10,7 +10,47 @@
 
     .app { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #fdf4f6; }
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
-    .escena img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
+    .escena img.fondo { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
+
+    /* CAMIÓN EN MOVIMIENTO CUANDO TRAE PEDIDOS */
+    .camion-anim {
+      position: absolute; z-index: 16; pointer-events: none;
+      left: -18%; top: 20%;
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.96); border: 2px solid #2b2630;
+      border-radius: 12px; padding: 4px 10px;
+      font-size: 12px; font-weight: 800; color: #2b2630;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+      opacity: 0; transform: translateX(0);
+    }
+    .camion-anim.activo {
+      opacity: 1;
+      animation: llegarCamion 4s ease-in-out infinite;
+    }
+    @keyframes llegarCamion {
+      0% { left: -12%; top: 18%; transform: scale(0.95); }
+      45% { left: 12%; top: 34%; transform: scale(1.05); }
+      75% { left: 12%; top: 34%; transform: scale(1.05); }
+      100% { left: -14%; top: 48%; transform: scale(0.9); }
+    }
+
+    /* CAJERA Y CLIENTES EN LA TIENDA */
+    .capa-personajes { position: absolute; inset: 0; z-index: 14; pointer-events: none; overflow: hidden; }
+    .personaje {
+      position: absolute; transform: translate(-50%, -100%);
+      display: flex; flex-direction: column; align-items: center;
+      transition: left 1.4s ease-in-out, top 1.4s ease-in-out;
+    }
+    .etiqueta-pj {
+      background: rgba(255,255,255,0.95); border: 1.5px solid #e06584; color: #2b2630;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+      white-space: nowrap; margin-bottom: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .cajera .etiqueta-pj { border-color: #d9a72a; background: #fff4d1; }
+    .icono-pj {
+      font-size: 26px; line-height: 1;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));
+    }
 
     .hud-top {
       position: fixed; top: 0; left: 0; right: 0; z-index: 30;
@@ -129,343 +169,4 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img id="imgJuego" src="./modelonivel0.jpg" alt="CityVibe" />
-    </div>
-
-    <div class="hud-top">
-      <div class="hud-grupo">
-        <span class="pill" id="uiNivel">⭐ Niv 0/100</span>
-        <span class="pill" id="uiXP">XP 0/100</span>
-        <span class="pill" id="uiDinero">💰 $150</span>
-        <span class="pill" id="uiGemas">💎 15</span>
-      </div>
-      <div class="hud-grupo">
-        <button class="btn-vista" id="bVista0" onclick="setVista('inicio')">Planta 0: Moda</button>
-        <button class="btn-vista" id="bVistaModa" onclick="setVista('moda')">Moda</button>
-        <button class="btn-vista" id="bVistaDos" onclick="setVista('dos')">2 plantas</button>
-      </div>
-    </div>
-
-    <div class="hud-estado">
-      <span class="chip-estado" id="uiPlanta">🏬 Planta 0: Moda</span>
-      <span class="chip-estado" id="uiExpansiones">📐 Expansiones: 0/4</span>
-      <span class="chip-estado" id="uiCamion">🚚 Camión: Libre</span>
-      <span class="chip-estado" id="uiStock">📦 Almacén: 0</span>
-    </div>
-
-    <div class="hud-bottom">
-      <div class="dock">
-        <button class="btn-dock amarillo" onclick="abrirModal('pedidos')">
-          <span class="ico">📦</span>
-          <span>PEDIDOS</span>
-        </button>
-        <button class="btn-dock amarillo" onclick="abrirModal('muebles')">
-          <span class="ico">🛋️</span>
-          <span>MUEBLES</span>
-        </button>
-      </div>
-      <div class="dock">
-        <button class="btn-dock" onclick="abrirModal('almacen')">
-          <span class="ico">🏬</span>
-          <span>ALMACÉN</span>
-        </button>
-        <button class="btn-dock verde" id="btnAmpliar" onclick="abrirModal('tienda')">
-          <span class="ico">🛠️</span>
-          <span id="txtAmpliar">AMPLIAR</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrarModal()">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="modal-tabs">
-          <button class="tab" id="tabPedidos" onclick="cambiarTab('pedidos')">Pedidos</button>
-          <button class="tab" id="tabMuebles" onclick="cambiarTab('muebles')">Muebles</button>
-          <button class="tab" id="tabAlmacen" onclick="cambiarTab('almacen')">Almacén</button>
-          <button class="tab" id="tabTienda" onclick="cambiarTab('tienda')">Expansiones</button>
-          <button class="tab" id="tabModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
-          <button class="tab" id="tabPerf" onclick="setPlanta('perfumeria')">Perfumería</button>
-        </div>
-        <button class="btn-cerrar" onclick="cerrarModal()">✕ Cerrar</button>
-      </div>
-      <img id="bannerArte" class="banner-arte" src="./pedidos-moda.jpg" alt="Catálogo" />
-      <div class="modal-body">
-        <div class="grid" id="gridModal"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="aviso" id="aviso"></div>
-
-  <script>
-    const KEY = 'cityvibe_v13';
-    const NIVEL_MAX = 100;
-
-    const EXPANSIONES = [
-      { id: 1, nombre: 'Expansión 1', nivel: 10, coste: 1000 },
-      { id: 2, nombre: 'Expansión 2', nivel: 15, coste: 2500 },
-      { id: 3, nombre: 'Expansión 3', nivel: 20, coste: 5000 },
-      { id: 4, nombre: 'Expansión 4', nivel: 25, coste: 10000 }
-    ];
-
-    const VISTAS = {
-      inicio: ['./modelonivel0.jpg', './planta-0-moda.jpg', './tienda-2-plantas.jpg'],
-      moda: ['./planta-0-moda.jpg', './modelonivel0.jpg', './tienda-2-plantas.jpg'],
-      dos: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg', './modelonivel0.jpg']
-    };
-
-    const PEDIDOS = {
-      moda: [
-        ['Camiseta Básica',6,0,48,5,85],['Polo Clásico',6,2,75,8,130],['Vaqueros Rectos',6,5,110,12,195],
-        ['Chaqueta Denim',4,10,150,15,265],['Abrigo Lana',4,15,220,20,390],['Traje Formal',4,20,280,25,510]
-      ],
-      perfumeria: [
-        ['Colonia Fresca',4,10,65,8,120],['Perfume Floral',6,12,120,12,210],['Labial Mate',6,15,95,10,165],
-        ['Crema de Manos',6,18,110,12,190],['Sérum Facial',4,22,180,18,320],['Elixir de Lujo',4,25,260,25,480]
-      ]
-    };
-
-    const MUEBLES = {
-      moda: [
-        ['Perchero Básico',0,90,0,'+6 ud.'],['Mesa Exhibición',2,350,0,'+12 ud.'],
-        ['Probador Clásico',5,600,0,'+8% ventas'],['Mostrador Caja',10,800,0,'-15% tiempo']
-      ],
-      perfumeria: [
-        ['Expositor Básico',10,140,0,'+6 ud.'],['Vitrina Cristal',12,450,0,'+12 ud.'],
-        ['Tocador Clásico',15,650,0,'+10 ud.'],['Tocador LED',20,0,15,'+16 ud.']
-      ]
-    };
-
-    const base = () => ({
-      nivel: 0, xp: 0, dinero: 150, gemas: 15,
-      vista: 'inicio', planta: 'moda', modal: null,
-      stock: {}, muebles: {}, entregas: [], expansiones: []
-    });
-    let s = base();
-    try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
-
-    function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-    function aviso(msg) {
-      const el = document.getElementById('aviso');
-      el.textContent = msg; el.style.display = 'block';
-      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2300);
-    }
-    function lanzarPopVenta(texto, x, y) {
-      const p = document.createElement('div');
-      p.className = 'venta-pop';
-      p.textContent = texto;
-      p.style.left = x + '%';
-      p.style.top = y + '%';
-      document.getElementById('escena').appendChild(p);
-      setTimeout(() => p.remove(), 1450);
-    }
-    function subirXP(n) {
-      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; return; }
-      s.xp += n;
-      while (s.xp >= 100 && s.nivel < NIVEL_MAX) {
-        s.xp -= 100; s.nivel++; s.gemas += 5;
-        aviso('¡Nivel ' + s.nivel + '! (+5💎)');
-      }
-      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; }
-    }
-    function ponerImg(img, lista) {
-      const firma = lista.join('|');
-      if (img.dataset.firma === firma) return;
-      img.dataset.firma = firma;
-      let i = 0;
-      const next = () => {
-        if (i >= lista.length) { img.onerror = null; return; }
-        img.onerror = next;
-        img.src = lista[i++];
-      };
-      next();
-    }
-
-    function setVista(v) { s.vista = v; guardar(); render(); }
-    function setPlanta(p) { s.planta = p; guardar(); render(); }
-    function abrirModal(tab) { s.modal = tab; guardar(); render(); }
-    function cambiarTab(tab) { s.modal = tab; guardar(); render(); }
-    function cerrarModal() { s.modal = null; guardar(); render(); }
-    function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado en Nivel 0'); }
-
-    function pedir(i) {
-      const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
-      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
-      if (s.dinero < coste) return aviso('Sin dinero');
-      if (s.entregas.length >= 3) return aviso('Camión lleno');
-      s.dinero -= coste;
-      s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
-      guardar(); render(); aviso('Pedido en camino: ' + nom);
-    }
-
-    function comprarMueble(i) {
-      const [nom, req, d, g] = MUEBLES[s.planta][i];
-      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
-      if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
-      else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
-      const k = s.planta + '_' + nom;
-      s.muebles[k] = (s.muebles[k] || 0) + 1;
-      subirXP(25); guardar(); render(); aviso('Comprado: ' + nom);
-    }
-
-    function comprarExpansion(id) {
-      const exp = EXPANSIONES.find(x => x.id === id);
-      if (!exp || s.expansiones.includes(id)) return;
-      if (s.nivel < exp.nivel) return aviso('Necesitas nivel ' + exp.nivel);
-      if (s.dinero < exp.coste) return aviso('Necesitas $' + exp.coste);
-      s.dinero -= exp.coste;
-      s.expansiones.push(id);
-      subirXP(40); guardar(); render(); aviso('¡' + exp.nombre + ' desbloqueada!');
-    }
-
-    function venderUnidad(k) {
-      if (!s.stock[k] || s.stock[k] <= 0) return;
-      const idx = k.indexOf('_');
-      const pl = k.slice(0, idx);
-      const nom = k.slice(idx + 1);
-      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
-      const precio = p ? p[5] : 85;
-      s.stock[k]--; s.dinero += precio; subirXP(15);
-      guardar(); render();
-      lanzarPopVenta('+$' + precio, 45, 52);
-      aviso('Vendido: ' + nom + ' (+$' + precio + ')');
-    }
-
-    function renderModal() {
-      const bg = document.getElementById('modalBg');
-      bg.classList.toggle('abierto', Boolean(s.modal));
-      if (!s.modal) return;
-
-      document.getElementById('tabPedidos').classList.toggle('amarillo', s.modal === 'pedidos');
-      document.getElementById('tabMuebles').classList.toggle('amarillo', s.modal === 'muebles');
-      document.getElementById('tabAlmacen').classList.toggle('amarillo', s.modal === 'almacen');
-      document.getElementById('tabTienda').classList.toggle('amarillo', s.modal === 'tienda');
-      document.getElementById('tabModa').classList.toggle('activo', s.planta === 'moda');
-      document.getElementById('tabPerf').classList.toggle('activo', s.planta === 'perfumeria');
-
-      const banner = document.getElementById('bannerArte');
-      if (s.modal === 'muebles') {
-        banner.style.display = 'block';
-        ponerImg(banner, [s.planta === 'moda' ? './muebles-moda.jpg' : './muebles-perfumeria.jpg']);
-      } else if (s.modal === 'pedidos') {
-        banner.style.display = 'block';
-        ponerImg(banner, [s.planta === 'moda' ? './pedidos-moda.jpg' : './pedidos-perfumeria.jpg']);
-      } else {
-        banner.style.display = 'none';
-      }
-
-      const grid = document.getElementById('gridModal');
-      grid.innerHTML = '';
-
-      if (s.modal === 'pedidos') {
-        PEDIDOS[s.planta].forEach((it, i) => {
-          const [nom, pack, req, coste, seg, venta] = it;
-          const locked = s.nivel < req;
-          const st = s.stock[s.planta + '_' + nom] || 0;
-          const d = document.createElement('div');
-          d.className = 'card' + (locked ? ' bloqueada' : '');
-          d.innerHTML = '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="pedir(' + i + ')">' + (locked ? 'Niv ' + req : 'Pedir') + '</button></div>';
-          grid.appendChild(d);
-        });
-      } else if (s.modal === 'muebles') {
-        MUEBLES[s.planta].forEach((it, i) => {
-          const [nom, req, cd, cg, ef] = it;
-          const locked = s.nivel < req;
-          const cant = s.muebles[s.planta + '_' + nom] || 0;
-          const d = document.createElement('div');
-          d.className = 'card' + (locked ? ' bloqueada' : '');
-          d.innerHTML = '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">' + ef + '<br>Tienes: <b>' + cant + '</b></div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="comprarMueble(' + i + ')">' + (locked ? 'Niv ' + req : 'Comprar') + '</button></div>';
-          grid.appendChild(d);
-        });
-      } else if (s.modal === 'almacen') {
-        const items = Object.entries(s.stock).filter(([, c]) => c > 0);
-        if (!items.length) {
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Pide algo en <b>PEDIDOS</b> para empezar a vender.</div>';
-          grid.appendChild(d);
-        } else {
-          items.forEach(([k, c]) => {
-            const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            const d = document.createElement('div'); d.className = 'card';
-            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Stock: <b>' + c + '</b></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
-            grid.appendChild(d);
-          });
-        }
-      } else {
-        EXPANSIONES.forEach(exp => {
-          const ok = s.expansiones.includes(exp.id);
-          const puede = !ok && s.nivel >= exp.nivel && s.dinero >= exp.coste;
-          const d = document.createElement('div');
-          d.className = 'card' + (ok ? '' : (s.nivel < exp.nivel ? ' bloqueada' : ''));
-          d.innerHTML = '<div><h4>' + (ok ? '✅ ' : '🔒 ') + exp.nombre + '</h4><div class="meta">Nivel ' + exp.nivel + ' · $' + exp.coste.toLocaleString('es-ES') + '</div></div><div class="pie"><button class="btn-acc" ' + (ok || !puede ? 'disabled' : '') + ' onclick="comprarExpansion(' + exp.id + ')">' + (ok ? 'Abierta' : 'Ampliar') + '</button></div>';
-          grid.appendChild(d);
-        });
-        const r = document.createElement('div'); r.className = 'card';
-        r.innerHTML = '<h4>Reiniciar partida</h4><div class="meta">Vuelve a Nivel 0 limpio.</div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
-        grid.appendChild(r);
-      }
-    }
-
-    function render() {
-      document.getElementById('uiNivel').textContent = '⭐ Niv ' + s.nivel + '/' + NIVEL_MAX;
-      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
-      document.getElementById('uiDinero').textContent = '💰 $' + s.dinero.toLocaleString('es-ES');
-      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
-
-      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'inicio');
-      document.getElementById('bVistaModa').classList.toggle('activo', s.vista === 'moda');
-      document.getElementById('bVistaDos').classList.toggle('activo', s.vista === 'dos');
-
-      document.getElementById('uiPlanta').textContent = '🏬 ' + (s.planta === 'moda' ? 'Planta 0: Moda' : 'Perfumería');
-      document.getElementById('uiExpansiones').textContent = '📐 Expansiones: ' + s.expansiones.length + '/4';
-      const sig = EXPANSIONES.find(e => !s.expansiones.includes(e.id));
-      document.getElementById('txtAmpliar').textContent = sig ? 'NIVEL ' + sig.nivel : 'COMPLETA';
-
-      ponerImg(document.getElementById('imgJuego'), VISTAS[s.vista] || VISTAS.inicio);
-
-      const ahora = Date.now();
-      document.getElementById('uiCamion').textContent = s.entregas.length
-        ? '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ')
-        : '🚚 Camión: Libre';
-      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
-      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
-
-      renderModal();
-    }
-
-    setInterval(() => {
-      const ahora = Date.now();
-      let cambio = false;
-      s.entregas = s.entregas.filter(e => {
-        if (e.fin <= ahora) {
-          const k = e.planta + '_' + e.nom;
-          s.stock[k] = (s.stock[k] || 0) + e.pack;
-          subirXP(20);
-          aviso('🚚 Llegó: +' + e.pack + ' ' + e.nom);
-          cambio = true;
-          return false;
-        }
-        return true;
-      });
-      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
-      if (keys.length && Math.random() < 0.25) {
-        const k = keys[Math.floor(Math.random() * keys.length)];
-        const idx = k.indexOf('_');
-        const pl = k.slice(0, idx);
-        const nom = k.slice(idx + 1);
-        const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
-        const precio = p ? p[5] : 85;
-        s.stock[k]--; s.dinero += precio; subirXP(10);
-        lanzarPopVenta('+$' + precio, 45, 52);
-        cambio = true;
-      }
-      if (cambio) guardar();
-      render();
-    }, 1100);
-
-    render();
-  </script>
-</body>
-</html>
+      <img class="fondo" id="imgJuego" src="./modelonivel0.jpg
