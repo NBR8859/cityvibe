@@ -16,7 +16,6 @@
       color: #2b2630;
     }
 
-    /* HUD Superior */
     .hud-top {
       position: fixed;
       top: 12px; left: 12px; right: 12px;
@@ -37,60 +36,131 @@
       font-size: 14px;
       box-shadow: 0 3px 0 #2b2630;
     }
-    .btn-planta {
-      background: #ffd166;
-      cursor: pointer;
-    }
+    .btn-planta { background: #ffd166; cursor: pointer; }
     .stats { display: flex; gap: 8px; }
 
-    /* Escenario del juego (planta real dibujada con CSS) */
     .escenario {
       position: relative;
       width: 100vw;
       height: 100vh;
       display: grid;
       place-items: center;
-      padding-top: 64px;
-      padding-bottom: 84px;
+      padding: 66px 12px 78px;
     }
     .tienda {
       position: relative;
-      width: min(1040px, 96vw);
-      height: min(560px, 72vh);
+      width: 100%;
+      max-width: 1040px;
+      height: 100%;
+      max-height: 580px;
       background: #f5efe6;
       border: 4px solid #2b2630;
       border-radius: 20px;
       box-shadow: 0 10px 0 #2b2630;
       overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      padding: 14px;
       background-image:
         linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
       background-size: 40px 40px;
     }
+
+    .cabecera-tienda {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+    }
     .titulo-planta {
-      position: absolute;
-      top: 10px; left: 50%;
-      transform: translateX(-50%);
       background: #2b2630;
       color: #fff;
       font-weight: 900;
       font-size: 13px;
-      padding: 4px 14px;
+      padding: 5px 16px;
       border-radius: 999px;
-      letter-spacing: 0.5px;
+    }
+    .mano-hud {
+      background: #ffd166;
+      border: 2.5px solid #2b2630;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 900;
     }
 
-    /* Zona de Camión y Muelle de Descarga */
+    .zona-estantes {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-content: start;
+      z-index: 5;
+    }
+    .estanteria {
+      background: #fffdf8;
+      border: 3px solid #2b2630;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 4px 0 #2b2630;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .estanteria:hover { transform: translateY(-2px); }
+    .estanteria.vacia { border-color: #c92a2a; background: #fff5f5; }
+    .estanteria.resaltar {
+      border-color: #f59f00;
+      background: #fff9db;
+      box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.7), 0 4px 0 #2b2630;
+    }
+    .est-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .est-huecos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .hueco {
+      height: 30px;
+      border: 1.5px dashed #adb5bd;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      background: #f8f9fa;
+    }
+    .hueco.lleno {
+      border-style: solid;
+      border-color: #2b2630;
+      background: #e7f5ff;
+    }
+    .est-pie {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #5c5466;
+      text-align: center;
+    }
+    .estanteria.vacia .est-pie { color: #c92a2a; }
+
+    .zona-suelo {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 12px;
+      z-index: 5;
+    }
     .muelle {
-      position: absolute;
-      left: 16px;
-      bottom: 16px;
-      width: 240px;
-      min-height: 135px;
       background: #e9ecef;
       border: 3px dashed #2b2630;
       border-radius: 14px;
-      padding: 8px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -100,265 +170,72 @@
       font-weight: 900;
       display: flex;
       justify-content: space-between;
-      align-items: center;
     }
     .cajas-zona {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      min-height: 70px;
-      align-items: flex-start;
+      min-height: 40px;
+      align-items: center;
     }
     .caja-suelo {
       background: #ffd166;
       border: 2.5px solid #2b2630;
       border-radius: 10px;
-      padding: 5px 8px;
-      font-size: 11px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 3px 0 #2b2630;
-      display: flex;
-      align-items: center;
-      gap: 4px;
     }
     .caja-suelo:hover { background: #ffe08a; }
-    .camion-estado {
-      font-size: 11px;
-      font-weight: 800;
-      color: #495057;
-    }
 
-    /* Estanterías físicas con huecos vacíos/llenos */
-    .estanteria {
-      position: absolute;
-      width: 190px;
-      background: #fffdf8;
-      border: 3px solid #2b2630;
-      border-radius: 14px;
-      padding: 8px;
-      box-shadow: 0 4px 0 #2b2630;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
-    .estanteria:hover { transform: translateY(-2px); }
-    .estanteria.vacia {
-      border-color: #c92a2a;
-      background: #fff5f5;
-    }
-    .estanteria.resaltar {
-      border-color: #f59f00;
-      background: #fff9db;
-      box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.7), 0 4px 0 #2b2630;
-    }
-    .est-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 900;
-      margin-bottom: 6px;
-    }
-    .est-huecos {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-    }
-    .hueco {
-      height: 28px;
-      border: 1.5px dashed #adb5bd;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      background: #f8f9fa;
-    }
-    .hueco.lleno {
-      border-style: solid;
-      border-color: #2b2630;
-      background: #e7f5ff;
-    }
-    .est-pie {
-      margin-top: 5px;
-      font-size: 10px;
-      font-weight: 800;
-      color: #5c5466;
-      text-align: center;
-    }
-    .estanteria.vacia .est-pie { color: #c92a2a; }
-
-    /* Caja / Cobro */
     .caja-cobro {
-      position: absolute;
-      right: 22px;
-      bottom: 22px;
-      width: 140px;
       background: #d3f9d8;
       border: 3px solid #2b2630;
       border-radius: 14px;
-      padding: 10px;
-      text-align: center;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
       font-weight: 900;
-      font-size: 13px;
+      font-size: 14px;
       box-shadow: 0 4px 0 #2b2630;
     }
 
-    /* Encargado */
-    .encargado {
+    /* Capa de muñecos moviéndose en porcentaje */
+    .capa-actores {
       position: absolute;
-      width: 44px; height: 44px;
-      transform: translate(-50%, -50%);
-      background: #ffd166;
-      border: 3px solid #2b2630;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      box-shadow: 0 4px 0 #2b2630;
-      transition: left 0.45s ease, top 0.45s ease;
-      z-index: 20;
+      inset: 0;
       pointer-events: none;
+      z-index: 15;
     }
-    .encargado .mano {
+    .actor {
       position: absolute;
-      top: -12px; right: -12px;
-      font-size: 18px;
-      display: none;
-    }
-    .encargado.cargando .mano { display: block; }
-
-    /* Clientes que se mueven */
-    .cliente {
-      position: absolute;
-      width: 34px; height: 34px;
+      width: 36px;
+      height: 36px;
       transform: translate(-50%, -50%);
       background: #fff;
       border: 2.5px solid #2b2630;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      font-size: 18px;
-      transition: left 1.1s linear, top 1.1s linear;
-      z-index: 15;
-      pointer-events: none;
+      font-size: 19px;
+      transition: left 1.1s ease, top 1.1s ease;
+      box-shadow: 0 3px 0 #2b2630;
     }
-    .cliente .estado {
+    .actor.encargado {
+      width: 44px;
+      height: 44px;
+      font-size: 24px;
+      background: #ffd166;
+      z-index: 18;
+    }
+    .actor .tag {
       position: absolute;
       top: -18px;
       font-size: 13px;
       font-weight: 900;
-    }
-
-    .burbuja {
-      position: absolute;
       background: #fff;
-      border: 2px solid #2b8a3e;
-      color: #1b6b00;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 25;
-      animation: subir 1.2s ease-out forwards;
-    }
-    @keyframes subir {
-      0% { transform: translate(-50%, 0); opacity: 1; }
-      100% { transform: translate(-50%, -36px); opacity: 0; }
-    }
-
-    /* Botones inferiores */
-    .hud-bottom {
-      position: fixed;
-      bottom: 14px; left: 16px; right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 30;
-    }
-    .btn-grupo { display: flex; gap: 10px; }
-    .btn-acc {
-      background: #fffdf8;
-      border: 2.5px solid #2b2630;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 900;
-      font-size: 14px;
-      box-shadow: 0 4px 0 #2b2630;
-      cursor: pointer;
-    }
-    .btn-acc.amarillo { background: #ffd166; }
-    .btn-acc:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b2630; }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      top: 66px; left: 50%;
-      transform: translateX(-50%);
-      background: #2b2630;
-      color: #fff;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 13px;
-      display: none;
-      z-index: 40;
-    }
-
-    /* Modal Pedidos / Muebles */
-    .modal-bg {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.55);
-      display: none;
-      align-items: center; justify-content: center;
-      padding: 14px;
-      z-index: 50;
-    }
-    .modal-bg.abierto { display: flex; }
-    .modal {
-      width: min(760px, 95vw);
-      max-height: 80vh;
-      background: #fffaf5;
-      border: 3px solid #2b2630;
-      border-radius: 18px;
-      box-shadow: 0 8px 0 #2b2630;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px;
-      background: #ffe8ee;
-      border-bottom: 2.5px solid #2b2630;
-      font-weight: 900;
-    }
-    .modal-body {
-      padding: 14px;
-      overflow: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 10px;
-    }
-    .item {
-      background: #fff;
-      border: 2px solid #2b2630;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .item h4 { margin: 0; font-size: 14px; }
-    .item small { color: #5c5466; }
-    .item-pie { display: flex; justify-content: space-between; align-items: center; font-weight: 900; }
-  </style>
-</head>
-<body>
-  <div class="hud-top">
-    <button class="pill btn-planta" id="btnPlanta" onclick="cambiarPlanta()">
-      🏬 Planta 0: Moda (cambiar)
-    </button>
-    <div class="stats">
-      <div class="pill" id="txtNivel">⭐ Nivel 1</div>
-      <div class="pill" id="txtDinero">💲
+      border
