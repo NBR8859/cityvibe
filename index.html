@@ -3,109 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CityVibe · Simulador de Supermercado</title>
+  <title>CityVibe</title>
   <style>
-    :root {
-      --bg: #fdf4f6;
-      --panel: #fffaf7;
-      --ink: #2b2630;
-      --muted: #6f6678;
-      --accent: #ff85a1;
-      --accent-2: #ffd166;
-      --ok: #38b000;
-      --border: #ecd9df;
+    body { margin: 0; font-family: system-ui, sans-serif; background: #fdf4f6; color: #2b2630; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 10px 14px; background: #fff; border-bottom: 2px solid #ecd9df; position: sticky; top: 0; z-index: 10; }
+    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill, button { border: 1.5px solid #ecd9df; background: #fffaf7; border-radius: 10px; padding: 6px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    button.activo { background: #ff85a1; color: #fff; border-color: #e06584; }
+    button.amarillo { background: #ffd166; border-color: #e2b340; }
+    main { max-width: 1180px; margin: 14px auto; padding: 0 12px 32px; display: grid; gap: 12px; }
+    .visor { background: #fff; border: 2px solid #ecd9df; border-radius: 16px; overflow: hidden; }
+    .visor img { width: 100%; max-height: 580px; object-fit: cover; display: block; }
+    .barra { background: #fff; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .card { background: #fffaf7; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .card h4 { margin: 0 0 4px; font-size: 14px; }
+    .meta { font-size: 12px; color: #6f6678; }
+    .pie { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .aviso { position: fixed; bottom: 14px; right: 14px; background: #2b2630; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="fila">
+      <span class="pill" id="uiNivel">Nivel 1</span>
+      <span class="pill" id="uiXP">XP 0/100</span>
+      <span class="pill" id="uiDinero">$5.000</span>
+      <span class="pill" id="uiGemas">💎 50</span>
+    </div>
+    <div class="fila">
+      <button id="bVista2" class="activo" onclick="setVista('dos')">2 plantas</button>
+      <button id="bVista0" onclick="setVista('moda')">Planta 0</button>
+      <button id="bPed" class="amarillo" onclick="setMenu('pedidos')">Pedidos</button>
+      <button id="bMue" onclick="setMenu('muebles')">Muebles</button>
+      <button onclick="reiniciar()">Reiniciar</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="visor">
+      <img id="imgJuego" src="./tienda.jpg" alt="CityVibe" />
+    </div>
+
+    <div class="barra">
+      <span id="uiCamion">🚚 Camión: Libre</span>
+      <span id="uiStock">📦 Almacén: 0</span>
+      <span id="uiMeta">Meta Nivel 100: Electrónica</span>
+    </div>
+
+    <div class="fila">
+      <button id="tModa" class="activo" onclick="setPlanta('moda')">Planta 0: Moda</button>
+      <button id="tPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="aviso" id="aviso"></div>
+
+  <script>
+    const KEY = 'cityvibe_v2';
+    const IMGS = {
+      dos: ['./tienda-2-plantas.jpg', './tienda.jpg'],
+      moda: ['./planta-0-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
+      pedidos_moda: ['./pedidos-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
+      muebles_moda: ['./muebles-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
+      pedidos_perfumeria: ['./pedidos-perfumeria.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
+      muebles_perfumeria: ['./muebles-perfumeria.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+    };
+
+    const PEDIDOS = {
+      moda: [
+        ['Camiseta Básica',12,1,48,5,85],['Polo Clásico',10,2,60,8,105],['Camisa Lino',8,3,72,10,125],
+        ['Vaqueros Rectos',8,4,96,12,165],['Pantalón Chino',8,5,88,12,150],['Falda Plisada',8,6,70,10,125],
+        ['Vestido Verano',6,7,110,14,195],['Sudadera Hoodie',8,8,95,12,165],['Jersey Punto',8,9,105,15,185],
+        ['Chaqueta Denim',6,10,130,18,230],['Abrigo Lana',4,12,180,22,320],['Traje Formal',4,15,240,25,430],
+        ['Zapatillas Urbanas',8,2,120,10,210],['Botas Cuero',6,5,150,15,265],['Corbata',12,3,38,6,72],
+        ['Bolso Tote',8,4,80,10,140],['Cinturón Piel',12,3,45,6,82],['Bufanda Suave',10,4,50,8,92],
+        ['Gorra Casual',12,2,42,6,78],['Gafas de Sol',10,6,75,10,135]
+      ],
+      perfumeria: [
+        ['Eau de Parfum Floral',10,1,65,6,115],['Colonia Cítrica',12,2,55,6,98],['Perfume Amaderado',8,4,95,10,165],
+        ['Bruma Corporal',12,1,40,5,74],['Aceite Seco',8,5,85,9,150],['Crema Facial',10,3,78,8,138],
+        ['Sérum Vitamina C',8,7,115,12,205],['Contorno de Ojos',8,8,98,12,175],['Gel de Ducha',14,1,36,5,66],
+        ['Exfoliante Corporal',10,4,58,7,104],['Vela Aromática',10,2,46,6,84],['Difusor Mikado',8,6,72,9,128],
+        ['Bálsamo Labial',16,1,28,4,52],['Mascarilla Capilar',10,5,68,8,120],['Protector Solar',12,3,62,7,112],
+        ['Agua Micelar',12,2,44,6,80],['Loción Corporal',10,4,54,7,96],['Cofre Regalo',5,12,170,18,305],
+        ['Extracto Nicho',4,18,230,22,415],['Spray de Almohada',10,6,60,8,108]
+      ]
+    };
+
+    const MUEBLES = {
+      moda: [
+        ['Perchero Básico',1,250,0,'+10 ud.'],['Perchero Doble',5,450,0,'+16 ud.'],['Perchero Premium',12,0,12,'+24 ud.'],
+        ['Mesa de Exhibición',1,300,0,'+12 ud.'],['Mesa Central Grande',8,550,0,'+20 ud.'],['Estantería Calzado',2,400,0,'+16 ud.'],
+        ['Estantería Lujo',10,0,15,'+22 ud.'],['Probador Clásico',4,650,0,'+5% propina'],['Espejo Probador',2,200,0,'+3% clientes'],
+        ['Maniquí de Moda',3,350,0,'+8% ventas'],['Mostrador Caja',1,700,0,'-15% tiempo'],['Banco Zapatería',3,280,0,'+10% paciencia']
+      ],
+      perfumeria: [
+        ['Vitrina Cristalería',1,320,0,'+12 ud.'],['Tocador Espejo',3,480,0,'+8% ventas'],['Expositor Fragancias',2,360,0,'+14 ud.'],
+        ['Estante Baño',1,260,0,'+10 ud.'],['Isla Central',7,780,0,'+24 ud.'],['Vitrina Nicho',12,0,14,'+20 ud.'],
+        ['Mostrador Perfumería',1,720,0,'-15% tiempo'],['Probador Aromas',4,520,0,'+10% propina'],['Lámpara Cálida',2,210,0,'+4% clientes'],
+        ['Panel Iluminado',6,590,0,'+12% ventas'],['Carrito Reposición',3,340,0,'+1 entrega'],['Espejo LED',9,0,10,'+15% ventas']
+      ]
+    };
+
+    const base = () => ({ nivel:1, xp:0, dinero:5000, gemas:50, vista:'dos', planta:'moda', menu:'pedidos', stock:{}, muebles:{}, entregas:[] });
+    let s = base();
+    try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+
+    function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    function aviso(msg) {
+      const el = document.getElementById('aviso');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2000);
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
+    function subirXP(n) {
+      if (s.nivel >= 100) return;
+      s.xp += n;
+      while (s.xp >= 100 && s.nivel < 100) { s.xp -= 100; s.nivel++; s.gemas += 5; aviso('¡Nivel ' + s.nivel + '!'); }
+      if (s.nivel >= 100) s.xp = 100;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: #ffffff;
-      border-bottom: 2px solid var(--border);
+    function ponerImg(lista) {
+      const img = document.getElementById('imgJuego');
+      let i = 0;
+      const tryNext = () => {
+        if (i >= lista.length) return;
+        img.onerror = tryNext;
+        img.src = lista[i++];
+      };
+      tryNext();
     }
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    function setVista(v) { s.vista = v; guardar(); render(); }
+    function setPlanta(p) { s.planta = p; guardar(); render(); }
+    function setMenu(m) { s.menu = m; guardar(); render(); }
+    function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado'); }
+
+    function pedir(i) {
+      const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
+      if (s.nivel < req) return aviso('Falta nivel ' + req);
+      if (s.dinero < coste) return aviso('Sin dinero');
+      if (s.entregas.length >= 3) return aviso('Camión lleno');
+      s.dinero -= coste;
+      s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
+      guardar(); render(); aviso('Pedido: ' + nom);
     }
-    .pill {
-      background: var(--panel);
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-weight: 700;
-      font-size: 13px;
+
+    function comprar(i) {
+      const [nom, req, d, g] = MUEBLES[s.planta][i];
+      if (s.nivel < req) return aviso('Falta nivel ' + req);
+      if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
+      else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
+      const k = s.planta + '_' + nom;
+      s.muebles[k] = (s.muebles[k] || 0) + 1;
+      subirXP(20); guardar(); render(); aviso('Comprado: ' + nom);
     }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+
+    function render() {
+      document.getElementById('uiNivel').textContent = 'Nivel ' + s.nivel;
+      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
+      document.getElementById('uiDinero').textContent = '$' + s.dinero.toLocaleString('es-ES');
+      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
+      document.getElementById('bVista2').classList.toggle('activo', s.vista === 'dos');
+      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'moda');
+      document.getElementById('bPed').classList.toggle('amarillo', s.menu === 'pedidos');
+      document.getElementById('bMue').classList.toggle('amarillo', s.menu === 'muebles');
+      document.getElementById('tModa').classList.toggle('activo', s.planta === 'moda');
+      document.getElementById('tPerf').classList.toggle('activo', s.planta === 'perfumeria');
+      document.getElementById('uiMeta').textContent = s.nivel >= 100 ? '¡Nivel 100! Electrónica lista' : 'Meta Nivel 100: Electrónica';
+
+      const clave = s.menu === 'pedidos' ? 'pedidos_' + s.planta : (s.menu === 'muebles' ? 'muebles_' + s.planta : s.vista);
+      ponerImg(IMGS[clave] || IMGS.dos);
+
+      const ahora = Date.now();
+      document.getElementById('uiCamion').textContent = s.entregas.length
+        ? '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ')
+        : '🚚 Camión: Libre';
+      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
+      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
+
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      if (s.menu === 'pedidos') {
+        PEDIDOS[s.planta].forEach((it, i) => {
+          const [nom, pack, req, coste, seg, venta] = it;
+          const st = s.stock[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b> · Niv ' + req + '</div></div><div class="pie"><span>$' + coste + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
+          grid.appendChild(d);
+        });
+      } else {
+        MUEBLES[s.planta].forEach((it, i) => {
+          const [nom, req, cd, cg, ef] = it;
+          const cant = s.muebles[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">' + ef + ' · Tienes: <b>' + cant + '</b> · Niv ' + req + '</div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprar(' + i + ')">Comprar</button></div>';
+          grid.appendChild(d);
+        });
+      }
     }
-    button {
-      cursor: pointer;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    button.primary {
-      background: var(--accent-2);
-      border-color: #e2b340;
-    }
-    button.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: #e06584;
-    }
-    main {
-      max-width: 1200px;
-      margin: 14px auto;
-      padding: 0 12px 32px;
-      display: grid;
-      gap: 14px;
-    }
-    .escena {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 2px solid var(--border);
-      background: #f6e7ec;
-      min-height: 360px;
-      display: grid;
-      place-items: center;
-    }
-    .escena img {
-      width: 100%;
-      height: auto;
-      max-height: 620px;
-      object-fit: cover;
-      display: block;
-    }
-    .overlay-top {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .badge {
-      background:
+
+    setInterval(() => {
+      const ahora = Date.now();
+      let cambio = false;
+      s.entregas = s.entregas.filter(e => {
+        if (e.fin <= ahora) {
+          const k = e.planta + '_' + e.nom;
+          s.stock[k] = (s.stock[k] || 0) + e.pack;
+          subirXP(10); cambio = true; return false;
+        }
+        return true;
+      });
+      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
+      if (keys.length && Math.random() < 0.45) {
+        const k = keys[Math.floor(Math.random() * keys.length)];
+        const [pl, nom] = k.split('_');
+        const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+        s.stock[k]--; s.dinero += p ? p[5] : 90; subirXP(5); cambio = true;
+      }
+      if (cambio) guardar();
+      render();
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
