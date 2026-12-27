@@ -30,7 +30,7 @@
       100% { left: -14%; top: 48%; transform: scale(0.9); }
     }
 
-    /* CAJERA ÚNICA Y CLIENTES VISIBLES */
+    /* CAJERA ÚNICA Y CLIENTES */
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
     .personaje {
       position: absolute; transform: translate(-50%, -100%);
@@ -43,31 +43,29 @@
       width: clamp(104px, 15vw, 148px);
       height: clamp(104px, 15vw, 148px);
       object-fit: contain;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 2px solid #d9a72a;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+      mix-blend-mode: multiply;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
     }
 
     .sprite-cliente-crop {
-      width: clamp(66px, 9.5vw, 92px);
-      height: clamp(86px, 12.5vw, 118px);
+      width: clamp(68px, 9.5vw, 94px);
+      height: clamp(86px, 12vw, 116px);
       overflow: hidden;
       position: relative;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 2px solid #e06584;
-      box-shadow: 0 5px 12px rgba(0,0,0,0.28);
+      mix-blend-mode: multiply;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.26));
       transform-origin: bottom center;
     }
     .sprite-cliente-crop img {
-      position: absolute; top: 8%;
-      width: 320%; height: 88%; max-width: none;
-      object-fit: cover;
+      position: absolute;
+      width: 310%;
+      height: 100%;
+      max-width: none;
+      object-fit: contain;
     }
-    .cliente-0 .sprite-cliente-crop img { left: -4%; }
-    .cliente-1 .sprite-cliente-crop img { left: -108%; }
-    .cliente-2 .sprite-cliente-crop img { left: -214%; }
+    .cliente-0 .sprite-cliente-crop img { left: -6%; top: -4%; }
+    .cliente-1 .sprite-cliente-crop img { left: -105%; top: 6%; }
+    .cliente-2 .sprite-cliente-crop img { left: -204%; top: -2%; }
 
     .fallback-pj {
       display: none;
@@ -83,8 +81,8 @@
     .sprite-roto .fallback-pj { display: block; }
 
     .sombra-pj {
-      width: 42px; height: 11px;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 72%);
+      width: 40px; height: 10px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0) 72%);
       border-radius: 50%; margin-top: -4px;
     }
 
@@ -314,7 +312,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v21';
+    const KEY = 'cityvibe_v23';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -474,7 +472,7 @@
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./munecos.jpg" alt="Cliente" onerror="this.closest(\'.personaje\').classList.add(\'sprite-roto\')"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg" alt="Cliente" onerror="this.closest(\'.personaje\').classList.add(\'sprite-roto\')"></div>' +
             '<div class="fallback-pj">' + FALLBACK_CLIENTES[c.id] + '</div>' +
             '<div class="sombra-pj"></div>' +
           '</div>' +
