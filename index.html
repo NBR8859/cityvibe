@@ -5,75 +5,284 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CityVibe</title>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #fdf4f6; color: #2b2630; }
-    header { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 10px 14px; background: #fff; border-bottom: 2px solid #ecd9df; position: sticky; top: 0; z-index: 10; }
-    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill, button { border: 1.5px solid #ecd9df; background: #fffaf7; border-radius: 10px; padding: 6px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.activo { background: #ff85a1; color: #fff; border-color: #e06584; }
-    button.amarillo { background: #ffd166; border-color: #e2b340; }
-    main { max-width: 1180px; margin: 14px auto; padding: 0 12px 32px; display: grid; gap: 12px; }
-    .visor { background: #fff; border: 2px solid #ecd9df; border-radius: 16px; overflow: hidden; }
-    .visor img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
-    .barra { background: #fff; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
-    .panel { background: #fff; border: 1.5px solid #ecd9df; border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-    .card { background: #fffaf7; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .card h4 { margin: 0 0 4px; font-size: 14px; }
-    .meta { font-size: 12px; color: #6f6678; }
-    .pie { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
-    .aviso { position: fixed; bottom: 14px; right: 14px; background: #2b2630; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; display: none; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #d8e2eb;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    /* Fondo: tu ilustración ocupando toda la pantalla */
+    .escena {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    .escena img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* HUD superior estilo tu captura */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fffdf8;
+      border: 2.5px solid #2b2630;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 900;
+      font-size: 14px;
+      color: #2b2630;
+      box-shadow: 0 3px 0 #2b2630;
+      cursor: pointer;
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .stat-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffdf8;
+      border: 2.5px solid #2b2630;
+      border-radius: 12px;
+      padding: 7px 13px;
+      font-weight: 900;
+      font-size: 14px;
+      color: #2b2630;
+      box-shadow: 0 3px 0 #2b2630;
+    }
+
+    /* Botones flotantes inferiores */
+    .hud-izq {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 12px;
+      z-index: 10;
+    }
+    .hud-der {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+    }
+    .btn-flotante {
+      width: 82px;
+      height: 82px;
+      border-radius: 16px;
+      border: 2.5px solid #2b2630;
+      background: #fffdf8;
+      box-shadow: 0 4px 0 #2b2630;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-weight: 900;
+      font-size: 11px;
+      color: #2b2630;
+      cursor: pointer;
+      position: relative;
+      text-align: center;
+      line-height: 1.1;
+      padding: 4px;
+    }
+    .btn-flotante .ico { font-size: 28px; line-height: 1; }
+    .btn-flotante:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b2630; }
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ffd166;
+      border: 2px solid #2b2630;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* Ventana emergente para Pedidos / Muebles / Almacén */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 30, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .modal-bg.abierto { display: flex; }
+    .modal {
+      width: min(920px, 96vw);
+      max-height: 84vh;
+      background: #fffaf5;
+      border: 3px solid #2b2630;
+      border-radius: 20px;
+      box-shadow: 0 8px 0 #2b2630;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #ffe8ee;
+      border-bottom: 2.5px solid #2b2630;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      border: 2px solid #2b2630;
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab.activa { background: #ffd166; }
+    .modal-body {
+      padding: 14px;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .item {
+      background: #fff;
+      border: 2px solid #2b2630;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .item h4 { margin: 0; font-size: 14px; }
+    .item small { color: #5c5466; font-weight: 600; }
+    .item-pie {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+    }
+    .btn-acc {
+      border: 2px solid #2b2630;
+      background: #ffd166;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-acc:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2b2630;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      display: none;
+      z-index: 40;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="fila">
-      <span class="pill" id="uiNivel">Nivel 1</span>
-      <span class="pill" id="uiXP">XP 0/100</span>
-      <span class="pill" id="uiDinero">$5.000</span>
-      <span class="pill" id="uiGemas">💎 50</span>
-    </div>
-    <div class="fila">
-      <button id="bVista2" onclick="setVista('dos')">2 plantas</button>
-      <button id="bVista0" onclick="setVista('moda')">Planta 0</button>
-      <button id="bVista1" onclick="setVista('perfumeria')">Planta 1</button>
-      <button onclick="reiniciar()">Reiniciar</button>
-    </div>
-  </header>
+  <div class="escena">
+    <img id="imgTienda" src="./tienda-2-plantas.jpg" alt="CityVibe" />
+  </div>
 
-  <main>
-    <div class="visor">
-      <img id="imgJuego" src="./tienda-2-plantas.jpg" alt="CityVibe" />
+  <div class="hud-top">
+    <button class="hud-pill" onclick="ciclarPlanta()" title="Pulsa para cambiar de planta">
+      <span>🏬</span>
+      <span id="txtPlanta">PLANTA 1: PERFUMERÍA</span>
+    </button>
+    <div class="hud-stats">
+      <div class="stat-box" id="txtNivel">⭐ NIVEL 1</div>
+      <div class="stat-box" id="txtDinero">💲 $5.000</div>
+      <div class="stat-box" id="txtGemas">💎 50</div>
     </div>
+  </div>
 
-    <div class="barra">
-      <span id="uiCamion">🚚 Camión: Libre</span>
-      <span id="uiStock">📦 Almacén: 0</span>
-      <span id="uiMeta">Meta Nivel 100: Electrónica</span>
-    </div>
+  <div class="hud-izq">
+    <button class="btn-flotante" onclick="abrirModal('pedidos')">
+      <span class="ico">📦</span>
+      <span>PEDIDOS</span>
+      <span class="badge" id="badgeCamion" style="display:none">0</span>
+    </button>
+    <button class="btn-flotante" onclick="abrirModal('muebles')">
+      <span class="ico">🛋️</span>
+      <span>MUEBLES</span>
+    </button>
+  </div>
 
-    <section class="panel">
-      <div class="fila">
-        <button id="mTienda" onclick="setMenu('tienda')">Tienda</button>
-        <button id="mPedidos" onclick="setMenu('pedidos')">Pedidos</button>
-        <button id="mMuebles" onclick="setMenu('muebles')">Muebles</button>
-        <button id="mAlmacen" onclick="setMenu('almacen')">Almacén</button>
-        <span class="meta">|</span>
-        <button id="tModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
-        <button id="tPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
+  <div class="hud-der">
+    <button class="btn-flotante" onclick="ciclarVista()">
+      <span class="ico">⭐</span>
+      <span id="txtVistaBtn">TIENDA COMPLETA</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrarModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="tabs">
+          <button class="tab" id="tabPedidos" onclick="setModo('pedidos')">Pedidos</button>
+          <button class="tab" id="tabAlmacen" onclick="setModo('almacen')">Almacén</button>
+          <button class="tab" id="tabMuebles" onclick="setModo('muebles')">Muebles</button>
+          <button class="tab" id="tabModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
+          <button class="tab" id="tabPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
+        </div>
+        <button class="tab" onclick="cerrarModal()">✕</button>
       </div>
-      <div class="grid" id="grid"></div>
-    </section>
-  </main>
-
-  <div class="aviso" id="aviso"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
 
   <script>
-    const KEY = 'cityvibe_v4';
-    const VISTAS = {
-      dos: ['./tienda-2-plantas.jpg', './tienda.jpg'],
+    const KEY = 'cityvibe_foto_v1';
+    const IMGS = {
+      completa: ['./tienda-2-plantas.jpg', './tienda.jpg'],
       moda: ['./planta-0-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
-      perfumeria: ['./pedidos-perfumeria.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+      perfumeria: ['./tienda-2-plantas.jpg', './tienda.jpg']
     };
 
     const PEDIDOS = {
@@ -112,144 +321,127 @@
       ]
     };
 
-    const base = () => ({ nivel:1, xp:0, dinero:5000, gemas:50, vista:'dos', planta:'moda', menu:'pedidos', stock:{}, muebles:{}, entregas:[] });
+    const base = () => ({ nivel:1, xp:0, dinero:5000, gemas:50, vista:'completa', planta:'perfumeria', modo:'pedidos', stock:{}, muebles:{}, entregas:[] });
     let s = base();
     try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+    let modalAbierto = false;
 
     function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-    function aviso(msg) {
-      const el = document.getElementById('aviso');
+    function toast(msg) {
+      const el = document.getElementById('toast');
       el.textContent = msg; el.style.display = 'block';
-      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2200);
+      clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2200);
     }
     function subirXP(n) {
       if (s.nivel >= 100) return;
       s.xp += n;
-      while (s.xp >= 100 && s.nivel < 100) { s.xp -= 100; s.nivel++; s.gemas += 5; aviso('¡Nivel ' + s.nivel + '!'); }
-      if (s.nivel >= 100) s.xp = 100;
+      while (s.xp >= 100 && s.nivel < 100) { s.xp -= 100; s.nivel++; s.gemas += 5; toast('¡Nivel ' + s.nivel + '!'); }
     }
     function ponerImg(lista) {
-      const img = document.getElementById('imgJuego');
+      const img = document.getElementById('imgTienda');
       let i = 0;
-      const tryNext = () => {
-        if (i >= lista.length) return;
-        img.onerror = tryNext;
-        img.src = lista[i++];
-      };
-      tryNext();
+      const next = () => { if (i < lista.length) { img.onerror = next; img.src = lista[i++]; } };
+      next();
     }
-    function setVista(v) { s.vista = v; guardar(); render(); }
+    function ciclarPlanta() {
+      s.planta = s.planta === 'perfumeria' ? 'moda' : 'perfumeria';
+      s.vista = s.planta;
+      guardar(); render();
+    }
+    function ciclarVista() {
+      const orden = ['completa', 'moda', 'perfumeria'];
+      s.vista = orden[(orden.indexOf(s.vista) + 1) % orden.length];
+      if (s.vista !== 'completa') s.planta = s.vista;
+      guardar(); render();
+    }
     function setPlanta(p) { s.planta = p; s.vista = p; guardar(); render(); }
-    function setMenu(m) { s.menu = m; guardar(); render(); }
-    function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado'); }
+    function setModo(m) { s.modo = m; guardar(); render(); }
+    function abrirModal(m) { s.modo = m; modalAbierto = true; document.getElementById('modalBg').classList.add('abierto'); guardar(); render(); }
+    function cerrarModal() { modalAbierto = false; document.getElementById('modalBg').classList.remove('abierto'); }
 
     function pedir(i) {
       const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
-      if (s.nivel < req) return aviso('Falta nivel ' + req);
-      if (s.dinero < coste) return aviso('Sin dinero');
-      if (s.entregas.length >= 3) return aviso('Camión lleno');
+      if (s.nivel < req) return toast('Requiere Nivel ' + req);
+      if (s.dinero < coste) return toast('Sin dinero');
+      if (s.entregas.length >= 3) return toast('Camión lleno');
       s.dinero -= coste;
       s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
-      guardar(); render(); aviso('Pedido en camino: ' + nom);
+      guardar(); render(); toast('Camión en camino: ' + nom);
     }
-
     function comprar(i) {
       const [nom, req, d, g] = MUEBLES[s.planta][i];
-      if (s.nivel < req) return aviso('Falta nivel ' + req);
-      if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
-      else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
+      if (s.nivel < req) return toast('Requiere Nivel ' + req);
+      if (g > 0) { if (s.gemas < g) return toast('Sin gemas'); s.gemas -= g; }
+      else { if (s.dinero < d) return toast('Sin dinero'); s.dinero -= d; }
       const k = s.planta + '_' + nom;
       s.muebles[k] = (s.muebles[k] || 0) + 1;
-      subirXP(20); guardar(); render(); aviso('Comprado: ' + nom);
+      subirXP(20); guardar(); render(); toast('Mueble comprado: ' + nom);
     }
-
-    function venderUnidad(k) {
-      if (!s.stock[k] || s.stock[k] <= 0) return;
+    function vender(k) {
+      if (!s.stock[k]) return;
       const [pl, nom] = k.split('_');
       const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
       const precio = p ? p[5] : 90;
-      s.stock[k]--;
-      s.dinero += precio;
-      subirXP(5);
-      guardar(); render();
-      aviso('Vendido: ' + nom + ' (+$' + precio + ')');
+      s.stock[k]--; s.dinero += precio; subirXP(5); guardar(); render();
+      toast('Vendido: ' + nom + ' (+$' + precio + ')');
     }
 
     function render() {
-      document.getElementById('uiNivel').textContent = 'Nivel ' + s.nivel;
-      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
-      document.getElementById('uiDinero').textContent = '$' + s.dinero.toLocaleString('es-ES');
-      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
+      document.getElementById('txtPlanta').textContent =
+        s.vista === 'completa' ? 'TIENDA COMPLETA' : (s.planta === 'perfumeria' ? 'PLANTA 1: PERFUMERÍA' : 'PLANTA 0: MODA');
+      document.getElementById('txtNivel').textContent = '⭐ NIVEL ' + s.nivel;
+      document.getElementById('txtDinero').textContent = '💲 $' + s.dinero.toLocaleString('es-ES');
+      document.getElementById('txtGemas').textContent = '💎 ' + s.gemas;
+      document.getElementById('txtVistaBtn').textContent = s.vista === 'completa' ? 'TIENDA COMPLETA' : 'VER PLANTAS';
 
-      document.getElementById('bVista2').classList.toggle('activo', s.vista === 'dos');
-      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'moda');
-      document.getElementById('bVista1').classList.toggle('activo', s.vista === 'perfumeria');
+      const badge = document.getElementById('badgeCamion');
+      const totalStock = Object.values(s.stock).reduce((a, b) => a + b, 0);
+      if (s.entregas.length) { badge.style.display = 'block'; badge.textContent = s.entregas.length + '🚚'; }
+      else if (totalStock) { badge.style.display = 'block'; badge.textContent = totalStock; }
+      else { badge.style.display = 'none'; }
 
-      document.getElementById('mTienda').classList.toggle('activo', s.menu === 'tienda');
-      document.getElementById('mPedidos').classList.toggle('amarillo', s.menu === 'pedidos');
-      document.getElementById('mMuebles').classList.toggle('amarillo', s.menu === 'muebles');
-      document.getElementById('mAlmacen').classList.toggle('amarillo', s.menu === 'almacen');
+      ponerImg(IMGS[s.vista] || IMGS.completa);
 
-      document.getElementById('tModa').classList.toggle('activo', s.planta === 'moda');
-      document.getElementById('tPerf').classList.toggle('activo', s.planta === 'perfumeria');
-      document.getElementById('uiMeta').textContent = s.nivel >= 100 ? '¡Nivel 100! Electrónica lista' : 'Meta Nivel 100: Electrónica';
+      if (!modalAbierto) return;
+      document.getElementById('tabPedidos').classList.toggle('activa', s.modo === 'pedidos');
+      document.getElementById('tabAlmacen').classList.toggle('activa', s.modo === 'almacen');
+      document.getElementById('tabMuebles').classList.toggle('activa', s.modo === 'muebles');
+      document.getElementById('tabModa').classList.toggle('activa', s.planta === 'moda');
+      document.getElementById('tabPerf').classList.toggle('activa', s.planta === 'perfumeria');
 
-      const imgKey = s.menu === 'muebles'
-        ? (s.planta === 'moda' ? './muebles-moda.jpg' : './muebles-perfumeria.jpg')
-        : null;
-      if (imgKey) {
-        ponerImg([imgKey, ...(VISTAS[s.vista] || VISTAS.dos)]);
-      } else {
-        ponerImg(VISTAS[s.vista] || VISTAS.dos);
-      }
-
+      const body = document.getElementById('modalBody');
+      body.innerHTML = '';
       const ahora = Date.now();
-      document.getElementById('uiCamion').textContent = s.entregas.length
-        ? '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ')
-        : '🚚 Camión: Libre';
-      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
-      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
 
-      const grid = document.getElementById('grid');
-      grid.innerHTML = '';
-
-      if (s.menu === 'tienda') {
-        const mueblesList = Object.entries(s.muebles).filter(([, c]) => c > 0);
-        const d = document.createElement('div'); d.className = 'card';
-        d.innerHTML = '<h4>Vista actual</h4><div class="meta">Planta activa: <b>' + (s.vista === 'dos' ? '2 plantas' : (s.vista === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería')) + '</b><br>Muebles colocados: <b>' + mueblesList.reduce((a, [, c]) => a + c, 0) + '</b><br>Stock total: <b>' + total + '</b></div>';
-        grid.appendChild(d);
-        mueblesList.forEach(([k, c]) => {
-          const card = document.createElement('div'); card.className = 'card';
-          card.innerHTML = '<h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Cantidad: <b>' + c + '</b></div>';
-          grid.appendChild(card);
+      if (s.modo === 'pedidos') {
+        s.entregas.forEach(e => {
+          const d = document.createElement('div'); d.className = 'item';
+          d.innerHTML = '<h4>🚚 ' + e.nom + '</h4><small>En reparto: ' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's</small>';
+          body.appendChild(d);
         });
-      } else if (s.menu === 'pedidos') {
         PEDIDOS[s.planta].forEach((it, i) => {
           const [nom, pack, req, coste, seg, venta] = it;
-          const st = s.stock[s.planta + '_' + nom] || 0;
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b> · Niv ' + req + '</div></div><div class="pie"><span>$' + coste + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
-          grid.appendChild(d);
+          const d = document.createElement('div'); d.className = 'item';
+          d.innerHTML = '<div><h4>' + nom + '</h4><small>Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's · Niv ' + req + '</small></div><div class="item-pie"><span>$' + coste + '</span><button class="btn-acc" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
+          body.appendChild(d);
         });
-      } else if (s.menu === 'muebles') {
+      } else if (s.modo === 'muebles') {
         MUEBLES[s.planta].forEach((it, i) => {
           const [nom, req, cd, cg, ef] = it;
           const cant = s.muebles[s.planta + '_' + nom] || 0;
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">' + ef + ' · Tienes: <b>' + cant + '</b> · Niv ' + req + '</div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprar(' + i + ')">Comprar</button></div>';
-          grid.appendChild(d);
+          const d = document.createElement('div'); d.className = 'item';
+          d.innerHTML = '<div><h4>' + nom + '</h4><small>' + ef + ' · Tienes ' + cant + ' · Niv ' + req + '</small></div><div class="item-pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="btn-acc" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprar(' + i + ')">Comprar</button></div>';
+          body.appendChild(d);
         });
       } else {
         const items = Object.entries(s.stock).filter(([, c]) => c > 0);
         if (!items.length) {
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Haz un pedido en <b>Pedidos</b> y espera a que llegue el camión.</div>';
-          grid.appendChild(d);
+          body.innerHTML = '<div class="item"><h4>Almacén vacío</h4><small>Cuando llegue el camión verás aquí tus pedidos.</small></div>';
         } else {
           items.forEach(([k, c]) => {
-            const d = document.createElement('div'); d.className = 'card';
-            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Unidades listas: <b>' + c + '</b></div></div><div class="pie"><button class="amarillo" onclick="venderUnidad(\'' + k + '\')">Vender 1</button></div>';
-            grid.appendChild(d);
+            const d = document.createElement('div'); d.className = 'item';
+            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><small>Unidades: ' + c + '</small></div><div class="item-pie"><button class="btn-acc" onclick="vender(\'' + k + '\')">Vender 1</button></div>';
+            body.appendChild(d);
           });
         }
       }
@@ -262,10 +454,8 @@
         if (e.fin <= ahora) {
           const k = e.planta + '_' + e.nom;
           s.stock[k] = (s.stock[k] || 0) + e.pack;
-          subirXP(10);
-          aviso('Llegó el camión: +' + e.pack + ' ' + e.nom + ' (en Almacén)');
-          cambio = true;
-          return false;
+          subirXP(10); toast('Llegó el camión: +' + e.pack + ' ' + e.nom);
+          cambio = true; return false;
         }
         return true;
       });
