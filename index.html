@@ -43,7 +43,6 @@
       height: clamp(104px, 15vw, 148px);
       object-fit: contain;
       mix-blend-mode: multiply;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
     }
 
     .sprite-cliente-crop {
@@ -52,7 +51,6 @@
       overflow: hidden;
       position: relative;
       mix-blend-mode: multiply;
-      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.26));
       transform-origin: bottom center;
     }
     .sprite-cliente-crop img {
@@ -66,15 +64,8 @@
     .cliente-1 .sprite-cliente-crop img { left: -124%; top: -2%; }
     .cliente-2 .sprite-cliente-crop img { left: -222%; top: -12%; }
 
-    .sombra-pj {
-      width: 40px; height: 10px;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0) 72%);
-      border-radius: 50%; margin-top: -4px;
-    }
-
     .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.44s ease-in-out infinite; }
     .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.44s ease-in-out infinite; }
-    .personaje.caminando .sombra-pj { animation: sombraPaso 0.44s ease-in-out infinite; }
     .personaje.parado .sprite-cliente-crop { animation: respirarDer 2.8s ease-in-out infinite; }
     .personaje.parado.izq .sprite-cliente-crop { animation: respirarIzq 2.8s ease-in-out infinite; }
     .cajera.parado .sprite-cajera { animation: respirarCajera 3s ease-in-out infinite; }
@@ -86,10 +77,6 @@
     @keyframes andarIzq {
       0%, 100% { transform: translateY(0) rotate(2.5deg) scaleX(-1); }
       50% { transform: translateY(-6px) rotate(-2.5deg) scaleX(-1); }
-    }
-    @keyframes sombraPaso {
-      0%, 100% { transform: scale(1); opacity: 0.9; }
-      50% { transform: scale(0.76); opacity: 0.52; }
     }
     @keyframes respirarDer {
       0%, 100% { transform: scaleY(1) scaleX(1); }
@@ -221,7 +208,7 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img class="fondo" id="imgJuego" src="./modelonivel0.jpg?v=25" alt="Tienda Planta 0: Moda">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=25" alt="Tienda Planta 0: Moda">
       <div class="camion-anim" id="camionAnim">🚚 <span id="camionTexto">Pedido en camino</span></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
     </div>
@@ -305,9 +292,9 @@
     ];
 
     const VISTAS = {
-      inicio: ['./modelonivel0.jpg?v=25', './planta-0-moda.jpg', './tienda-2-plantas.jpg'],
-      moda: ['./planta-0-moda.jpg', './modelonivel0.jpg?v=25', './tienda-2-plantas.jpg'],
-      dos: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg', './modelonivel0.jpg?v=25']
+      inicio: ['./nivel0fondo.jpg?v=25'],
+      moda: ['./nivel0fondo.jpg?v=25', './planta-0-moda.jpg'],
+      dos: ['./nivel0fondo.jpg?v=25', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
     const PEDIDOS = {
@@ -445,7 +432,6 @@
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
           '<img class="sprite-cajera" src="./modelodecajera.jpg?v=25" alt="Cajera" onerror="aviso(\'No carga modelodecajera.jpg\')">' +
-          '<div class="sombra-pj"></div>' +
         '</div>' +
       '</div>';
 
@@ -453,7 +439,6 @@
         html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
             '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=25" alt="Cliente" onerror="aviso(\'No carga modelosdemunecos.jpg\')"></div>' +
-            '<div class="sombra-pj"></div>' +
           '</div>' +
         '</div>';
       });
