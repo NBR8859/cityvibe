@@ -30,7 +30,6 @@
       100% { left: -14%; top: 48%; transform: scale(0.9); }
     }
 
-    /* CAJERA ÚNICA Y CLIENTES */
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
     .personaje {
       position: absolute; transform: translate(-50%, -100%);
@@ -48,8 +47,8 @@
     }
 
     .sprite-cliente-crop {
-      width: clamp(68px, 9.5vw, 94px);
-      height: clamp(86px, 12vw, 116px);
+      width: clamp(72px, 10vw, 98px);
+      height: clamp(92px, 13vw, 124px);
       overflow: hidden;
       position: relative;
       mix-blend-mode: multiply;
@@ -58,27 +57,14 @@
     }
     .sprite-cliente-crop img {
       position: absolute;
-      width: 310%;
-      height: 100%;
+      width: 340%;
+      height: 112%;
       max-width: none;
-      object-fit: contain;
+      object-fit: cover;
     }
-    .cliente-0 .sprite-cliente-crop img { left: -6%; top: -4%; }
-    .cliente-1 .sprite-cliente-crop img { left: -105%; top: 6%; }
-    .cliente-2 .sprite-cliente-crop img { left: -204%; top: -2%; }
-
-    .fallback-pj {
-      display: none;
-      font-size: clamp(36px, 6vw, 52px);
-      line-height: 1;
-      padding: 6px 10px;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.95);
-      border: 2px solid #2b2630;
-    }
-    .sprite-roto .sprite-cajera,
-    .sprite-roto .sprite-cliente-crop { display: none; }
-    .sprite-roto .fallback-pj { display: block; }
+    .cliente-0 .sprite-cliente-crop img { left: -24%; top: -14%; }
+    .cliente-1 .sprite-cliente-crop img { left: -124%; top: -2%; }
+    .cliente-2 .sprite-cliente-crop img { left: -222%; top: -12%; }
 
     .sombra-pj {
       width: 40px; height: 10px;
@@ -86,15 +72,11 @@
       border-radius: 50%; margin-top: -4px;
     }
 
-    .personaje.caminando .sprite-cliente-crop,
-    .personaje.caminando .fallback-pj { animation: andarDer 0.44s ease-in-out infinite; }
-    .personaje.caminando.izq .sprite-cliente-crop,
-    .personaje.caminando.izq .fallback-pj { animation: andarIzq 0.44s ease-in-out infinite; }
+    .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.44s ease-in-out infinite; }
+    .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.44s ease-in-out infinite; }
     .personaje.caminando .sombra-pj { animation: sombraPaso 0.44s ease-in-out infinite; }
-    .personaje.parado .sprite-cliente-crop,
-    .personaje.parado .fallback-pj { animation: respirarDer 2.8s ease-in-out infinite; }
-    .personaje.parado.izq .sprite-cliente-crop,
-    .personaje.parado.izq .fallback-pj { animation: respirarIzq 2.8s ease-in-out infinite; }
+    .personaje.parado .sprite-cliente-crop { animation: respirarDer 2.8s ease-in-out infinite; }
+    .personaje.parado.izq .sprite-cliente-crop { animation: respirarIzq 2.8s ease-in-out infinite; }
     .cajera.parado .sprite-cajera { animation: respirarCajera 3s ease-in-out infinite; }
 
     @keyframes andarDer {
@@ -239,7 +221,7 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img class="fondo" id="imgJuego" src="./modelonivel0.jpg" alt="Tienda Planta 0: Moda">
+      <img class="fondo" id="imgJuego" src="./modelonivel0.jpg?v=25" alt="Tienda Planta 0: Moda">
       <div class="camion-anim" id="camionAnim">🚚 <span id="camionTexto">Pedido en camino</span></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
     </div>
@@ -312,7 +294,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v23';
+    const KEY = 'cityvibe_v25';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -323,9 +305,9 @@
     ];
 
     const VISTAS = {
-      inicio: ['./modelonivel0.jpg', './planta-0-moda.jpg', './tienda-2-plantas.jpg'],
-      moda: ['./planta-0-moda.jpg', './modelonivel0.jpg', './tienda-2-plantas.jpg'],
-      dos: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg', './modelonivel0.jpg']
+      inicio: ['./modelonivel0.jpg?v=25', './planta-0-moda.jpg', './tienda-2-plantas.jpg'],
+      moda: ['./planta-0-moda.jpg', './modelonivel0.jpg?v=25', './tienda-2-plantas.jpg'],
+      dos: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg', './modelonivel0.jpg?v=25']
     };
 
     const PEDIDOS = {
@@ -357,7 +339,6 @@
     ];
     const MOSTRADOR = [41, 47];
 
-    const FALLBACK_CLIENTES = ['🧍‍♀️', '🧍‍♂️', '🚶‍♀️'];
     const CLIENTES = [
       { id: 0, x: 14, y: 84, tx: 14, ty: 84, dir: 'der', estado: 'espera', esperaHasta: 400, cola: [], el: null },
       { id: 1, x: 6,  y: 88, tx: 6,  ty: 88, dir: 'der', estado: 'espera', esperaHasta: 2400, cola: [], el: null },
@@ -376,7 +357,7 @@
     function aviso(msg) {
       const el = document.getElementById('aviso');
       el.textContent = msg; el.style.display = 'block';
-      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2300);
+      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2600);
     }
     function lanzarPopVenta(texto, x, y) {
       const p = document.createElement('div');
@@ -463,8 +444,7 @@
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
-          '<img class="sprite-cajera" src="./modelodecajera.jpg" alt="Cajera" onerror="this.closest(\'.personaje\').classList.add(\'sprite-roto\')">' +
-          '<div class="fallback-pj">👩‍💼</div>' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=25" alt="Cajera" onerror="aviso(\'No carga modelodecajera.jpg\')">' +
           '<div class="sombra-pj"></div>' +
         '</div>' +
       '</div>';
@@ -472,8 +452,7 @@
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg" alt="Cliente" onerror="this.closest(\'.personaje\').classList.add(\'sprite-roto\')"></div>' +
-            '<div class="fallback-pj">' + FALLBACK_CLIENTES[c.id] + '</div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=25" alt="Cliente" onerror="aviso(\'No carga modelosdemunecos.jpg\')"></div>' +
             '<div class="sombra-pj"></div>' +
           '</div>' +
         '</div>';
@@ -522,14 +501,13 @@
 
       CLIENTES.forEach(c => {
         if (!c.el) return;
-        const roto = c.el.classList.contains('sprite-roto') ? ' sprite-roto' : '';
         if (c.estado === 'espera') {
           if (now >= c.esperaHasta) planificarVisita(c);
           return;
         }
 
         if (c.estado === 'pausa') {
-          c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir + roto;
+          c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir;
           if (now >= c.esperaHasta) {
             if (c.llegoMostrador && c.vaAComprar) {
               c.vaAComprar = false;
@@ -567,7 +545,7 @@
         c.el.style.left = c.x.toFixed(2) + '%';
         c.el.style.top = c.y.toFixed(2) + '%';
         c.el.style.zIndex = String(Math.round(c.y));
-        c.el.className = 'personaje cliente-' + c.id + ' caminando ' + c.dir + roto;
+        c.el.className = 'personaje cliente-' + c.id + ' caminando ' + c.dir;
       });
 
       requestAnimationFrame(tickAnimacion);
