@@ -10,7 +10,21 @@
 
     .app { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #fdf4f6; }
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
-    .escena img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
+    .escena img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; transition: transform 0.5s ease; }
+
+    /* ZONAS BLOQUEADAS (TIENDA PEQUEÑA EN NIVEL 0) */
+    .zona-bloqueada {
+      position: absolute; z-index: 12; pointer-events: none;
+      background: repeating-linear-gradient(45deg, rgba(43,38,48,0.52), rgba(43,38,48,0.52) 12px, rgba(43,38,48,0.62) 12px, rgba(43,38,48,0.62) 24px);
+      border: 2px dashed rgba(255,255,255,0.65);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      color: #fff; font-weight: 800; font-size: 13px; padding: 10px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6); backdrop-filter: blur(2px);
+      transition: opacity 0.4s ease;
+    }
+    .zona-bloqueada.oculta { opacity: 0; visibility: hidden; }
+    #lockPlanta1 { top: 0; left: 0; right: 0; height: 50%; }
+    #lockDerecha { top: 0; right: 0; width: 36%; bottom: 0; }
 
     .hud-top {
       position: fixed; top: 0; left: 0; right: 0; z-index: 30;
@@ -30,6 +44,7 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.16);
     }
     .btn-vista.activo { background: #ff85a1; color: #fff; border-color: #d65375; }
+    .btn-vista:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .hud-estado {
       position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 25;
@@ -112,6 +127,7 @@
     }
     .tab.activo { background: #ff85a1; color: #fff; border-color: #d65375; }
     .tab.amarillo { background: #ffd166; border-color: #d9a72a; }
+    .tab:disabled { opacity: 0.5; cursor: not-allowed; }
     .banner-arte {
       width: 100%; max-height: 190px; object-fit: cover; display: block;
       border-bottom: 2px solid #ecd9df; background: #f3e6eb;
@@ -123,6 +139,7 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
+    .card.bloqueada { opacity: 0.62; background: #f3eef0; }
     .card h4 { margin: 0 0 3px; font-size: 13px; color: #2b2630; }
     .meta { font-size: 11px; color: #6f6678; line-height: 1.35; }
     .pie { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; }
@@ -130,7 +147,7 @@
       border: 1.5px solid #d9a72a; background: #ffd166; color: #2b2630;
       border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer; min-height: 34px;
     }
-    .btn-acc:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-acc:disabled { opacity: 0.45; cursor: not-allowed; background: #e5dce0; border-color: #c9bcc1; }
     .btn-cerrar {
       border: 1.5px solid #d65375; background: #ff85a1; color: #fff;
       border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
@@ -148,7 +165,9 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img id="imgJuego" src="./diseno-app.jpg" alt="CityVibe" />
+      <img id="imgJuego" src="./planta-0-moda.jpg" alt="CityVibe" />
+      <div class="zona-bloqueada oculta" id="lockPlanta1">🔒 Planta 1: Perfumería<br>Se desbloquea en Nivel 10</div>
+      <div class="zona-bloqueada" id="lockDerecha">🔒 Ampliación Zapatería<br>Nivel 2</div>
       <div class="capa-munecos" id="capaMunecos"></div>
     </div>
 
@@ -156,17 +175,18 @@
       <div class="hud-grupo">
         <span class="pill" id="uiNivel">⭐ Niv 0/100</span>
         <span class="pill" id="uiXP">XP 0/100</span>
-        <span class="pill" id="uiDinero">💰 $5.000</span>
-        <span class="pill" id="uiGemas">💎 50</span>
+        <span class="pill" id="uiDinero">💰 $1.500</span>
+        <span class="pill" id="uiGemas">💎 15</span>
       </div>
       <div class="hud-grupo">
-        <button class="btn-vista" id="bVista2" onclick="setVista('dos')">2 plantas</button>
         <button class="btn-vista" id="bVista0" onclick="setVista('moda')">Planta 0</button>
-        <button class="btn-vista" id="bVista1" onclick="setVista('perfumeria')">Planta 1</button>
+        <button class="btn-vista" id="bVista2" onclick="setVista('dos')">2 plantas</button>
+        <button class="btn-vista" id="bVista1" onclick="setVista('perfumeria')">🔒 Planta 1</button>
       </div>
     </div>
 
     <div class="hud-estado">
+      <span class="chip-estado" id="uiSuperficie">📐 Tienda: Pequeña</span>
       <span class="chip-estado" id="uiCamion">🚚 Camión: Libre</span>
       <span class="chip-estado" id="uiStock">📦 Almacén: 0</span>
     </div>
@@ -204,305 +224,4 @@
           <button class="tab" id="tabAlmacen" onclick="cambiarTab('almacen')">Almacén</button>
           <button class="tab" id="tabTienda" onclick="cambiarTab('tienda')">Tienda</button>
           <button class="tab" id="tabModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
-          <button class="tab" id="tabPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
-        </div>
-        <button class="btn-cerrar" onclick="cerrarModal()">✕ Cerrar</button>
-      </div>
-      <img id="bannerArte" class="banner-arte" src="./pedidos-moda.jpg" alt="Catálogo" />
-      <div class="modal-body">
-        <div class="grid" id="gridModal"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="aviso" id="aviso"></div>
-
-  <script>
-    const KEY = 'cityvibe_v6';
-    const NIVEL_MAX = 100;
-
-    const VISTAS = {
-      dos: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg', './planta-0-moda.jpg'],
-      moda: ['./planta-0-moda.jpg', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
-      perfumeria: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
-    };
-
-    const PEDIDOS = {
-      moda: [
-        ['Camiseta Básica',12,0,48,5,85],['Polo Clásico',10,0,60,8,105],['Camisa Lino',8,0,72,10,125],
-        ['Vaqueros Rectos',8,0,96,12,165],['Pantalón Chino',8,0,88,12,150],['Falda Plisada',8,0,70,10,125],
-        ['Vestido Verano',6,0,110,14,195],['Sudadera Hoodie',8,0,95,12,165],['Jersey Punto',8,0,105,15,185],
-        ['Chaqueta Denim',6,0,130,18,230],['Abrigo Lana',4,0,180,22,320],['Traje Formal',4,0,240,25,430],
-        ['Zapatillas Urbanas',8,0,120,10,210],['Botas Cuero',6,0,150,15,265],['Corbata',12,0,38,6,72],
-        ['Bolso Tote',8,0,80,10,140],['Cinturón Piel',12,0,45,6,82],['Bufanda Suave',10,0,50,8,92],
-        ['Gorra Casual',12,0,42,6,78],['Gafas de Sol',10,0,75,10,135]
-      ],
-      perfumeria: [
-        ['Perfume Floral',6,0,120,15,210],['Colonia Fresca',6,0,90,12,160],['Labial Mate',8,0,80,10,145],
-        ['Crema de Manos',6,0,72,12,130],['Brillo de Labios',8,0,96,14,170],['Sérum Facial',6,0,180,20,310],
-        ['Base Maquillaje',6,0,150,18,260],['Polvo Compacto',6,0,110,16,195],['Set de Brochas',4,0,192,28,330],
-        ['Sombras Ojos',6,0,240,25,410],['Esmalte Uñas',8,0,100,13,178],['Máscara Pestañas',8,0,112,15,198],
-        ['Delineador Ojos',8,0,88,12,156],['Crema Hidratante',6,0,140,20,245],['Mascarilla Facial',10,0,60,10,110],
-        ['Agua Micelar',6,0,130,18,225],['Gel de Ducha',6,0,115,17,200],['Champú Suave',6,0,125,18,218],
-        ['Set de Regalo',4,0,280,30,480],['Elixir de Lujo',4,0,360,35,620]
-      ]
-    };
-
-    const MUEBLES = {
-      moda: [
-        ['Perchero Básico',0,250,0,'+10 ud.'],['Perchero Doble',0,450,0,'+16 ud.'],['Perchero Premium',0,0,12,'+24 ud.'],
-        ['Mesa de Exhibición',0,300,0,'+12 ud.'],['Mesa Central Grande',0,550,0,'+20 ud.'],['Estantería Calzado',0,400,0,'+16 ud.'],
-        ['Estantería Lujo',0,0,15,'+22 ud.'],['Probador Clásico',0,650,0,'+5% propina'],['Espejo Probador',0,200,0,'+3% clientes'],
-        ['Maniquí de Moda',0,350,0,'+8% ventas'],['Mostrador Caja',0,700,0,'-15% tiempo'],['Banco Zapatería',0,280,0,'+10% paciencia']
-      ],
-      perfumeria: [
-        ['Vitrina Cristal',0,450,0,'+12 ud.'],['Vitrina Lujo',0,0,15,'+16 ud.'],['Tocador Clásico',0,600,0,'+10 ud.'],
-        ['Tocador LED',0,0,20,'+14 ud.'],['Expositor Labiales',0,350,0,'+16 ud.'],['Expositor Esmaltes',0,420,0,'+20 ud.'],
-        ['Estantería Baño',0,520,0,'+18 ud.'],['Estantería Cremas',0,480,0,'+16 ud.'],['Isla Central',0,950,0,'+24 ud.'],
-        ['Espejo Probad.',0,300,0,'+5% propina'],['Caja Registradora',0,800,0,'-20% tiempo'],['Planta Decorativa',0,0,10,'+3% clientes']
-      ]
-    };
-
-    const RUTAS_MUNECO = {
-      dos: [
-        [15, 86, 'Camión'], [30, 82, 'Moda'], [52, 74, 'Mesas'], [76, 76, 'Zapatería'],
-        [56, 46, 'Escalera'], [38, 38, 'Perfume'], [66, 36, 'Tocador'], [82, 46, 'Caja']
-      ],
-      moda: [
-        [24, 84, 'Camión'], [46, 72, 'Caja'], [36, 54, 'Mesas'], [56, 34, 'Escalera'],
-        [78, 48, 'Zapatería'], [68, 66, 'Perchero'], [26, 44, 'Probador']
-      ],
-      perfumeria: [
-        [56, 46, 'Escalera'], [34, 34, 'Vitrinas'], [46, 48, 'Islas'], [73, 36, 'Tocador'],
-        [82, 46, 'Caja'], [26, 52, 'Fragancia']
-      ]
-    };
-
-    const COLORES = ['#ff85a1', '#6ec6ff', '#ffd166', '#9be564', '#b39ddb', '#ff9e80'];
-    const munecos = Array.from({ length: 6 }, (_, id) => ({ id, paso: id * 2, color: COLORES[id % COLORES.length] }));
-
-    const base = () => ({ nivel:0, xp:0, dinero:5000, gemas:50, vista:'dos', planta:'moda', modal:null, stock:{}, muebles:{}, entregas:[] });
-    let s = base();
-    try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
-
-    function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-    function aviso(msg) {
-      const el = document.getElementById('aviso');
-      el.textContent = msg; el.style.display = 'block';
-      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2300);
-    }
-    function lanzarPopVenta(texto, x, y) {
-      const p = document.createElement('div');
-      p.className = 'venta-pop';
-      p.textContent = texto;
-      p.style.left = x + '%';
-      p.style.top = y + '%';
-      document.getElementById('escena').appendChild(p);
-      setTimeout(() => p.remove(), 1450);
-    }
-    function subirXP(n) {
-      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; return; }
-      s.xp += n;
-      while (s.xp >= 100 && s.nivel < NIVEL_MAX) {
-        s.xp -= 100; s.nivel++; s.gemas += 5;
-        aviso('¡Subiste a Nivel ' + s.nivel + '! (+5💎)');
-      }
-      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; }
-    }
-    function ponerImg(img, lista) {
-      const firma = lista.join('|');
-      if (img.dataset.firma === firma) return;
-      img.dataset.firma = firma;
-      let i = 0;
-      const next = () => {
-        if (i >= lista.length) { img.onerror = null; return; }
-        img.onerror = next;
-        img.src = lista[i++];
-      };
-      next();
-    }
-
-    function setVista(v) { s.vista = v; guardar(); render(); }
-    function setPlanta(p) { s.planta = p; if (!s.modal) s.vista = p; guardar(); render(); }
-    function abrirModal(tab) { s.modal = tab; guardar(); render(); }
-    function cambiarTab(tab) { s.modal = tab; guardar(); render(); }
-    function cerrarModal() { s.modal = null; guardar(); render(); }
-    function reiniciar() { s = base(); guardar(); render(); aviso('Partida reiniciada'); }
-
-    function pedir(i) {
-      const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
-      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
-      if (s.dinero < coste) return aviso('No tienes suficiente dinero');
-      if (s.entregas.length >= 3) return aviso('Camión lleno (máx. 3 pedidos)');
-      s.dinero -= coste;
-      s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
-      guardar(); render(); aviso('Pedido en camino: ' + nom);
-    }
-
-    function comprar(i) {
-      const [nom, req, d, g] = MUEBLES[s.planta][i];
-      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
-      if (g > 0) { if (s.gemas < g) return aviso('No tienes gemas'); s.gemas -= g; }
-      else { if (s.dinero < d) return aviso('No tienes dinero'); s.dinero -= d; }
-      const k = s.planta + '_' + nom;
-      s.muebles[k] = (s.muebles[k] || 0) + 1;
-      subirXP(20); guardar(); render(); aviso('Comprado: ' + nom);
-    }
-
-    function venderUnidad(k) {
-      if (!s.stock[k] || s.stock[k] <= 0) return;
-      const idx = k.indexOf('_');
-      const pl = k.slice(0, idx);
-      const nom = k.slice(idx + 1);
-      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
-      const precio = p ? p[5] : 90;
-      s.stock[k]--; s.dinero += precio; subirXP(5);
-      guardar(); render();
-      lanzarPopVenta('+$' + precio, 52, 54);
-      aviso('Vendido: ' + nom + ' (+$' + precio + ')');
-    }
-
-    function renderMunecos() {
-      const capa = document.getElementById('capaMunecos');
-      const ruta = RUTAS_MUNECO[s.vista] || RUTAS_MUNECO.dos;
-      const hayStock = Object.values(s.stock).some(c => c > 0);
-      capa.innerHTML = munecos.map(m => {
-        const [x, y, etiqueta] = ruta[m.paso % ruta.length];
-        return '<div class="muneco" style="left:' + x + '%;top:' + y + '%">' +
-          '<span class="burbuja">' + (hayStock ? etiqueta : 'Comprando') + '</span>' +
-          '<div class="cuerpo" style="background:' + m.color + '"></div>' +
-          '</div>';
-      }).join('');
-    }
-
-    function renderModal() {
-      const bg = document.getElementById('modalBg');
-      bg.classList.toggle('abierto', Boolean(s.modal));
-      if (!s.modal) return;
-
-      document.getElementById('tabPedidos').classList.toggle('amarillo', s.modal === 'pedidos');
-      document.getElementById('tabMuebles').classList.toggle('amarillo', s.modal === 'muebles');
-      document.getElementById('tabAlmacen').classList.toggle('amarillo', s.modal === 'almacen');
-      document.getElementById('tabTienda').classList.toggle('amarillo', s.modal === 'tienda');
-      document.getElementById('tabModa').classList.toggle('activo', s.planta === 'moda');
-      document.getElementById('tabPerf').classList.toggle('activo', s.planta === 'perfumeria');
-
-      const banner = document.getElementById('bannerArte');
-      if (s.modal === 'muebles') {
-        banner.style.display = 'block';
-        ponerImg(banner, [s.planta === 'moda' ? './muebles-moda.jpg' : './muebles-perfumeria.jpg']);
-      } else if (s.modal === 'pedidos') {
-        banner.style.display = 'block';
-        ponerImg(banner, [s.planta === 'moda' ? './pedidos-moda.jpg' : './pedidos-perfumeria.jpg']);
-      } else {
-        banner.style.display = 'none';
-      }
-
-      const grid = document.getElementById('gridModal');
-      grid.innerHTML = '';
-
-      if (s.modal === 'pedidos') {
-        PEDIDOS[s.planta].forEach((it, i) => {
-          const [nom, pack, req, coste, seg, venta] = it;
-          const st = s.stock[s.planta + '_' + nom] || 0;
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" onclick="pedir(' + i + ')">Pedir</button></div>';
-          grid.appendChild(d);
-        });
-      } else if (s.modal === 'muebles') {
-        MUEBLES[s.planta].forEach((it, i) => {
-          const [nom, req, cd, cg, ef] = it;
-          const cant = s.muebles[s.planta + '_' + nom] || 0;
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">' + ef + '<br>Tienes: <b>' + cant + '</b></div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="btn-acc" onclick="comprar(' + i + ')">Comprar</button></div>';
-          grid.appendChild(d);
-        });
-      } else if (s.modal === 'almacen') {
-        const items = Object.entries(s.stock).filter(([, c]) => c > 0);
-        if (!items.length) {
-          const d = document.createElement('div'); d.className = 'card';
-          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Ve a <b>PEDIDOS</b>, pide mercancía y espera unos segundos al camión.</div>';
-          grid.appendChild(d);
-        } else {
-          items.forEach(([k, c]) => {
-            const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            const d = document.createElement('div'); d.className = 'card';
-            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Stock listo: <b>' + c + '</b></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
-            grid.appendChild(d);
-          });
-        }
-      } else {
-        const totalStock = Object.values(s.stock).reduce((a, b) => a + b, 0);
-        const mueblesList = Object.entries(s.muebles).filter(([, c]) => c > 0);
-        const d = document.createElement('div'); d.className = 'card';
-        d.innerHTML = '<div><h4>Estado de tu tienda</h4><div class="meta">Nivel: <b>' + s.nivel + '/' + NIVEL_MAX + '</b><br>Muebles: <b>' + mueblesList.reduce((a, [, c]) => a + c, 0) + '</b><br>Stock: <b>' + totalStock + '</b></div></div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
-        grid.appendChild(d);
-        mueblesList.forEach(([k, c]) => {
-          const card = document.createElement('div'); card.className = 'card';
-          card.innerHTML = '<h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Colocados: <b>' + c + '</b></div>';
-          grid.appendChild(card);
-        });
-      }
-    }
-
-    function render() {
-      document.getElementById('uiNivel').textContent = '⭐ Niv ' + s.nivel + '/' + NIVEL_MAX;
-      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
-      document.getElementById('uiDinero').textContent = '💰 $' + s.dinero.toLocaleString('es-ES');
-      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
-
-      document.getElementById('bVista2').classList.toggle('activo', s.vista === 'dos');
-      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'moda');
-      document.getElementById('bVista1').classList.toggle('activo', s.vista === 'perfumeria');
-
-      ponerImg(document.getElementById('imgJuego'), VISTAS[s.vista] || VISTAS.dos);
-
-      const ahora = Date.now();
-      document.getElementById('uiCamion').textContent = s.entregas.length
-        ? '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ')
-        : '🚚 Camión: Libre';
-      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
-      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
-
-      renderMunecos();
-      renderModal();
-    }
-
-    setInterval(() => {
-      const ahora = Date.now();
-      let cambio = false;
-      s.entregas = s.entregas.filter(e => {
-        if (e.fin <= ahora) {
-          const k = e.planta + '_' + e.nom;
-          s.stock[k] = (s.stock[k] || 0) + e.pack;
-          subirXP(10);
-          aviso('🚚 Llegó: +' + e.pack + ' ' + e.nom);
-          cambio = true;
-          return false;
-        }
-        return true;
-      });
-      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
-      if (keys.length && Math.random() < 0.28) {
-        const k = keys[Math.floor(Math.random() * keys.length)];
-        const idx = k.indexOf('_');
-        const pl = k.slice(0, idx);
-        const nom = k.slice(idx + 1);
-        const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
-        const precio = p ? p[5] : 90;
-        s.stock[k]--; s.dinero += precio; subirXP(5);
-        const m = munecos[Math.floor(Math.random() * munecos.length)];
-        const ruta = RUTAS_MUNECO[s.vista] || RUTAS_MUNECO.dos;
-        const [x, y] = ruta[m.paso % ruta.length];
-        lanzarPopVenta('+$' + precio, x, y - 6);
-        cambio = true;
-      }
-      munecos.forEach(m => { m.paso++; });
-      if (cambio) guardar();
-      render();
-    }, 1100);
-
-    render();
-  </script>
-</body>
-</html>
+          <button class="tab" id="tabPerf" onclick="setPlanta('perfumeria')">
