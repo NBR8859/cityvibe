@@ -293,8 +293,8 @@
     ];
 
     const VISTAS = {
-      inicio: ['./nivel0fondo.jpg?v=25'],
-      moda: ['./nivel0fondo.jpg?v=25', './planta-0-moda.jpg'],
+      inicio: ['./nivel0fondo.jpg?v=25', './modelonivel0.jpg?v=25'],
+      moda: ['./nivel0fondo.jpg?v=25', './planta-0-moda.jpg', './modelonivel0.jpg?v=25'],
       dos: ['./nivel0fondo.jpg?v=25', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
@@ -439,7 +439,7 @@
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=25" alt="Cliente" onerror="this.onerror=null;this.src=\'./modelosdemunecos.jpg\'"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=25" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=25\';}else{this.onerror=null;}"></div>' +
           '</div>' +
         '</div>';
       });
