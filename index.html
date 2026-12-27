@@ -34,8 +34,10 @@
     .personaje {
       position: absolute; transform: translate(-50%, -100%);
       display: flex; flex-direction: column; align-items: center;
-      will-change: left, top;
+      will-change: left, top, opacity;
+      transition: opacity 0.6s ease;
     }
+    .personaje.oculto { opacity: 0; }
     .sprite-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
 
     .sprite-cajera {
@@ -319,6 +321,9 @@
       ]
     };
 
+    const SPAWN_PUNTOS = [
+      [8, 86], [14, 92], [20, 88]
+    ];
     const PUERTA_FUERA = [28, 76];
     const PUERTA_DENTRO = [34, 67];
     const PUNTOS_INTERIOR = [
@@ -327,9 +332,9 @@
     const MOSTRADOR = [41, 47];
 
     const CLIENTES = [
-      { id: 0, x: 14, y: 84, tx: 14, ty: 84, dir: 'der', estado: 'espera', esperaHasta: 400, cola: [], el: null },
-      { id: 1, x: 6,  y: 88, tx: 6,  ty: 88, dir: 'der', estado: 'espera', esperaHasta: 2400, cola: [], el: null },
-      { id: 2, x: 22, y: 80, tx: 22, ty: 80, dir: 'der', estado: 'espera', esperaHasta: 4600, cola: [], el: null }
+      { id: 0, x: 8,  y: 86, tx: 8,  ty: 86, dir: 'der', estado: 'fuera', esperaHasta: 600,  cola: [], el: null, vaAComprar: false, llegoMostrador: false },
+      { id: 1, x: 14, y: 92, tx: 14, ty: 92, dir: 'der', estado: 'fuera', esperaHasta: 2800, cola: [], el: null, vaAComprar: false, llegoMostrador: false },
+      { id: 2, x: 20, y: 88, tx: 20, ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 5200, cola: [], el: null, vaAComprar: false, llegoMostrador: false }
     ];
 
     const base = () => ({
@@ -436,7 +441,7 @@
       '</div>';
 
       CLIENTES.forEach(c => {
-        html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
+        html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
             '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=25" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=25\';}else{this.onerror=null;}"></div>' +
           '</div>' +
@@ -447,21 +452,33 @@
     }
 
     function planificarVisita(c) {
-      const pasos = 2 + Math.floor(Math.random() * 3);
+      const spawn = SPAWN_PUNTOS[Math.floor(Math.random() * SPAWN_PUNTOS.length)];
+      const salida = SPAWN_PUNTOS[Math.floor(Math.random() * SPAWN_PUNTOS.length)];
+      c.x = spawn[0];
+      c.y = spawn[1];
+      c.dir = 'der';
+      c.el.style.left = c.x.toFixed(2) + '%';
+      c.el.style.top = c.y.toFixed(2) + '%';
+      c.el.style.zIndex = String(Math.round(c.y));
+      c.el.className = 'personaje cliente-' + c.id + ' parado der';
+
+      const pasos = 2 + Math.floor(Math.random() * 2);
       const cola = [PUERTA_FUERA, PUERTA_DENTRO];
       for (let i = 0; i < pasos; i++) {
         cola.push(PUNTOS_INTERIOR[Math.floor(Math.random() * PUNTOS_INTERIOR.length)]);
       }
       const hayStock = Object.values(s.stock).some(v => v > 0);
-      if (hayStock && Math.random() < 0.75) {
+      if (hayStock) {
         cola.push(MOSTRADOR);
         c.vaAComprar = true;
       } else {
         c.vaAComprar = false;
       }
-      cola.push(PUERTA_DENTRO, PUERTA_FUERA, [8 + Math.random() * 14, 83 + Math.random() * 7]);
+      cola.push(PUERTA_DENTRO, PUERTA_FUERA, salida);
       c.cola = cola;
-      c.estado = 'en_visita';
+      c.llegoMostrador = false;
+      c.estado = 'pausa';
+      c.esperaHasta = performance.now() + 250;
     }
 
     function venderAutomaticoSiHayStock() {
@@ -486,7 +503,8 @@
 
       CLIENTES.forEach(c => {
         if (!c.el) return;
-        if (c.estado === 'espera') {
+
+        if (c.estado === 'fuera') {
           if (now >= c.esperaHasta) planificarVisita(c);
           return;
         }
@@ -500,8 +518,9 @@
               venderAutomaticoSiHayStock();
             }
             if (!c.cola.length) {
-              c.estado = 'espera';
-              c.esperaHasta = now + 2200 + Math.random() * 3200;
+              c.estado = 'fuera';
+              c.el.className = 'personaje cliente-' + c.id + ' parado oculto ' + c.dir;
+              c.esperaHasta = now + 2600 + Math.random() * 3400;
               return;
             }
             const [nx, ny] = c.cola.shift();
@@ -520,7 +539,7 @@
         if (dist <= speed * dt) {
           c.x = c.tx; c.y = c.ty;
           c.estado = 'pausa';
-          c.esperaHasta = now + (c.llegoMostrador ? 1300 : 550 + Math.random() * 900);
+          c.esperaHasta = now + (c.llegoMostrador ? 1200 : (!c.cola.length ? 300 : 500 + Math.random() * 800));
         } else {
           c.x += (dx / dist) * speed * dt;
           c.y += (dy / dist) * speed * dt;
