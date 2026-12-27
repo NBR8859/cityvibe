@@ -2,354 +2,294 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CityVibe</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #cfdbe6;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-
-    .marco {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: grid;
-      place-items: center;
-    }
-
-    /* Mantiene exactamente la proporción 16:9 de tu ilustración */
-    .lienzo {
-      position: relative;
-      width: min(100vw, 177.78vh);
-      height: min(100vh, 56.25vw);
-      overflow: hidden;
-      background: #cfdbe6;
-    }
-    .lienzo img.fondo {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-
-    /* Marcador superior izquierdo (Planta) */
-    .hud-planta {
-      position: absolute;
-      top: 2.1%;
-      left: 1.1%;
-      background: #faf3ea;
-      border: 2px solid #2b2630;
-      border-radius: 10px;
-      padding: 0.45% 1.1%;
-      font-weight: 900;
-      font-size: clamp(10px, 1.3vw, 19px);
-      color: #2b2630;
-      box-shadow: 0 2px 0 #2b2630;
-      cursor: pointer;
-      z-index: 15;
-    }
-
-    /* Marcador superior derecho (Nivel, Dinero, Gemas) */
-    .hud-stats {
-      position: absolute;
-      top: 2.1%;
-      right: 1.1%;
-      display: flex;
-      gap: 0.6vw;
-      z-index: 15;
-    }
-    .stat-pill {
-      background: #faf3ea;
-      border: 2px solid #2b2630;
-      border-radius: 10px;
-      padding: 0.4% 0.9%;
-      font-weight: 900;
-      font-size: clamp(10px, 1.25vw, 18px);
-      color: #2b2630;
-      box-shadow: 0 2px 0 #2b2630;
-      white-space: nowrap;
-    }
-
-    /* Botones interactivos exactamente sobre los 3 de tu imagen */
-    .hotspot {
-      position: absolute;
-      bottom: 1.2%;
-      height: 13.8%;
-      background: transparent;
-      border: 0;
-      border-radius: 14px;
-      cursor: pointer;
-      z-index: 16;
-    }
-    .hotspot:hover { background: rgba(255, 209, 102, 0.25); }
-    .hs-pedidos { left: 1.0%; width: 6.6%; }
-    .hs-muebles { left: 8.2%; width: 7.4%; }
-    .hs-tienda  { right: 1.0%; width: 8.8%; }
-
-    .badge-hs {
-      position: absolute;
-      top: -6px;
-      right: -4px;
-      background: #ff5d8f;
-      color: #fff;
-      border: 2px solid #2b2630;
-      border-radius: 999px;
-      padding: 1px 6px;
-      font-size: clamp(10px, 0.9vw, 12px);
-      font-weight: 900;
-      display: none;
-    }
-
-    /* Aviso discreto sobre el camión cuando hay reparto o cajas */
-    .camion-chip {
-      position: absolute;
-      left: 1.4%;
-      bottom: 17%;
-      background: rgba(255, 253, 248, 0.95);
-      border: 2px solid #2b2630;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-weight: 900;
-      font-size: clamp(10px, 1vw, 13px);
-      color: #2b2630;
-      box-shadow: 0 3px 0 #2b2630;
-      cursor: pointer;
-      display: none;
-      z-index: 17;
-    }
-
-    /* Modal limpio de Pedidos / Muebles / Almacén */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 24, 30, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 40;
-    }
-    .modal-bg.abierto { display: flex; }
-    .modal {
-      width: min(880px, 96vw);
-      max-height: 84vh;
-      background: #fffaf5;
-      border: 3px solid #2b2630;
-      border-radius: 18px;
-      box-shadow: 0 8px 0 #2b2630;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .modal-head {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: #ffe8ee;
-      border-bottom: 2.5px solid #2b2630;
-    }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab {
-      border: 2px solid #2b2630;
-      background: #fff;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tab.activa { background: #ffd166; }
-    .modal-body {
-      padding: 14px;
-      overflow: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 10px;
-    }
-    .item {
-      background: #fff;
-      border: 2px solid #2b2630;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .item h4 { margin: 0; font-size: 14px; }
-    .item small { color: #5c5466; font-weight: 600; }
-    .item-pie {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 900;
-    }
-    .btn-acc {
-      border: 2px solid #2b2630;
-      background: #ffd166;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-    .btn-acc:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .toast {
-      position: fixed;
-      top: 12%;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #2b2630;
-      color: #fff;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 13px;
-      display: none;
-      z-index: 50;
-      white-space: nowrap;
-    }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #fdf4f6; color: #2b2630; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 10px 14px; background: #fff; border-bottom: 2px solid #ecd9df; position: sticky; top: 0; z-index: 10; }
+    .fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill, button { border: 1.5px solid #ecd9df; background: #fffaf7; border-radius: 10px; padding: 6px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.activo { background: #ff85a1; color: #fff; border-color: #e06584; }
+    button.amarillo { background: #ffd166; border-color: #e2b340; }
+    main { max-width: 1180px; margin: 14px auto; padding: 0 12px 32px; display: grid; gap: 12px; }
+    .visor { background: #fff; border: 2px solid #ecd9df; border-radius: 16px; overflow: hidden; }
+    .visor img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .barra { background: #fff; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
+    .panel { background: #fff; border: 1.5px solid #ecd9df; border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .card { background: #fffaf7; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .card h4 { margin: 0 0 4px; font-size: 14px; }
+    .meta { font-size: 12px; color: #6f6678; }
+    .pie { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .aviso { position: fixed; bottom: 14px; right: 14px; background: #2b2630; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; display: none; }
   </style>
 </head>
 <body>
-  <div class="marco">
-    <div class="lienzo">
-      <img class="fondo" id="imgFondo" src="./Diseño de app_2.jpeg" alt="CityVibe" />
-
-      <button class="hud-planta" id="hudPlanta" onclick="ciclarPlanta()">PLANTA 1: PERFUMERÍA</button>
-
-      <div class="hud-stats">
-        <div class="stat-pill" id="hudNivel">⭐ NIVEL 35</div>
-        <div class="stat-pill" id="hudDinero">💲 $250.000</div>
-        <div class="stat-pill" id="hudGemas">💎 480</div>
-      </div>
-
-      <button class="camion-chip" id="camionChip" onclick="abrir('almacen')"></button>
-
-      <button class="hotspot hs-pedidos" onclick="abrir('pedidos')" aria-label="Pedidos">
-        <span class="badge-hs" id="badgePedidos">0</span>
-      </button>
-      <button class="hotspot hs-muebles" onclick="abrir('muebles')" aria-label="Muebles"></button>
-      <button class="hotspot hs-tienda" onclick="abrir('almacen')" aria-label="Tienda completa / Almacén">
-        <span class="badge-hs" id="badgeAlmacen">0</span>
-      </button>
+  <header>
+    <div class="fila">
+      <span class="pill" id="uiNivel">Nivel 1</span>
+      <span class="pill" id="uiXP">XP 0/100</span>
+      <span class="pill" id="uiDinero">$5.000</span>
+      <span class="pill" id="uiGemas">💎 50</span>
     </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrar()">
-    <div class="modal">
-      <div class="modal-head">
-        <div class="tabs">
-          <button class="tab" id="tPed" onclick="setModo('pedidos')">Pedidos</button>
-          <button class="tab" id="tAlm" onclick="setModo('almacen')">Almacén / Estantes</button>
-          <button class="tab" id="tMue" onclick="setModo('muebles')">Muebles</button>
-        </div>
-        <button class="tab" onclick="cerrar()">Cerrar ✕</button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
+    <div class="fila">
+      <button id="bVista2" onclick="setVista('dos')">2 plantas</button>
+      <button id="bVista0" onclick="setVista('moda')">Planta 0</button>
+      <button id="bVista1" onclick="setVista('perfumeria')">Planta 1</button>
+      <button onclick="reiniciar()">Reiniciar</button>
     </div>
-  </div>
+  </header>
+
+  <main>
+    <div class="visor">
+      <img id="imgJuego" src="./tienda-2-plantas.jpg" alt="CityVibe" />
+    </div>
+
+    <div class="barra">
+      <span id="uiCamion">🚚 Camión: Libre</span>
+      <span id="uiStock">📦 Almacén: 0</span>
+      <span id="uiMeta">Meta Nivel 100: Electrónica</span>
+    </div>
+
+    <section class="panel">
+      <div class="fila">
+        <button id="mTienda" onclick="setMenu('tienda')">Tienda</button>
+        <button id="mPedidos" onclick="setMenu('pedidos')">Pedidos</button>
+        <button id="mMuebles" onclick="setMenu('muebles')">Muebles</button>
+        <button id="mAlmacen" onclick="setMenu('almacen')">Almacén</button>
+        <span class="meta">|</span>
+        <button id="tModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
+        <button id="tPerf" onclick="setPlanta('perfumeria')">Planta 1: Perfumería</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <div class="aviso" id="aviso"></div>
 
   <script>
-    const SAVE_KEY = 'cityvibe_modelo_v2';
-    const IMGS = [
-      './Diseño de app_2.jpeg',
-      './Diseño de app.jpeg',
-      './diseno-app.jpg',
-      './tienda-2-plantas.jpg',
-      './tienda.jpg'
-    ];
+    const KEY = 'cityvibe_v4';
+    const VISTAS = {
+      dos: ['./tienda-2-plantas.jpg', './tienda.jpg'],
+      moda: ['./planta-0-moda.jpg', './tienda-2-plantas.jpg', './tienda.jpg'],
+      perfumeria: ['./pedidos-perfumeria.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+    };
 
     const PEDIDOS = {
       moda: [
-        ['Camiseta Básica', 12, 1, 48, 4, 85],
-        ['Polo Clásico', 10, 2, 60, 5, 105],
-        ['Vaqueros Rectos', 8, 4, 96, 6, 165],
-        ['Vestido Verano', 6, 7, 110, 7, 195],
-        ['Zapatillas Urbanas', 8, 2, 120, 6, 210],
-        ['Botas Cuero', 6, 5, 150, 8, 265]
+        ['Camiseta Básica',12,1,48,5,85],['Polo Clásico',10,2,60,8,105],['Camisa Lino',8,3,72,10,125],
+        ['Vaqueros Rectos',8,4,96,12,165],['Pantalón Chino',8,5,88,12,150],['Falda Plisada',8,6,70,10,125],
+        ['Vestido Verano',6,7,110,14,195],['Sudadera Hoodie',8,8,95,12,165],['Jersey Punto',8,9,105,15,185],
+        ['Chaqueta Denim',6,10,130,18,230],['Abrigo Lana',4,12,180,22,320],['Traje Formal',4,15,240,25,430],
+        ['Zapatillas Urbanas',8,2,120,10,210],['Botas Cuero',6,5,150,15,265],['Corbata',12,3,38,6,72],
+        ['Bolso Tote',8,4,80,10,140],['Cinturón Piel',12,3,45,6,82],['Bufanda Suave',10,4,50,8,92],
+        ['Gorra Casual',12,2,42,6,78],['Gafas de Sol',10,6,75,10,135]
       ],
       perfumeria: [
-        ['Eau de Parfum Floral', 10, 1, 65, 4, 115],
-        ['Colonia Cítrica', 12, 2, 55, 5, 98],
-        ['Perfume Amaderado', 8, 4, 95, 6, 165],
-        ['Crema Facial', 10, 3, 78, 6, 138],
-        ['Vela Aromática', 10, 2, 46, 5, 84],
-        ['Cofre Regalo', 5, 12, 170, 8, 305]
+        ['Eau de Parfum Floral',10,1,65,6,115],['Colonia Cítrica',12,2,55,6,98],['Perfume Amaderado',8,4,95,10,165],
+        ['Bruma Corporal',12,1,40,5,74],['Aceite Seco',8,5,85,9,150],['Crema Facial',10,3,78,8,138],
+        ['Sérum Vitamina C',8,7,115,12,205],['Contorno de Ojos',8,8,98,12,175],['Gel de Ducha',14,1,36,5,66],
+        ['Exfoliante Corporal',10,4,58,7,104],['Vela Aromática',10,2,46,6,84],['Difusor Mikado',8,6,72,9,128],
+        ['Bálsamo Labial',16,1,28,4,52],['Mascarilla Capilar',10,5,68,8,120],['Protector Solar',12,3,62,7,112],
+        ['Agua Micelar',12,2,44,6,80],['Loción Corporal',10,4,54,7,96],['Cofre Regalo',5,12,170,18,305],
+        ['Extracto Nicho',4,18,230,22,415],['Spray de Almohada',10,6,60,8,108]
       ]
     };
 
     const MUEBLES = {
       moda: [
-        ['Perchero Básico', 1, 250, 0, '+10 cap.'],
-        ['Mesa de Exhibición', 1, 300, 0, '+12 cap.'],
-        ['Estantería Calzado', 2, 400, 0, '+16 cap.'],
-        ['Perchero Premium', 12, 0, 12, '+24 cap.']
+        ['Perchero Básico',1,250,0,'+10 ud.'],['Perchero Doble',5,450,0,'+16 ud.'],['Perchero Premium',12,0,12,'+24 ud.'],
+        ['Mesa de Exhibición',1,300,0,'+12 ud.'],['Mesa Central Grande',8,550,0,'+20 ud.'],['Estantería Calzado',2,400,0,'+16 ud.'],
+        ['Estantería Lujo',10,0,15,'+22 ud.'],['Probador Clásico',4,650,0,'+5% propina'],['Espejo Probador',2,200,0,'+3% clientes'],
+        ['Maniquí de Moda',3,350,0,'+8% ventas'],['Mostrador Caja',1,700,0,'-15% tiempo'],['Banco Zapatería',3,280,0,'+10% paciencia']
       ],
       perfumeria: [
-        ['Vitrina Cristalería', 1, 320, 0, '+12 cap.'],
-        ['Expositor Fragancias', 2, 360, 0, '+14 cap.'],
-        ['Isla Central', 7, 780, 0, '+24 cap.'],
-        ['Vitrina Nicho', 12, 0, 14, '+20 cap.']
+        ['Vitrina Cristalería',1,320,0,'+12 ud.'],['Tocador Espejo',3,480,0,'+8% ventas'],['Expositor Fragancias',2,360,0,'+14 ud.'],
+        ['Estante Baño',1,260,0,'+10 ud.'],['Isla Central',7,780,0,'+24 ud.'],['Vitrina Nicho',12,0,14,'+20 ud.'],
+        ['Mostrador Perfumería',1,720,0,'-15% tiempo'],['Probador Aromas',4,520,0,'+10% propina'],['Lámpara Cálida',2,210,0,'+4% clientes'],
+        ['Panel Iluminado',6,590,0,'+12% ventas'],['Carrito Reposición',3,340,0,'+1 entrega'],['Espejo LED',9,0,10,'+15% ventas']
       ]
     };
 
-    const base = () => ({
-      nivel: 35,
-      dinero: 250000,
-      gemas: 480,
-      planta: 'perfumeria',
-      modo: 'pedidos',
-      enCamino: [],
-      muelle: [],
-      stock: {},
-      muebles: {}
-    });
-
+    const base = () => ({ nivel:1, xp:0, dinero:5000, gemas:50, vista:'dos', planta:'moda', menu:'pedidos', stock:{}, muebles:{}, entregas:[] });
     let s = base();
-    try { s = { ...base(), ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') }; } catch (e) {}
-    let abierto = false;
+    try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 
-    function guardar() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) {} }
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(toast.t);
-      toast.t = setTimeout(() => el.style.display = 'none', 2300);
+    let ultimaListaImg = '';
+    function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    function aviso(msg) {
+      const el = document.getElementById('aviso');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2200);
     }
-
-    function cargarFondo() {
-      const img = document.getElementById('imgFondo');
+    function subirXP(n) {
+      if (s.nivel >= 100) return;
+      s.xp += n;
+      while (s.xp >= 100 && s.nivel < 100) { s.xp -= 100; s.nivel++; s.gemas += 5; aviso('¡Nivel ' + s.nivel + '!'); }
+      if (s.nivel >= 100) s.xp = 100;
+    }
+    function ponerImg(lista) {
+      const firma = lista.join('|');
+      if (firma === ultimaListaImg) return;
+      ultimaListaImg = firma;
+      const img = document.getElementById('imgJuego');
       let i = 0;
-      const next = () => { if (i < IMGS.length) { img.onerror = next; img.src = IMGS[i++]; } };
-      next();
+      const tryNext = () => {
+        if (i >= lista.length) { img.onerror = null; return; }
+        img.onerror = tryNext;
+        img.src = lista[i++];
+      };
+      tryNext();
+    }
+    function setVista(v) { s.vista = v; guardar(); render(); }
+    function setPlanta(p) { s.planta = p; s.vista = p; guardar(); render(); }
+    function setMenu(m) { s.menu = m; guardar(); render(); }
+    function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado'); }
+
+    function pedir(i) {
+      const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
+      if (s.nivel < req) return aviso('Falta nivel ' + req);
+      if (s.dinero < coste) return aviso('Sin dinero');
+      if (s.entregas.length >= 3) return aviso('Camión lleno');
+      s.dinero -= coste;
+      s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
+      guardar(); render(); aviso('Pedido en camino: ' + nom);
     }
 
-    function ciclarPlanta() {
-      s.planta = s.planta === 'perfumeria' ? 'moda' : 'perfumeria';
+    function comprar(i) {
+      const [nom, req, d, g] = MUEBLES[s.planta][i];
+      if (s.nivel < req) return aviso('Falta nivel ' + req);
+      if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
+      else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
+      const k = s.planta + '_' + nom;
+      s.muebles[k] = (s.muebles[k] || 0) + 1;
+      subirXP(20); guardar(); render(); aviso('Comprado: ' + nom);
+    }
+
+    function venderUnidad(k) {
+      if (!s.stock[k] || s.stock[k] <= 0) return;
+      const idx = k.indexOf('_');
+      const pl = k.slice(0, idx);
+      const nom = k.slice(idx + 1);
+      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+      const precio = p ? p[5] : 90;
+      s.stock[k]--;
+      s.dinero += precio;
+      subirXP(5);
       guardar(); render();
-      toast('Planta activa: ' + (s.planta === 'perfumeria' ? 'Planta 1: Perfumería' : 'Planta 0: Moda'));
+      aviso('Vendido: ' + nom + ' (+$' + precio + ')');
     }
 
-    function abrir(modo) {
-      s.modo = modo;
-      abierto = true;
-      document.getElementById('modalBg').classList.add('abierto');
-      render();
+    function render() {
+      document.getElementById('uiNivel').textContent = 'Nivel ' + s.nivel;
+      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
+      document.getElementById('uiDinero').textContent = '$' + s.dinero.toLocaleString('es-ES');
+      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
+
+      document.getElementById('bVista2').classList.toggle('activo', s.vista === 'dos');
+      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'moda');
+      document.getElementById('bVista1').classList.toggle('activo', s.vista === 'perfumeria');
+
+      document.getElementById('mTienda').classList.toggle('activo', s.menu === 'tienda');
+      document.getElementById('mPedidos').classList.toggle('amarillo', s.menu === 'pedidos');
+      document.getElementById('mMuebles').classList.toggle('amarillo', s.menu === 'muebles');
+      document.getElementById('mAlmacen').classList.toggle('amarillo', s.menu === 'almacen');
+
+      document.getElementById('tModa').classList.toggle('activo', s.planta === 'moda');
+      document.getElementById('tPerf').classList.toggle('activo', s.planta === 'perfumeria');
+      document.getElementById('uiMeta').textContent = s.nivel >= 100 ? '¡Nivel 100! Electrónica lista' : 'Meta Nivel 100: Electrónica';
+
+      const imgKey = s.menu === 'muebles'
+        ? (s.planta === 'moda' ? './muebles-moda.jpg' : './muebles-perfumeria.jpg')
+        : null;
+      if (imgKey) {
+        ponerImg([imgKey, ...(VISTAS[s.vista] || VISTAS.dos)]);
+      } else {
+        ponerImg(VISTAS[s.vista] || VISTAS.dos);
+      }
+
+      const ahora = Date.now();
+      document.getElementById('uiCamion').textContent = s.entregas.length
+        ? '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ')
+        : '🚚 Camión: Libre';
+      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
+      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
+
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      if (s.menu === 'tienda') {
+        const mueblesList = Object.entries(s.muebles).filter(([, c]) => c > 0);
+        const d = document.createElement('div'); d.className = 'card';
+        d.innerHTML = '<h4>Vista actual</h4><div class="meta">Planta activa: <b>' + (s.vista === 'dos' ? '2 plantas' : (s.vista === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería')) + '</b><br>Muebles colocados: <b>' + mueblesList.reduce((a, [, c]) => a + c, 0) + '</b><br>Stock total: <b>' + total + '</b></div>';
+        grid.appendChild(d);
+        mueblesList.forEach(([k, c]) => {
+          const card = document.createElement('div'); card.className = 'card';
+          card.innerHTML = '<h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Cantidad: <b>' + c + '</b></div>';
+          grid.appendChild(card);
+        });
+      } else if (s.menu === 'pedidos') {
+        PEDIDOS[s.planta].forEach((it, i) => {
+          const [nom, pack, req, coste, seg, venta] = it;
+          const st = s.stock[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b> · Niv ' + req + '</div></div><div class="pie"><span>$' + coste + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
+          grid.appendChild(d);
+        });
+      } else if (s.menu === 'muebles') {
+        MUEBLES[s.planta].forEach((it, i) => {
+          const [nom, req, cd, cg, ef] = it;
+          const cant = s.muebles[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">' + ef + ' · Tienes: <b>' + cant + '</b> · Niv ' + req + '</div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprar(' + i + ')">Comprar</button></div>';
+          grid.appendChild(d);
+        });
+      } else {
+        const items = Object.entries(s.stock).filter(([, c]) => c > 0);
+        if (!items.length) {
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Haz un pedido en <b>Pedidos</b> y espera a que llegue el camión.</div>';
+          grid.appendChild(d);
+        } else {
+          items.forEach(([k, c]) => {
+            const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const d = document.createElement('div'); d.className = 'card';
+            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Unidades listas: <b>' + c + '</b></div></div><div class="pie"><button class="amarillo" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
+            grid.appendChild(d);
+          });
+        }
+      }
     }
-    function cerrar() {
-      abierto = false;
+
+    setInterval(() => {
+      const ahora = Date.now();
+      let cambio = false;
+      s.entregas = s.entregas.filter(e => {
+        if (e.fin <= ahora) {
+          const k = e.planta + '_' + e.nom;
+          s.stock[k] = (s.stock[k] || 0) + e.pack;
+          subirXP(10);
+          aviso('Llegó el camión: +' + e.pack + ' ' + e.nom + ' (en Almacén)');
+          cambio = true;
+          return false;
+        }
+        return true;
+      });
+      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
+      if (keys.length && Math.random() < 0.25) {
+        const k = keys[Math.floor(Math.random() * keys.length)];
+        const idx = k.indexOf('_');
+        const pl = k.slice(0, idx);
+        const nom = k.slice(idx + 1);
+        const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+        s.stock[k]--; s.dinero += p ? p[5] : 90; subirXP(5); cambio = true;
+      }
+      if (cambio) guardar();
+      render();
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
