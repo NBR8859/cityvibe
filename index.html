@@ -14,8 +14,13 @@
     button.activo { background: #ff85a1; color: #fff; border-color: #e06584; }
     button.amarillo { background: #ffd166; border-color: #e2b340; }
     main { max-width: 1180px; margin: 14px auto; padding: 0 12px 76px; display: grid; gap: 12px; }
-    .visor { background: #fff; border: 2px solid #ecd9df; border-radius: 16px; overflow: hidden; }
+    .visor { position: relative; background: #fff; border: 2px solid #ecd9df; border-radius: 16px; overflow: hidden; }
     .visor img { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .capa-munecos { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .muneco { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: left 0.9s linear, top 0.9s linear; will-change: left, top; }
+    .burbuja { background: rgba(255, 255, 255, 0.95); border: 1.5px solid #e06584; color: #2b2630; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap; margin-bottom: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .cuerpo { width: 22px; height: 28px; border-radius: 10px 10px 7px 7px; border: 2px solid #2b2630; position: relative; box-shadow: 0 3px 6px rgba(0,0,0,0.18); }
+    .cuerpo::before { content: ""; position: absolute; top: -11px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #ffe0cc; border: 2px solid #2b2630; }
     .barra { background: #fff; border: 1.5px solid #ecd9df; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; }
     .panel { background: #fff; border: 1.5px solid #ecd9df; border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
@@ -30,7 +35,7 @@
 <body>
   <header>
     <div class="fila">
-      <span class="pill" id="uiNivel">Nivel 1</span>
+      <span class="pill" id="uiNivel">Nivel 0</span>
       <span class="pill" id="uiXP">XP 0/100</span>
       <span class="pill" id="uiDinero">$5.000</span>
       <span class="pill" id="uiGemas">💎 50</span>
@@ -46,6 +51,7 @@
   <main>
     <div class="visor">
       <img id="imgJuego" src="./tienda-2-plantas.jpg" alt="CityVibe" />
+      <div class="capa-munecos" id="capaMunecos"></div>
     </div>
 
     <div class="barra">
@@ -87,7 +93,7 @@
 
     const PEDIDOS = {
       moda: [
-        ['Camiseta Básica',12,1,48,5,85],['Polo Clásico',10,2,60,8,105],['Camisa Lino',8,3,72,10,125],
+        ['Camiseta Básica',12,0,48,5,85],['Polo Clásico',10,0,60,8,105],['Camisa Lino',8,3,72,10,125],
         ['Vaqueros Rectos',8,4,96,12,165],['Pantalón Chino',8,5,88,12,150],['Falda Plisada',8,6,70,10,125],
         ['Vestido Verano',6,7,110,14,195],['Sudadera Hoodie',8,8,95,12,165],['Jersey Punto',8,9,105,15,185],
         ['Chaqueta Denim',6,10,130,18,230],['Abrigo Lana',4,12,180,22,320],['Traje Formal',4,15,240,25,430],
@@ -96,7 +102,7 @@
         ['Gorra Casual',12,2,42,6,78],['Gafas de Sol',10,6,75,10,135]
       ],
       perfumeria: [
-        ['Eau de Parfum Floral',10,1,65,6,115],['Colonia Cítrica',12,2,55,6,98],['Perfume Amaderado',8,4,95,10,165],
+        ['Eau de Parfum Floral',10,0,65,6,115],['Colonia Cítrica',12,0,55,6,98],['Perfume Amaderado',8,4,95,10,165],
         ['Bruma Corporal',12,1,40,5,74],['Aceite Seco',8,5,85,9,150],['Crema Facial',10,3,78,8,138],
         ['Sérum Vitamina C',8,7,115,12,205],['Contorno de Ojos',8,8,98,12,175],['Gel de Ducha',14,1,36,5,66],
         ['Exfoliante Corporal',10,4,58,7,104],['Vela Aromática',10,2,46,6,84],['Difusor Mikado',8,6,72,9,128],
@@ -108,5 +114,237 @@
 
     const MUEBLES = {
       moda: [
-        ['Perchero Básico',1,250,0,'+10 ud.'],['Perchero Doble',5,450,0,'+16 ud.'],['Perchero Premium',12,0,12,'+24 ud.'],
-        ['Mesa de Exhibición',1,300,0,'+12 ud.'],['Mesa Central Grande',8,550,0,'+20 ud.'],['Estantería Calzado',2
+        ['Perchero Básico',0,250,0,'+10 ud.'],['Perchero Doble',5,450,0,'+16 ud.'],['Perchero Premium',12,0,12,'+24 ud.'],
+        ['Mesa de Exhibición',0,300,0,'+12 ud.'],['Mesa Central Grande',8,550,0,'+20 ud.'],['Estantería Calzado',2,400,0,'+16 ud.'],
+        ['Estantería Lujo',10,0,15,'+22 ud.'],['Probador Clásico',4,650,0,'+5% propina'],['Espejo Probador',2,200,0,'+3% clientes'],
+        ['Maniquí de Moda',3,350,0,'+8% ventas'],['Mostrador Caja',0,700,0,'-15% tiempo'],['Banco Zapatería',3,280,0,'+10% paciencia']
+      ],
+      perfumeria: [
+        ['Vitrina Cristalería',0,320,0,'+12 ud.'],['Tocador Espejo',3,480,0,'+8% ventas'],['Expositor Fragancias',2,360,0,'+14 ud.'],
+        ['Estante Baño',0,260,0,'+10 ud.'],['Isla Central',7,780,0,'+24 ud.'],['Vitrina Nicho',12,0,14,'+20 ud.'],
+        ['Mostrador Perfumería',0,720,0,'-15% tiempo'],['Probador Aromas',4,520,0,'+10% propina'],['Lámpara Cálida',2,210,0,'+4% clientes'],
+        ['Panel Iluminado',6,590,0,'+12% ventas'],['Carrito Reposición',3,340,0,'+1 entrega'],['Espejo LED',9,0,10,'+15% ventas']
+      ]
+    };
+
+    const RUTAS_MUNECO = {
+      dos: [
+        [14, 86, 'Entrando'], [32, 82, 'Mirando'], [52, 84, 'Moda'], [74, 82, 'Caja'],
+        [24, 52, 'Subiendo'], [48, 50, 'Perfume'], [72, 52, 'Probando'], [86, 84, 'Saliendo']
+      ],
+      moda: [
+        [12, 88, 'Entrando'], [30, 74, 'Perchero'], [54, 68, 'Probando'], [76, 76, 'Caja'], [88, 86, 'Listo']
+      ],
+      perfumeria: [
+        [14, 86, 'Entrando'], [36, 72, 'Fragancia'], [60, 68, 'Probando'], [82, 78, 'Caja'], [90, 86, 'Listo']
+      ]
+    };
+
+    const COLORES = ['#ff85a1', '#6ec6ff', '#ffd166', '#9be564', '#b39ddb', '#ff9e80'];
+    const munecos = Array.from({ length: 5 }, (_, id) => ({
+      id,
+      paso: id * 2,
+      color: COLORES[id % COLORES.length],
+      texto: 'Comprando'
+    }));
+
+    const base = () => ({ nivel:0, xp:0, dinero:5000, gemas:50, vista:'dos', planta:'moda', menu:'pedidos', stock:{}, muebles:{}, entregas:[] });
+    let s = base();
+    try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+
+    let ultimaListaImg = '';
+    function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    function aviso(msg) {
+      const el = document.getElementById('aviso');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2200);
+    }
+    function subirXP(n) {
+      if (s.nivel >= 100) return;
+      s.xp += n;
+      while (s.xp >= 100 && s.nivel < 100) { s.xp -= 100; s.nivel++; s.gemas += 5; aviso('¡Nivel ' + s.nivel + '!'); }
+      if (s.nivel >= 100) s.xp = 100;
+    }
+    function ponerImg(lista) {
+      const firma = lista.join('|');
+      if (firma === ultimaListaImg) return;
+      ultimaListaImg = firma;
+      const img = document.getElementById('imgJuego');
+      let i = 0;
+      const tryNext = () => {
+        if (i >= lista.length) { img.onerror = null; return; }
+        img.onerror = tryNext;
+        img.src = lista[i++];
+      };
+      tryNext();
+    }
+    function setVista(v) { s.vista = v; guardar(); render(); }
+    function setPlanta(p) { s.planta = p; s.vista = p; guardar(); render(); }
+    function setMenu(m) { s.menu = m; guardar(); render(); }
+    function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado'); }
+
+    function pedir(i) {
+      const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
+      if (s.nivel < req) return aviso('Falta nivel ' + req);
+      if (s.dinero < coste) return aviso('Sin dinero');
+      if (s.entregas.length >= 3) return aviso('Camión lleno');
+      s.dinero -= coste;
+      s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
+      guardar(); render(); aviso('Pedido en camino: ' + nom);
+    }
+
+    function comprar(i) {
+      const [nom, req, d, g] = MUEBLES[s.planta][i];
+      if (s.nivel < req) return aviso('Falta nivel ' + req);
+      if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
+      else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
+      const k = s.planta + '_' + nom;
+      s.muebles[k] = (s.muebles[k] || 0) + 1;
+      subirXP(20); guardar(); render(); aviso('Comprado: ' + nom);
+    }
+
+    function venderUnidad(k) {
+      if (!s.stock[k] || s.stock[k] <= 0) return;
+      const idx = k.indexOf('_');
+      const pl = k.slice(0, idx);
+      const nom = k.slice(idx + 1);
+      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+      const precio = p ? p[5] : 90;
+      s.stock[k]--;
+      s.dinero += precio;
+      subirXP(5);
+      guardar(); render();
+      aviso('Vendido: ' + nom + ' (+$' + precio + ')');
+    }
+
+    function renderMunecos() {
+      const capa = document.getElementById('capaMunecos');
+      const ruta = RUTAS_MUNECO[s.vista] || RUTAS_MUNECO.dos;
+      const hayStock = Object.values(s.stock).some(c => c > 0);
+      capa.innerHTML = munecos.map(m => {
+        const [x, y, etiqueta] = ruta[m.paso % ruta.length];
+        const texto = hayStock ? etiqueta : 'Buscando';
+        return '<div class="muneco" style="left:' + x + '%;top:' + y + '%">' +
+          '<span class="burbuja">' + texto + '</span>' +
+          '<div class="cuerpo" style="background:' + m.color + '"></div>' +
+          '</div>';
+      }).join('');
+    }
+
+    function render() {
+      document.getElementById('uiNivel').textContent = 'Nivel ' + s.nivel;
+      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
+      document.getElementById('uiDinero').textContent = '$' + s.dinero.toLocaleString('es-ES');
+      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
+
+      document.getElementById('bVista2').classList.toggle('activo', s.vista === 'dos');
+      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'moda');
+      document.getElementById('bVista1').classList.toggle('activo', s.vista === 'perfumeria');
+
+      for (const [id, menu] of [['mTienda','tienda'],['mPedidos','pedidos'],['mMuebles','muebles'],['mAlmacen','almacen']]) {
+        document.getElementById(id).classList.toggle('amarillo', s.menu === menu);
+      }
+      for (const [id, menu] of [['nmTienda','tienda'],['nmPedidos','pedidos'],['nmMuebles','muebles'],['nmAlmacen','almacen']]) {
+        document.getElementById(id).classList.toggle('activo', s.menu === menu);
+      }
+
+      document.getElementById('tModa').classList.toggle('activo', s.planta === 'moda');
+      document.getElementById('tPerf').classList.toggle('activo', s.planta === 'perfumeria');
+      document.getElementById('uiMeta').textContent = s.nivel >= 100 ? '¡Nivel 100! Electrónica lista' : 'Meta Nivel 100: Electrónica';
+
+      const imgKey = s.menu === 'muebles'
+        ? (s.planta === 'moda' ? './muebles-moda.jpg' : './muebles-perfumeria.jpg')
+        : (s.menu === 'pedidos' && s.planta === 'moda' ? './pedidos-moda.jpg' : null);
+      if (imgKey) {
+        ponerImg([imgKey, ...(VISTAS[s.vista] || VISTAS.dos)]);
+      } else {
+        ponerImg(VISTAS[s.vista] || VISTAS.dos);
+      }
+
+      const ahora = Date.now();
+      document.getElementById('uiCamion').textContent = s.entregas.length
+        ? '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ')
+        : '🚚 Camión: Libre';
+      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
+      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
+
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      if (s.menu === 'tienda') {
+        const mueblesList = Object.entries(s.muebles).filter(([, c]) => c > 0);
+        const d = document.createElement('div'); d.className = 'card';
+        d.innerHTML = '<h4>Vista actual</h4><div class="meta">Planta activa: <b>' + (s.vista === 'dos' ? '2 plantas' : (s.vista === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería')) + '</b><br>Muebles colocados: <b>' + mueblesList.reduce((a, [, c]) => a + c, 0) + '</b><br>Stock total: <b>' + total + '</b></div>';
+        grid.appendChild(d);
+        mueblesList.forEach(([k, c]) => {
+          const card = document.createElement('div'); card.className = 'card';
+          card.innerHTML = '<h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Cantidad: <b>' + c + '</b></div>';
+          grid.appendChild(card);
+        });
+      } else if (s.menu === 'pedidos') {
+        PEDIDOS[s.planta].forEach((it, i) => {
+          const [nom, pack, req, coste, seg, venta] = it;
+          const st = s.stock[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b> · Niv ' + req + '</div></div><div class="pie"><span>$' + coste + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
+          grid.appendChild(d);
+        });
+      } else if (s.menu === 'muebles') {
+        MUEBLES[s.planta].forEach((it, i) => {
+          const [nom, req, cd, cg, ef] = it;
+          const cant = s.muebles[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">' + ef + ' · Tienes: <b>' + cant + '</b> · Niv ' + req + '</div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="amarillo" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprar(' + i + ')">Comprar</button></div>';
+          grid.appendChild(d);
+        });
+      } else {
+        const items = Object.entries(s.stock).filter(([, c]) => c > 0);
+        if (!items.length) {
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Haz un pedido en <b>Pedidos</b> y espera a que llegue el camión.</div>';
+          grid.appendChild(d);
+        } else {
+          items.forEach(([k, c]) => {
+            const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const d = document.createElement('div'); d.className = 'card';
+            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Unidades listas: <b>' + c + '</b></div></div><div class="pie"><button class="amarillo" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
+            grid.appendChild(d);
+          });
+        }
+      }
+
+      renderMunecos();
+    }
+
+    setInterval(() => {
+      const ahora = Date.now();
+      let cambio = false;
+      s.entregas = s.entregas.filter(e => {
+        if (e.fin <= ahora) {
+          const k = e.planta + '_' + e.nom;
+          s.stock[k] = (s.stock[k] || 0) + e.pack;
+          subirXP(10);
+          aviso('Llegó el camión: +' + e.pack + ' ' + e.nom + ' (en Almacén)');
+          cambio = true;
+          return false;
+        }
+        return true;
+      });
+      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
+      if (keys.length && Math.random() < 0.25) {
+        const k = keys[Math.floor(Math.random() * keys.length)];
+        const idx = k.indexOf('_');
+        const pl = k.slice(0, idx);
+        const nom = k.slice(idx + 1);
+        const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+        s.stock[k]--; s.dinero += p ? p[5] : 90; subirXP(5); cambio = true;
+      }
+      munecos.forEach(m => { m.paso++; });
+      if (cambio) guardar();
+      render();
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
