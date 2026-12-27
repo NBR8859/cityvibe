@@ -10,21 +10,23 @@
 
     .app { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #fdf4f6; }
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
-    .escena img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; transition: transform 0.5s ease; }
+    .escena img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
-    /* ZONAS BLOQUEADAS (TIENDA PEQUEÑA EN NIVEL 0) */
+    /* 4 ZONAS DE AMPLIACIÓN (EN NIVEL 0 SOLO QUEDA UN RINCÓN PEQUEÑO ABIERTO) */
     .zona-bloqueada {
       position: absolute; z-index: 12; pointer-events: none;
-      background: repeating-linear-gradient(45deg, rgba(43,38,48,0.52), rgba(43,38,48,0.52) 12px, rgba(43,38,48,0.62) 12px, rgba(43,38,48,0.62) 24px);
-      border: 2px dashed rgba(255,255,255,0.65);
+      background: repeating-linear-gradient(45deg, rgba(43,38,48,0.68), rgba(43,38,48,0.68) 12px, rgba(43,38,48,0.78) 12px, rgba(43,38,48,0.78) 24px);
+      border: 2px dashed rgba(255,255,255,0.7);
       display: flex; align-items: center; justify-content: center; text-align: center;
-      color: #fff; font-weight: 800; font-size: 13px; padding: 10px;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.6); backdrop-filter: blur(2px);
+      color: #fff; font-weight: 800; font-size: 12px; padding: 8px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7); backdrop-filter: blur(3px);
       transition: opacity 0.4s ease;
     }
     .zona-bloqueada.oculta { opacity: 0; visibility: hidden; }
-    #lockPlanta1 { top: 0; left: 0; right: 0; height: 50%; }
-    #lockDerecha { top: 0; right: 0; width: 36%; bottom: 0; }
+    #amp1 { top: 0; left: 0; width: 64%; height: 42%; }       /* Ampliación 1: Nivel 2 */
+    #amp2 { top: 42%; left: 0; width: 32%; bottom: 0; }      /* Ampliación 2: Nivel 5 */
+    #amp3 { top: 0; right: 0; width: 36%; bottom: 0; }       /* Ampliación 3: Nivel 8 (Zapatería) */
+    #amp4 { top: 0; left: 0; right: 0; height: 50%; }        /* Ampliación 4: Nivel 10 (Planta 1 en vista 2 plantas) */
 
     .hud-top {
       position: fixed; top: 0; left: 0; right: 0; z-index: 30;
@@ -44,41 +46,20 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.16);
     }
     .btn-vista.activo { background: #ff85a1; color: #fff; border-color: #d65375; }
-    .btn-vista:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .hud-estado {
       position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 25;
       display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
     }
     .chip-estado {
-      background: rgba(43,38,48,0.82); color: #fff; font-size: 11px; font-weight: 700;
+      background: rgba(43,38,48,0.86); color: #fff; font-size: 11px; font-weight: 700;
       padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(4px);
-    }
-
-    .capa-munecos { position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
-    .muneco {
-      position: absolute; transform: translate(-50%, -100%);
-      display: flex; flex-direction: column; align-items: center;
-      transition: left 1.1s linear, top 1.1s linear; will-change: left, top;
-    }
-    .burbuja {
-      background: rgba(255,255,255,0.96); border: 1.5px solid #e06584; color: #2b2630;
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
-      white-space: nowrap; margin-bottom: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    }
-    .cuerpo {
-      width: 18px; height: 24px; border-radius: 9px 9px 6px 6px;
-      border: 2px solid #2b2630; position: relative; box-shadow: 0 3px 6px rgba(0,0,0,0.24);
-    }
-    .cuerpo::before {
-      content: ""; position: absolute; top: -10px; left: 2px;
-      width: 10px; height: 10px; border-radius: 50%; background: #ffe0cc; border: 2px solid #2b2630;
     }
 
     .venta-pop {
       position: absolute; z-index: 22; pointer-events: none;
-      color: #16a34a; font-weight: 900; font-size: 14px;
-      text-shadow: 0 1px 0 #fff, 0 2px 6px rgba(0,0,0,0.25);
+      color: #16a34a; font-weight: 900; font-size: 16px;
+      text-shadow: 0 1px 0 #fff, 0 2px 6px rgba(0,0,0,0.35);
       animation: subirVenta 1.4s ease-out forwards;
     }
     @keyframes subirVenta {
@@ -127,7 +108,6 @@
     }
     .tab.activo { background: #ff85a1; color: #fff; border-color: #d65375; }
     .tab.amarillo { background: #ffd166; border-color: #d9a72a; }
-    .tab:disabled { opacity: 0.5; cursor: not-allowed; }
     .banner-arte {
       width: 100%; max-height: 190px; object-fit: cover; display: block;
       border-bottom: 2px solid #ecd9df; background: #f3e6eb;
@@ -166,9 +146,10 @@
   <div class="app">
     <div class="escena" id="escena">
       <img id="imgJuego" src="./planta-0-moda.jpg" alt="CityVibe" />
-      <div class="zona-bloqueada oculta" id="lockPlanta1">🔒 Planta 1: Perfumería<br>Se desbloquea en Nivel 10</div>
-      <div class="zona-bloqueada" id="lockDerecha">🔒 Ampliación Zapatería<br>Nivel 2</div>
-      <div class="capa-munecos" id="capaMunecos"></div>
+      <div class="zona-bloqueada" id="amp1">🔒 Ampliación 1: Zona Norte<br>Nivel 2</div>
+      <div class="zona-bloqueada" id="amp2">🔒 Ampliación 2: Zona Oeste<br>Nivel 5</div>
+      <div class="zona-bloqueada" id="amp3">🔒 Ampliación 3: Zapatería<br>Nivel 8</div>
+      <div class="zona-bloqueada oculta" id="amp4">🔒 Ampliación 4: Planta 1 (Perfumería)<br>Nivel 10</div>
     </div>
 
     <div class="hud-top">
@@ -186,7 +167,7 @@
     </div>
 
     <div class="hud-estado">
-      <span class="chip-estado" id="uiSuperficie">📐 Tienda: Pequeña</span>
+      <span class="chip-estado" id="uiSuperficie">📐 Superficie: 0/4 ampliaciones</span>
       <span class="chip-estado" id="uiCamion">🚚 Camión: Libre</span>
       <span class="chip-estado" id="uiStock">📦 Almacén: 0</span>
     </div>
@@ -238,10 +219,14 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v7';
+    const KEY = 'cityvibe_v8';
     const NIVEL_MAX = 100;
-    const NIVEL_ZAPATERIA = 2;
-    const NIVEL_PERFUMERIA = 10;
+    const AMPLIACIONES = [
+      { id: 'amp1', nivel: 2, nombre: 'Ampliación 1: Zona Norte' },
+      { id: 'amp2', nivel: 5, nombre: 'Ampliación 2: Zona Oeste' },
+      { id: 'amp3', nivel: 8, nombre: 'Ampliación 3: Zapatería' },
+      { id: 'amp4', nivel: 10, nombre: 'Ampliación 4: Planta 1 (Perfumería)' }
+    ];
 
     const VISTAS = {
       dos: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg', './planta-0-moda.jpg'],
@@ -249,14 +234,13 @@
       perfumeria: ['./diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
-    /* Catálogo con desbloqueo progresivo real desde Nivel 0 */
     const PEDIDOS = {
       moda: [
         ['Camiseta Básica',12,0,48,5,85],['Polo Clásico',10,1,60,8,105],['Camisa Lino',8,3,72,10,125],
         ['Vaqueros Rectos',8,4,96,12,165],['Pantalón Chino',8,5,88,12,150],['Falda Plisada',8,6,70,10,125],
         ['Vestido Verano',6,7,110,14,195],['Sudadera Hoodie',8,8,95,12,165],['Jersey Punto',8,9,105,15,185],
         ['Chaqueta Denim',6,10,130,18,230],['Abrigo Lana',4,12,180,22,320],['Traje Formal',4,15,240,25,430],
-        ['Zapatillas Urbanas',8,2,120,10,210],['Botas Cuero',6,5,150,15,265],['Corbata',12,3,38,6,72],
+        ['Zapatillas Urbanas',8,8,120,10,210],['Botas Cuero',6,8,150,15,265],['Corbata',12,3,38,6,72],
         ['Bolso Tote',8,4,80,10,140],['Cinturón Piel',12,3,45,6,82],['Bufanda Suave',10,4,50,8,92],
         ['Gorra Casual',12,2,42,6,78],['Gafas de Sol',10,6,75,10,135]
       ],
@@ -274,9 +258,9 @@
     const MUEBLES = {
       moda: [
         ['Perchero Básico',0,250,0,'+10 ud.'],['Perchero Doble',5,450,0,'+16 ud.'],['Perchero Premium',12,0,12,'+24 ud.'],
-        ['Mesa de Exhibición',0,300,0,'+12 ud.'],['Mesa Central Grande',8,550,0,'+20 ud.'],['Estantería Calzado',2,400,0,'+16 ud.'],
-        ['Estantería Lujo',10,0,15,'+22 ud.'],['Probador Clásico',4,650,0,'+5% propina'],['Espejo Probador',2,200,0,'+3% clientes'],
-        ['Maniquí de Moda',3,350,0,'+8% ventas'],['Mostrador Caja',0,700,0,'-15% tiempo'],['Banco Zapatería',3,280,0,'+10% paciencia']
+        ['Mesa de Exhibición',0,300,0,'+12 ud.'],['Mesa Central Grande',8,550,0,'+20 ud.'],['Estantería Calzado',8,400,0,'+16 ud.'],
+        ['Estantería Lujo',10,0,15,'+22 ud.'],['Probador Clásico',5,650,0,'+5% propina'],['Espejo Probador',2,200,0,'+3% clientes'],
+        ['Maniquí de Moda',3,350,0,'+8% ventas'],['Mostrador Caja',0,700,0,'-15% tiempo'],['Banco Zapatería',8,280,0,'+10% paciencia']
       ],
       perfumeria: [
         ['Vitrina Cristal',10,450,0,'+12 ud.'],['Vitrina Lujo',15,0,15,'+16 ud.'],['Tocador Clásico',12,600,0,'+10 ud.'],
@@ -286,25 +270,6 @@
       ]
     };
 
-    const RUTAS_MUNECO = {
-      moda_pequena: [
-        [24, 82, 'Entrando'], [42, 72, 'Caja'], [36, 56, 'Mesas'], [52, 60, 'Perchero']
-      ],
-      moda: [
-        [24, 84, 'Camión'], [46, 72, 'Caja'], [36, 54, 'Mesas'], [56, 34, 'Escalera'],
-        [78, 48, 'Zapatería'], [68, 66, 'Perchero'], [26, 44, 'Probador']
-      ],
-      dos: [
-        [15, 86, 'Camión'], [30, 82, 'Moda'], [52, 74, 'Mesas'], [76, 76, 'Zapatería'],
-        [56, 46, 'Escalera'], [38, 38, 'Perfume'], [66, 36, 'Tocador'], [82, 46, 'Caja']
-      ],
-      perfumeria: [
-        [56, 46, 'Escalera'], [34, 34, 'Vitrinas'], [46, 48, 'Islas'], [73, 36, 'Tocador'],
-        [82, 46, 'Caja'], [26, 52, 'Fragancia']
-      ]
-    };
-
-    const COLORES = ['#ff85a1', '#6ec6ff', '#ffd166', '#9be564', '#b39ddb', '#ff9e80'];
     const base = () => ({
       nivel: 0, xp: 0, dinero: 1500, gemas: 15,
       vista: 'moda', planta: 'moda', modal: null,
@@ -312,8 +277,6 @@
     });
     let s = base();
     try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
-
-    const munecos = Array.from({ length: 6 }, (_, id) => ({ id, paso: id * 2, color: COLORES[id % COLORES.length] }));
 
     function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
     function aviso(msg) {
@@ -332,11 +295,14 @@
     }
     function subirXP(n) {
       if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; return; }
+      const antes = s.nivel;
       s.xp += n;
       while (s.xp >= 100 && s.nivel < NIVEL_MAX) {
         s.xp -= 100; s.nivel++; s.gemas += 5;
-        if (s.nivel === NIVEL_ZAPATERIA) aviso('¡Nivel 2! Zapatería desbloqueada');
-        else if (s.nivel === NIVEL_PERFUMERIA) aviso('¡Nivel 10! Planta 1: Perfumería desbloqueada');
+      }
+      if (s.nivel > antes) {
+        const nuevaAmp = AMPLIACIONES.find(a => a.nivel > antes && a.nivel <= s.nivel);
+        if (nuevaAmp) aviso('🎉 ¡Desbloqueada ' + nuevaAmp.nombre + '!');
         else aviso('¡Subiste a Nivel ' + s.nivel + '! (+5💎)');
       }
       if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; }
@@ -355,14 +321,14 @@
     }
 
     function setVista(v) {
-      if (v === 'perfumeria' && s.nivel < NIVEL_PERFUMERIA) {
-        return aviso('Planta 1: Perfumería se desbloquea en Nivel ' + NIVEL_PERFUMERIA);
+      if (v === 'perfumeria' && s.nivel < 10) {
+        return aviso('Ampliación 4 (Planta 1: Perfumería) en Nivel 10');
       }
       s.vista = v; guardar(); render();
     }
     function setPlanta(p) {
-      if (p === 'perfumeria' && s.nivel < NIVEL_PERFUMERIA) {
-        return aviso('Perfumería se desbloquea en Nivel ' + NIVEL_PERFUMERIA);
+      if (p === 'perfumeria' && s.nivel < 10) {
+        return aviso('Perfumería se desbloquea en Nivel 10');
       }
       s.planta = p; if (!s.modal) s.vista = p; guardar(); render();
     }
@@ -400,27 +366,8 @@
       const precio = p ? p[5] : 90;
       s.stock[k]--; s.dinero += precio; subirXP(10);
       guardar(); render();
-      lanzarPopVenta('+$' + precio, 44, 60);
+      lanzarPopVenta('+$' + precio, 48, 66);
       aviso('Vendido: ' + nom + ' (+$' + precio + ')');
-    }
-
-    function obtenerRutaActual() {
-      if (s.vista === 'moda' && s.nivel < NIVEL_ZAPATERIA) return RUTAS_MUNECO.moda_pequena;
-      return RUTAS_MUNECO[s.vista] || RUTAS_MUNECO.moda_pequena;
-    }
-
-    function renderMunecos() {
-      const capa = document.getElementById('capaMunecos');
-      const ruta = obtenerRutaActual();
-      const hayStock = Object.values(s.stock).some(c => c > 0);
-      const activos = s.nivel < 2 ? 2 : (s.nivel < 10 ? 4 : 6);
-      capa.innerHTML = munecos.slice(0, activos).map(m => {
-        const [x, y, etiqueta] = ruta[m.paso % ruta.length];
-        return '<div class="muneco" style="left:' + x + '%;top:' + y + '%">' +
-          '<span class="burbuja">' + (hayStock ? etiqueta : 'Mirando') + '</span>' +
-          '<div class="cuerpo" style="background:' + m.color + '"></div>' +
-          '</div>';
-      }).join('');
     }
 
     function renderModal() {
@@ -435,7 +382,7 @@
       document.getElementById('tabModa').classList.toggle('activo', s.planta === 'moda');
       const tabPerf = document.getElementById('tabPerf');
       tabPerf.classList.toggle('activo', s.planta === 'perfumeria');
-      tabPerf.textContent = s.nivel < NIVEL_PERFUMERIA ? '🔒 Planta 1 (Niv 10)' : 'Planta 1: Perfumería';
+      tabPerf.textContent = s.nivel < 10 ? '🔒 Planta 1 (Niv 10)' : 'Planta 1: Perfumería';
 
       const banner = document.getElementById('bannerArte');
       if (s.modal === 'muebles') {
@@ -488,13 +435,15 @@
       } else {
         const totalStock = Object.values(s.stock).reduce((a, b) => a + b, 0);
         const mueblesList = Object.entries(s.muebles).filter(([, c]) => c > 0);
-        const tamano = s.nivel < NIVEL_ZAPATERIA ? 'Pequeña (Solo Moda básica)' : (s.nivel < NIVEL_PERFUMERIA ? 'Mediana (+Zapatería)' : 'Grande (2 plantas)');
+        const desbl = AMPLIACIONES.filter(a => s.nivel >= a.nivel).length;
         const d = document.createElement('div'); d.className = 'card';
-        d.innerHTML = '<div><h4>Estado de tu tienda</h4><div class="meta">Nivel: <b>' + s.nivel + '/' + NIVEL_MAX + '</b><br>Superficie: <b>' + tamano + '</b><br>Muebles: <b>' + mueblesList.reduce((a, [, c]) => a + c, 0) + '</b><br>Stock: <b>' + totalStock + '</b></div></div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
+        d.innerHTML = '<div><h4>Estado de tu tienda</h4><div class="meta">Nivel: <b>' + s.nivel + '/' + NIVEL_MAX + '</b><br>Ampliaciones: <b>' + desbl + '/4</b><br>Muebles: <b>' + mueblesList.reduce((a, [, c]) => a + c, 0) + '</b><br>Stock: <b>' + totalStock + '</b></div></div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
         grid.appendChild(d);
-        mueblesList.forEach(([k, c]) => {
-          const card = document.createElement('div'); card.className = 'card';
-          card.innerHTML = '<h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Colocados: <b>' + c + '</b></div>';
+        AMPLIACIONES.forEach(a => {
+          const ok = s.nivel >= a.nivel;
+          const card = document.createElement('div');
+          card.className = 'card' + (ok ? '' : ' bloqueada');
+          card.innerHTML = '<h4>' + (ok ? '✅ ' : '🔒 ') + a.nombre + '</h4><div class="meta">' + (ok ? 'Desbloqueada' : 'Se abre en Nivel ' + a.nivel) + '</div>';
           grid.appendChild(card);
         });
       }
@@ -510,14 +459,15 @@
       document.getElementById('bVista2').classList.toggle('activo', s.vista === 'dos');
       const b1 = document.getElementById('bVista1');
       b1.classList.toggle('activo', s.vista === 'perfumeria');
-      b1.textContent = s.nivel < NIVEL_PERFUMERIA ? '🔒 Planta 1' : 'Planta 1';
+      b1.textContent = s.nivel < 10 ? '🔒 Planta 1' : 'Planta 1';
 
-      const tamano = s.nivel < NIVEL_ZAPATERIA ? 'Pequeña (Niv 0)' : (s.nivel < NIVEL_PERFUMERIA ? 'Mediana (+Zapatería)' : 'Grande (2 plantas)');
-      document.getElementById('uiSuperficie').textContent = '📐 Tienda: ' + tamano;
+      const desbl = AMPLIACIONES.filter(a => s.nivel >= a.nivel).length;
+      document.getElementById('uiSuperficie').textContent = '📐 Superficie: ' + desbl + '/4 ampliaciones';
 
-      /* Bloqueo visual según vista y nivel */
-      document.getElementById('lockDerecha').classList.toggle('oculta', !(s.vista === 'moda' && s.nivel < NIVEL_ZAPATERIA));
-      document.getElementById('lockPlanta1').classList.toggle('oculta', !(s.vista === 'dos' && s.nivel < NIVEL_PERFUMERIA));
+      document.getElementById('amp1').classList.toggle('oculta', !(s.vista === 'moda' && s.nivel < 2));
+      document.getElementById('amp2').classList.toggle('oculta', !(s.vista === 'moda' && s.nivel < 5));
+      document.getElementById('amp3').classList.toggle('oculta', !(s.vista === 'moda' && s.nivel < 8));
+      document.getElementById('amp4').classList.toggle('oculta', !(s.vista === 'dos' && s.nivel < 10));
 
       ponerImg(document.getElementById('imgJuego'), VISTAS[s.vista] || VISTAS.moda);
 
@@ -528,7 +478,6 @@
       const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
       document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
 
-      renderMunecos();
       renderModal();
     }
 
@@ -555,13 +504,9 @@
         const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
         const precio = p ? p[5] : 90;
         s.stock[k]--; s.dinero += precio; subirXP(10);
-        const ruta = obtenerRutaActual();
-        const m = munecos[Math.floor(Math.random() * (s.nivel < 2 ? 2 : 4))];
-        const [x, y] = ruta[m.paso % ruta.length];
-        lanzarPopVenta('+$' + precio, x, y - 6);
+        lanzarPopVenta('+$' + precio, 48, 66);
         cambio = true;
       }
-      munecos.forEach(m => { m.paso++; });
       if (cambio) guardar();
       render();
     }, 1100);
