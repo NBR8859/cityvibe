@@ -1,1 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planta 1 · Moda</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .escena {
+      position: relative;
+      width: min(100vw, 1280px);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .escena img.fondo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .hud-top {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .hud-bottom {
+      position: absolute;
+      left: 12px; right: 12px; bottom: 12px;
+      display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-cobrar { background: #f59e0b; color: #111827; }
+    .btn-pedir  { background: #38bdf8; color: #0f172a; }
+    .btn-reponer { background: #4ade80; color: #0f172a; }
+    .toast {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 16px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .toast.ver { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="escena">
+    <img class="fondo" src="./tienda.jpg" alt="Diseño de tienda" />
 
+    <div class="hud-top">
+      <div class="pill">Planta 1 · Moda</div>
+      <div class="pill" id="elNivel">Nivel 1 (0/50 XP)</div>
+      <div class="pill" id="elMonedas">Monedas: 50</div>
+      <div class="pill" id="elStock">Mostrador: Zapatos (5 uds)</div>
+      <div class="pill" id="elCaja">Caja: Libre</div>
+    </div>
+
+    <div class="toast" id="elToast">+10 monedas</div>
+
+    <div class="hud-bottom">
+      <div class="panel">
+        <span id="elCola">Cola: 3 clientes</span>
+        <button class="btn-cobrar" id="btnCobrar" type="button">Cobrar cliente (+10)</button>
+      </div>
+
+      <div class="panel">
+        <span id="elCamion">Camión: Listo</span>
+        <button class="btn-pedir" id="btnPedir" type="button">Pedir Zapatos (10s)</button>
+        <button class="btn-reponer" id="btnReponer" type="button" hidden>Reponer (+5)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLAVE = "planta1_moda_github_v1";
+    const estado = Object.assign({
+      monedas: 50,
+      xp: 0,
+      nivel: 1,
+      stock: 5,
+      cola: 3,
+      producto: "Zapatos",
+      camionListoEn: 0,
+      camionEsperando: false
+    }, JSON.parse(localStorage.getItem(CLAVE) || "{}"));
+
+    let cajaOcupada = false;
+
+    const $ = id => document.getElementById(id);
+    const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(estado));
+
+    function aviso(txt) {
+      $("elToast").textContent = txt;
+      $("elToast").classList.add("ver");
+      setTimeout(() => $("elToast").classList.remove("ver"), 900);
+    }
+
+    function pintar() {
+      const xpMeta = estado.nivel * 50;
+      $("elNivel").textContent = `Nivel ${estado.nivel} (${estado.xp}/${xpMeta} XP)`;
+      $("elMonedas").textContent = `Monedas: ${estado.monedas}`;
+      $("elStock").textContent = `Mostrador: ${estado.producto} (${estado.stock} uds)`;
+      $("elCaja").textContent = cajaOcupada ? "Caja: Cobrando..." : "Caja: Libre";
+      $("elCola").textContent = `Cola: ${estado.cola} clientes`;
+
+      $("btnCobrar").disabled = cajaOcupada || estado.cola <= 0 || estado.stock <= 0;
+
+      const ahora = Date.now();
+      const restante = Math.ceil((estado.camionListoEn - ahora) / 1000);
+
+      if (estado.camionEsperando && restante <= 0) {
+        $("elCamion").textContent = "Camión: ¡Ha llegado!";
+        $("btnPedir").hidden = true;
+        $("btnReponer").hidden = false;
+      } else if (estado.camionEsperando && restante > 0) {
+        $("elCamion").textContent = `Camión: ${restante}s`;
+        $("btnPedir").hidden = false;
+        $("btnPedir").disabled = true;
+        $("btnReponer").hidden = true;
+      } else {
+        $("elCamion").textContent = "Camión: Listo";
+        $("btnPedir").hidden = false;
+        $("btnPedir").disabled = false;
+        $("btnReponer").hidden = true;
+      }
+    }
+
+    $("btnCobrar").addEventListener("click", () => {
+      if (cajaOcupada || estado.cola <= 0 || estado.stock <= 0) return;
+      cajaOcupada = true;
+      estado.cola -= 1;
+      estado.stock -= 1;
+      pintar();
+
+      setTimeout(() => {
+        estado.monedas += 10;
+        estado.xp += 10;
+        if (estado.xp >= estado.nivel * 50) {
+          estado.xp -= estado.nivel * 50;
+          estado.nivel += 1;
+          aviso(`¡Subiste a Nivel ${estado.nivel}!`);
+        } else {
+          aviso("+10 monedas");
+        }
+        cajaOcupada = false;
+        estado.cola += 1;
+        guardar();
+        pintar();
+      }, 1500);
+    });
+
+    $("btnPedir").addEventListener("click", () => {
+      if (estado.camionEsperando) return;
+      estado.camionEsperando = true;
+      estado.camionListoEn = Date.now() + 10000;
+      guardar();
+      pintar();
+    });
+
+    $("btnReponer").addEventListener("click", () => {
+      estado.stock += 5;
+      estado.camionEsperando = false;
+      estado.camionListoEn = 0;
+      aviso("+5 unidades en mostrador");
+      guardar();
+      pintar();
+    });
+
+    setInterval(pintar, 500);
+    pintar();
+  </script>
+</body>
+</html>
