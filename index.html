@@ -140,13 +140,14 @@
         <span class="pill" id="uiGemas">💎 15</span>
       </div>
       <div class="hud-grupo">
-        <button class="btn-vista" id="bVista0" onclick="setVista('inicio')">Nivel 0</button>
-        <button class="btn-vista" id="bVistaModa" onclick="setVista('moda')">Planta 0</button>
+        <button class="btn-vista" id="bVista0" onclick="setVista('inicio')">Planta 0: Moda</button>
+        <button class="btn-vista" id="bVistaModa" onclick="setVista('moda')">Moda</button>
         <button class="btn-vista" id="bVistaDos" onclick="setVista('dos')">2 plantas</button>
       </div>
     </div>
 
     <div class="hud-estado">
+      <span class="chip-estado" id="uiPlanta">🏬 Planta 0: Moda</span>
       <span class="chip-estado" id="uiExpansiones">📐 Expansiones: 0/4</span>
       <span class="chip-estado" id="uiCamion">🚚 Camión: Libre</span>
       <span class="chip-estado" id="uiStock">📦 Almacén: 0</span>
@@ -184,12 +185,12 @@
           <button class="tab" id="tabMuebles" onclick="cambiarTab('muebles')">Muebles</button>
           <button class="tab" id="tabAlmacen" onclick="cambiarTab('almacen')">Almacén</button>
           <button class="tab" id="tabTienda" onclick="cambiarTab('tienda')">Expansiones</button>
-          <button class="tab" id="tabModa" onclick="setPlanta('moda')">Moda</button>
+          <button class="tab" id="tabModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
           <button class="tab" id="tabPerf" onclick="setPlanta('perfumeria')">Perfumería</button>
         </div>
         <button class="btn-cerrar" onclick="cerrarModal()">✕ Cerrar</button>
       </div>
-      <img id="bannerArte" class="banner-arte" src="./pedidos-perfumeria.jpg" alt="Catálogo" />
+      <img id="bannerArte" class="banner-arte" src="./pedidos-moda.jpg" alt="Catálogo" />
       <div class="modal-body">
         <div class="grid" id="gridModal"></div>
       </div>
@@ -199,7 +200,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v12';
+    const KEY = 'cityvibe_v13';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -216,30 +217,30 @@
     };
 
     const PEDIDOS = {
-      perfumeria: [
-        ['Colonia Fresca',4,0,45,5,85],['Perfume Floral',6,10,120,12,210],['Labial Mate',6,12,95,10,165],
-        ['Crema de Manos',6,15,110,12,190],['Sérum Facial',4,20,180,18,320],['Elixir de Lujo',4,25,260,25,480]
-      ],
       moda: [
-        ['Camiseta Básica',6,0,48,5,85],['Polo Clásico',6,10,75,8,130],['Vaqueros Rectos',6,15,110,12,195],
-        ['Chaqueta Denim',4,20,150,15,265],['Abrigo Lana',4,25,220,20,390]
+        ['Camiseta Básica',6,0,48,5,85],['Polo Clásico',6,2,75,8,130],['Vaqueros Rectos',6,5,110,12,195],
+        ['Chaqueta Denim',4,10,150,15,265],['Abrigo Lana',4,15,220,20,390],['Traje Formal',4,20,280,25,510]
+      ],
+      perfumeria: [
+        ['Colonia Fresca',4,10,65,8,120],['Perfume Floral',6,12,120,12,210],['Labial Mate',6,15,95,10,165],
+        ['Crema de Manos',6,18,110,12,190],['Sérum Facial',4,22,180,18,320],['Elixir de Lujo',4,25,260,25,480]
       ]
     };
 
     const MUEBLES = {
-      perfumeria: [
-        ['Expositor Básico',0,80,0,'+6 ud.'],['Vitrina Cristal',10,450,0,'+12 ud.'],
-        ['Tocador Clásico',15,650,0,'+10 ud.'],['Tocador LED',20,0,15,'+16 ud.']
-      ],
       moda: [
-        ['Perchero Básico',0,90,0,'+6 ud.'],['Mesa Exhibición',10,350,0,'+12 ud.'],
-        ['Probador Clásico',15,600,0,'+8% ventas'],['Mostrador Caja',20,800,0,'-15% tiempo']
+        ['Perchero Básico',0,90,0,'+6 ud.'],['Mesa Exhibición',2,350,0,'+12 ud.'],
+        ['Probador Clásico',5,600,0,'+8% ventas'],['Mostrador Caja',10,800,0,'-15% tiempo']
+      ],
+      perfumeria: [
+        ['Expositor Básico',10,140,0,'+6 ud.'],['Vitrina Cristal',12,450,0,'+12 ud.'],
+        ['Tocador Clásico',15,650,0,'+10 ud.'],['Tocador LED',20,0,15,'+16 ud.']
       ]
     };
 
     const base = () => ({
       nivel: 0, xp: 0, dinero: 150, gemas: 15,
-      vista: 'inicio', planta: 'perfumeria', modal: null,
+      vista: 'inicio', planta: 'moda', modal: null,
       stock: {}, muebles: {}, entregas: [], expansiones: []
     });
     let s = base();
@@ -417,6 +418,7 @@
       document.getElementById('bVistaModa').classList.toggle('activo', s.vista === 'moda');
       document.getElementById('bVistaDos').classList.toggle('activo', s.vista === 'dos');
 
+      document.getElementById('uiPlanta').textContent = '🏬 ' + (s.planta === 'moda' ? 'Planta 0: Moda' : 'Perfumería');
       document.getElementById('uiExpansiones').textContent = '📐 Expansiones: ' + s.expansiones.length + '/4';
       const sig = EXPANSIONES.find(e => !s.expansiones.includes(e.id));
       document.getElementById('txtAmpliar').textContent = sig ? 'NIVEL ' + sig.nivel : 'COMPLETA';
