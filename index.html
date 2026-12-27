@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CityVibe · Simulador</title>
+  <title>CityVibe</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -13,312 +13,134 @@
       overflow: hidden;
       background: #cfdbe6;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: #2b2630;
     }
 
-    .hud-top {
-      position: fixed;
-      top: 10px; left: 10px; right: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      z-index: 30;
-      pointer-events: none;
-    }
-    .hud-top > * { pointer-events: auto; }
-    .pill {
-      background: #fffdf8;
-      border: 2.5px solid #2b2630;
-      border-radius: 12px;
-      padding: 6px 11px;
-      font-weight: 900;
-      font-size: 13px;
-      box-shadow: 0 3px 0 #2b2630;
-    }
-    .btn-planta { background: #ffd166; cursor: pointer; }
-    .stats { display: flex; gap: 6px; align-items: center; }
-    .nivel-pill { display: flex; flex-direction: column; gap: 3px; min-width: 92px; padding: 5px 10px; }
-    .xp-bar { width: 100%; height: 6px; background: #e9ecef; border: 1.5px solid #2b2630; border-radius: 999px; overflow: hidden; }
-    .xp-fill { height: 100%; width: 0%; background: #40c057; transition: width 0.25s ease; }
-
-    .escenario {
+    .marco {
       position: relative;
       width: 100vw;
       height: 100vh;
       display: grid;
       place-items: center;
-      padding: 64px 10px 76px;
     }
-    .tienda {
+
+    /* Mantiene exactamente la proporción 16:9 de tu ilustración */
+    .lienzo {
       position: relative;
-      width: 100%;
-      max-width: 1040px;
-      height: 100%;
-      max-height: 600px;
-      background: #f5efe6;
-      border: 4px solid #2b2630;
-      border-radius: 20px;
-      box-shadow: 0 10px 0 #2b2630;
+      width: min(100vw, 177.78vh);
+      height: min(100vh, 56.25vw);
       overflow: hidden;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: 10px;
-      padding: 12px;
-      background-image:
-        linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px);
-      background-size: 40px 40px;
+      background: #cfdbe6;
+    }
+    .lienzo img.fondo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
-    .cabecera-tienda {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      z-index: 5;
-    }
-    .titulo-planta {
-      background: #2b2630;
-      color: #fff;
-      font-weight: 900;
-      font-size: 12px;
-      padding: 5px 14px;
-      border-radius: 999px;
-    }
-    .mano-hud {
-      background: #ffd166;
-      border: 2.5px solid #2b2630;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 12px;
-      font-weight: 900;
-    }
-
-    .zona-estantes {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      align-content: start;
-      overflow-y: auto;
-      padding-bottom: 4px;
-      z-index: 5;
-    }
-    .estanteria {
-      background: #fffdf8;
-      border: 3px solid #2b2630;
-      border-radius: 14px;
-      padding: 8px;
-      box-shadow: 0 4px 0 #2b2630;
-      cursor: pointer;
-      transition: transform 0.1s;
-    }
-    .estanteria:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b2630; }
-    .estanteria.vacia { border-color: #c92a2a; background: #fff5f5; }
-    .estanteria.resaltar {
-      border-color: #f59f00;
-      background: #fff9db;
-      box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.7), 0 4px 0 #2b2630;
-    }
-    .est-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 900;
-      margin-bottom: 6px;
-    }
-    .est-huecos {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-    }
-    .hueco {
-      height: 28px;
-      border: 1.5px dashed #adb5bd;
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      background: #f8f9fa;
-    }
-    .hueco.lleno {
-      border-style: solid;
-      border-color: #2b2630;
-      background: #e7f5ff;
-    }
-    .est-pie {
-      margin-top: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      color: #5c5466;
-      text-align: center;
-    }
-    .estanteria.vacia .est-pie { color: #c92a2a; }
-
-    .zona-suelo {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 10px;
-      z-index: 5;
-    }
-    .muelle {
-      background: #e9ecef;
-      border: 3px dashed #2b2630;
-      border-radius: 14px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .muelle-titulo {
-      font-size: 11px;
-      font-weight: 900;
-      display: flex;
-      justify-content: space-between;
-    }
-    .cajas-zona {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      min-height: 36px;
-      align-items: center;
-    }
-    .caja-suelo {
-      background: #ffd166;
-      border: 2.5px solid #2b2630;
-      border-radius: 10px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #2b2630;
-    }
-    .caja-suelo:active { transform: translateY(2px); box-shadow: 0 1px 0 #2b2630; }
-
-    .caja-cobro {
-      background: #d3f9d8;
-      border: 3px solid #2b2630;
-      border-radius: 14px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      font-weight: 900;
-      font-size: 13px;
-      box-shadow: 0 4px 0 #2b2630;
-      text-align: center;
-    }
-
-    .capa-actores {
+    /* Marcador superior izquierdo (Planta) */
+    .hud-planta {
       position: absolute;
-      inset: 0;
-      pointer-events: none;
+      top: 2.1%;
+      left: 1.1%;
+      background: #faf3ea;
+      border: 2px solid #2b2630;
+      border-radius: 10px;
+      padding: 0.45% 1.1%;
+      font-weight: 900;
+      font-size: clamp(10px, 1.3vw, 19px);
+      color: #2b2630;
+      box-shadow: 0 2px 0 #2b2630;
+      cursor: pointer;
       z-index: 15;
     }
-    .actor {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      transform: translate(-50%, -50%);
-      background: #fff;
-      border: 2.5px solid #2b2630;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      transition: left 1.1s ease, top 1.1s ease;
-      box-shadow: 0 3px 0 #2b2630;
-    }
-    .actor.encargado {
-      width: 42px;
-      height: 42px;
-      font-size: 22px;
-      background: #ffd166;
-      z-index: 18;
-    }
-    .actor .tag {
-      position: absolute;
-      top: -18px;
-      font-size: 12px;
-      font-weight: 900;
-      background: #fff;
-      border: 1.5px solid #2b2630;
-      border-radius: 999px;
-      padding: 0 5px;
-      display: none;
-    }
-    .actor .tag.show { display: block; }
 
-    .burbuja {
+    /* Marcador superior derecho (Nivel, Dinero, Gemas) */
+    .hud-stats {
       position: absolute;
-      background: #fff;
-      border: 2px solid #2b8a3e;
-      color: #1b6b00;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 25;
-      animation: subir 1.2s ease-out forwards;
-    }
-    @keyframes subir {
-      0% { transform: translate(-50%, 0); opacity: 1; }
-      100% { transform: translate(-50%, -38px); opacity: 0; }
-    }
-
-    .hud-bottom {
-      position: fixed;
-      bottom: 12px; left: 12px; right: 12px;
+      top: 2.1%;
+      right: 1.1%;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      z-index: 30;
+      gap: 0.6vw;
+      z-index: 15;
     }
-    .btn-grupo { display: flex; gap: 8px; }
-    .btn-acc {
-      background: #fffdf8;
-      border: 2.5px solid #2b2630;
-      border-radius: 12px;
-      padding: 9px 14px;
+    .stat-pill {
+      background: #faf3ea;
+      border: 2px solid #2b2630;
+      border-radius: 10px;
+      padding: 0.4% 0.9%;
       font-weight: 900;
-      font-size: 13px;
-      box-shadow: 0 4px 0 #2b2630;
-      cursor: pointer;
-    }
-    .btn-acc.amarillo { background: #ffd166; }
-    .btn-acc:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b2630; }
-
-    .toast {
-      position: fixed;
-      top: 66px; left: 50%;
-      transform: translateX(-50%);
-      background: #2b2630;
-      color: #fff;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 12px;
-      display: none;
-      z-index: 40;
+      font-size: clamp(10px, 1.25vw, 18px);
+      color: #2b2630;
+      box-shadow: 0 2px 0 #2b2630;
       white-space: nowrap;
     }
 
-    .modal-bg {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.55);
+    /* Botones interactivos exactamente sobre los 3 de tu imagen */
+    .hotspot {
+      position: absolute;
+      bottom: 1.2%;
+      height: 13.8%;
+      background: transparent;
+      border: 0;
+      border-radius: 14px;
+      cursor: pointer;
+      z-index: 16;
+    }
+    .hotspot:hover { background: rgba(255, 209, 102, 0.25); }
+    .hs-pedidos { left: 1.0%; width: 6.6%; }
+    .hs-muebles { left: 8.2%; width: 7.4%; }
+    .hs-tienda  { right: 1.0%; width: 8.8%; }
+
+    .badge-hs {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      background: #ff5d8f;
+      color: #fff;
+      border: 2px solid #2b2630;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: clamp(10px, 0.9vw, 12px);
+      font-weight: 900;
       display: none;
-      align-items: center; justify-content: center;
+    }
+
+    /* Aviso discreto sobre el camión cuando hay reparto o cajas */
+    .camion-chip {
+      position: absolute;
+      left: 1.4%;
+      bottom: 17%;
+      background: rgba(255, 253, 248, 0.95);
+      border: 2px solid #2b2630;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 900;
+      font-size: clamp(10px, 1vw, 13px);
+      color: #2b2630;
+      box-shadow: 0 3px 0 #2b2630;
+      cursor: pointer;
+      display: none;
+      z-index: 17;
+    }
+
+    /* Modal limpio de Pedidos / Muebles / Almacén */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 30, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
       padding: 14px;
-      z-index: 50;
+      z-index: 40;
     }
     .modal-bg.abierto { display: flex; }
     .modal {
-      width: min(760px, 95vw);
-      max-height: 82vh;
+      width: min(880px, 96vw);
+      max-height: 84vh;
       background: #fffaf5;
       border: 3px solid #2b2630;
       border-radius: 18px;
@@ -328,17 +150,31 @@
       overflow: hidden;
     }
     .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
       padding: 12px 16px;
       background: #ffe8ee;
       border-bottom: 2.5px solid #2b2630;
-      font-weight: 900;
     }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      border: 2px solid #2b2630;
+      background: #fff;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab.activa { background: #ffd166; }
     .modal-body {
       padding: 14px;
       overflow: auto;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 10px;
     }
     .item {
@@ -352,154 +188,142 @@
       gap: 8px;
     }
     .item h4 { margin: 0; font-size: 14px; }
-    .item small { color: #5c5466; }
-    .item-pie { display: flex; justify-content: space-between; align-items: center; font-weight: 900; }
+    .item small { color: #5c5466; font-weight: 600; }
+    .item-pie {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+    }
+    .btn-acc {
+      border: 2px solid #2b2630;
+      background: #ffd166;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-acc:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    @media (max-width: 640px) {
-      .zona-estantes { grid-template-columns: 1fr; }
-      .zona-suelo { grid-template-columns: 1fr; }
-      .hueco { height: 24px; font-size: 14px; }
+    .toast {
+      position: fixed;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2b2630;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div class="hud-top">
-    <button class="pill btn-planta" id="btnPlanta" onclick="cambiarPlanta()">🏬 Planta 0: Moda</button>
-    <div class="stats">
-      <div class="pill nivel-pill">
-        <span id="txtNivel">⭐ Nv. 1</span>
-        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+  <div class="marco">
+    <div class="lienzo">
+      <img class="fondo" id="imgFondo" src="./Diseño de app_2.jpeg" alt="CityVibe" />
+
+      <button class="hud-planta" id="hudPlanta" onclick="ciclarPlanta()">PLANTA 1: PERFUMERÍA</button>
+
+      <div class="hud-stats">
+        <div class="stat-pill" id="hudNivel">⭐ NIVEL 35</div>
+        <div class="stat-pill" id="hudDinero">💲 $250.000</div>
+        <div class="stat-pill" id="hudGemas">💎 480</div>
       </div>
-      <div class="pill" id="txtDinero">💲 $2.000</div>
-      <div class="pill" id="txtGemas">💎 10</div>
+
+      <button class="camion-chip" id="camionChip" onclick="abrir('almacen')"></button>
+
+      <button class="hotspot hs-pedidos" onclick="abrir('pedidos')" aria-label="Pedidos">
+        <span class="badge-hs" id="badgePedidos">0</span>
+      </button>
+      <button class="hotspot hs-muebles" onclick="abrir('muebles')" aria-label="Muebles"></button>
+      <button class="hotspot hs-tienda" onclick="abrir('almacen')" aria-label="Tienda completa / Almacén">
+        <span class="badge-hs" id="badgeAlmacen">0</span>
+      </button>
     </div>
-  </div>
-
-  <div class="escenario">
-    <div class="tienda" id="tienda">
-      <div class="cabecera-tienda">
-        <div class="titulo-planta" id="tituloPlanta">PLANTA 0 · MODA</div>
-        <div class="mano-hud" id="manoHud">Manos: libres</div>
-      </div>
-
-      <div class="zona-estantes" id="zonaEstantes"></div>
-
-      <div class="zona-suelo">
-        <div class="muelle">
-          <div class="muelle-titulo">
-            <span>🚚 Muelle del Camión</span>
-            <span id="txtCamion">Libre</span>
-          </div>
-          <div class="cajas-zona" id="cajasZona"></div>
-        </div>
-        <div class="caja-cobro">
-          <div>🧾 CAJA DE COBRO</div>
-          <small id="txtVentas">Ventas: 0</small>
-        </div>
-      </div>
-
-      <div class="capa-actores" id="capaActores">
-        <div class="actor encargado" id="encargado" style="left: 50%; top: 58%;">
-          <span>🧑</span>
-          <span class="tag" id="tagEnc"></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="hud-bottom">
-    <div class="btn-grupo">
-      <button class="btn-acc amarillo" onclick="abrirModal('pedidos')">📦 Pedidos</button>
-      <button class="btn-acc" onclick="abrirModal('muebles')">🛋️ Muebles</button>
-    </div>
-    <button class="btn-acc" onclick="reiniciar()">🔄</button>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrar()">
     <div class="modal">
       <div class="modal-head">
-        <span id="modalTitulo">Pedidos</span>
-        <button class="btn-acc" onclick="cerrarModal()">✕</button>
+        <div class="tabs">
+          <button class="tab" id="tPed" onclick="setModo('pedidos')">Pedidos</button>
+          <button class="tab" id="tAlm" onclick="setModo('almacen')">Almacén / Estantes</button>
+          <button class="tab" id="tMue" onclick="setModo('muebles')">Muebles</button>
+        </div>
+        <button class="tab" onclick="cerrar()">Cerrar ✕</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    const SAVE_KEY = 'cityvibe_sim_movil_v1';
+    const SAVE_KEY = 'cityvibe_modelo_v2';
+    const IMGS = [
+      './Diseño de app_2.jpeg',
+      './Diseño de app.jpeg',
+      './diseno-app.jpg',
+      './tienda-2-plantas.jpg',
+      './tienda.jpg'
+    ];
 
-    const PRODUCTOS = {
+    const PEDIDOS = {
       moda: [
-        { id: 'camiseta', nombre: 'Camiseta', ico: '👕', pack: 8, coste: 80, venta: 25, seg: 3 },
-        { id: 'pantalon', nombre: 'Pantalón', ico: '👖', pack: 8, coste: 120, venta: 35, seg: 4 },
-        { id: 'zapatos', nombre: 'Zapatos', ico: '👟', pack: 8, coste: 160, venta: 45, seg: 5 }
+        ['Camiseta Básica', 12, 1, 48, 4, 85],
+        ['Polo Clásico', 10, 2, 60, 5, 105],
+        ['Vaqueros Rectos', 8, 4, 96, 6, 165],
+        ['Vestido Verano', 6, 7, 110, 7, 195],
+        ['Zapatillas Urbanas', 8, 2, 120, 6, 210],
+        ['Botas Cuero', 6, 5, 150, 8, 265]
       ],
       perfumeria: [
-        { id: 'perfume', nombre: 'Perfume', ico: '🧴', pack: 8, coste: 110, venta: 38, seg: 3 },
-        { id: 'vela', nombre: 'Vela', ico: '🕯️', pack: 8, coste: 70, venta: 24, seg: 4 },
-        { id: 'crema', nombre: 'Crema', ico: '🫙', pack: 8, coste: 95, venta: 32, seg: 5 }
+        ['Eau de Parfum Floral', 10, 1, 65, 4, 115],
+        ['Colonia Cítrica', 12, 2, 55, 5, 98],
+        ['Perfume Amaderado', 8, 4, 95, 6, 165],
+        ['Crema Facial', 10, 3, 78, 6, 138],
+        ['Vela Aromática', 10, 2, 46, 5, 84],
+        ['Cofre Regalo', 5, 12, 170, 8, 305]
       ]
     };
 
     const MUEBLES = {
-      moda: [{ id: 'estante_extra', nombre: 'Estante Extra', coste: 300, ef: '+4 huecos en todos los estantes de Moda' }],
-      perfumeria: [{ id: 'vitrina_extra', nombre: 'Vitrina Extra', coste: 350, ef: '+4 huecos en todos los estantes de Perfumería' }]
+      moda: [
+        ['Perchero Básico', 1, 250, 0, '+10 cap.'],
+        ['Mesa de Exhibición', 1, 300, 0, '+12 cap.'],
+        ['Estantería Calzado', 2, 400, 0, '+16 cap.'],
+        ['Perchero Premium', 12, 0, 12, '+24 cap.']
+      ],
+      perfumeria: [
+        ['Vitrina Cristalería', 1, 320, 0, '+12 cap.'],
+        ['Expositor Fragancias', 2, 360, 0, '+14 cap.'],
+        ['Isla Central', 7, 780, 0, '+24 cap.'],
+        ['Vitrina Nicho', 12, 0, 14, '+20 cap.']
+      ]
     };
 
-    const POS_EST = [
-      { left: 18, top: 38 },
-      { left: 50, top: 38 },
-      { left: 82, top: 38 }
-    ];
+    const base = () => ({
+      nivel: 35,
+      dinero: 250000,
+      gemas: 480,
+      planta: 'perfumeria',
+      modo: 'pedidos',
+      enCamino: [],
+      muelle: [],
+      stock: {},
+      muebles: {}
+    });
 
-    let state = cargarEstado();
-    let modoModal = 'pedidos';
+    let s = base();
+    try { s = { ...base(), ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') }; } catch (e) {}
+    let abierto = false;
 
-    function crearEstado() {
-      return {
-        nivel: 1, xp: 0, dinero: 2000, gemas: 10, ventas: 0, planta: 'moda',
-        enMano: null, enCamino: [], enMuelle: [],
-        estanterias: {
-          moda: PRODUCTOS.moda.map(p => ({ prodId: p.id, nombre: p.nombre, ico: p.ico, stock: 0, cap: 8, venta: p.venta })),
-          perfumeria: PRODUCTOS.perfumeria.map(p => ({ prodId: p.id, nombre: p.nombre, ico: p.ico, stock: 0, cap: 8, venta: p.venta }))
-        }
-      };
-    }
-
-    function cargarEstado() {
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return crearEstado();
-        return { ...crearEstado(), ...JSON.parse(raw) };
-      } catch {
-        return crearEstado();
-      }
-    }
-
-    function guardar() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
-    }
-
-    function sumarXP(n) {
-      state.xp += n;
-      while (state.xp >= 100) {
-        state.xp -= 100;
-        state.nivel++;
-        state.gemas += 5;
-        toast('¡Nivel ' + state.nivel + '! +5 💎');
-      }
-    }
-
-    function reiniciar() {
-      localStorage.removeItem(SAVE_KEY);
-      state = crearEstado();
-      moverEncargado(50, 58);
-      render();
-      toast('Reiniciado: estantes vacíos.');
-    }
-
+    function guardar() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) {} }
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -508,241 +332,24 @@
       toast.t = setTimeout(() => el.style.display = 'none', 2300);
     }
 
-    function cambiarPlanta() {
-      state.planta = state.planta === 'moda' ? 'perfumeria' : 'moda';
-      guardar();
-      render();
-      toast('Planta activa: ' + (state.planta === 'moda' ? 'Moda' : 'Perfumería'));
+    function cargarFondo() {
+      const img = document.getElementById('imgFondo');
+      let i = 0;
+      const next = () => { if (i < IMGS.length) { img.onerror = next; img.src = IMGS[i++]; } };
+      next();
     }
 
-    function abrirModal(modo) {
-      modoModal = modo;
+    function ciclarPlanta() {
+      s.planta = s.planta === 'perfumeria' ? 'moda' : 'perfumeria';
+      guardar(); render();
+      toast('Planta activa: ' + (s.planta === 'perfumeria' ? 'Planta 1: Perfumería' : 'Planta 0: Moda'));
+    }
+
+    function abrir(modo) {
+      s.modo = modo;
+      abierto = true;
       document.getElementById('modalBg').classList.add('abierto');
-      renderModal();
-    }
-    function cerrarModal() { document.getElementById('modalBg').classList.remove('abierto'); }
-
-    function pedirProducto(idx) {
-      const p = PRODUCTOS[state.planta][idx];
-      if (state.dinero < p.coste) return toast('Sin dinero suficiente');
-      state.dinero -= p.coste;
-      state.enCamino.push({
-        planta: state.planta, prodId: p.id, nombre: p.nombre, ico: p.ico,
-        pack: p.pack, venta: p.venta, fin: Date.now() + p.seg * 1000
-      });
-      cerrarModal();
-      guardar();
       render();
-      toast('🚚 Camión en camino: ' + p.nombre + ' (' + p.seg + 's)');
     }
-
-    function comprarMueble(idx) {
-      const m = MUEBLES[state.planta][idx];
-      if (state.dinero < m.coste) return toast('Sin dinero suficiente');
-      state.dinero -= m.coste;
-      state.estanterias[state.planta].forEach(e => { e.cap += 4; });
-      sumarXP(25);
-      guardar();
-      render();
-      renderModal();
-      toast('¡Comprado ' + m.nombre + '! +4 huecos.');
-    }
-
-    function cogerCaja(idx) {
-      if (state.enMano) return toast('Ya llevas una caja. Pulsa su estantería.');
-      const caja = state.enMuelle.splice(idx, 1)[0];
-      if (!caja) return;
-      state.enMano = caja;
-      moverEncargado(24, 82);
-      guardar();
-      render();
-      toast('Cogiste ' + caja.nombre + ' → pulsa su estantería.');
-    }
-
-    function reponerEstanteria(idx) {
-      const est = state.estanterias[state.planta][idx];
-      moverEncargado(POS_EST[idx].left, POS_EST[idx].top + 12);
-      if (!state.enMano) return toast('No llevas caja. Recógela del muelle.');
-      if (state.enMano.planta !== state.planta || state.enMano.prodId !== est.prodId) {
-        return toast('Esa caja es de ' + state.enMano.nombre + '.');
-      }
-      est.stock = Math.min(est.cap, est.stock + state.enMano.pack);
-      state.enMano = null;
-      sumarXP(15);
-      guardar();
-      render();
-      toast('¡Repuesto ' + est.nombre + '!');
-    }
-
-    function moverEncargado(x, y) {
-      const el = document.getElementById('encargado');
-      el.style.left = x + '%';
-      el.style.top = y + '%';
-    }
-
-    function burbuja(x, y, txt) {
-      const t = document.getElementById('tienda');
-      const b = document.createElement('div');
-      b.className = 'burbuja';
-      b.textContent = txt;
-      b.style.left = x + '%';
-      b.style.top = y + '%';
-      t.appendChild(b);
-      setTimeout(() => b.remove(), 1200);
-    }
-
-    function render() {
-      document.getElementById('btnPlanta').textContent =
-        state.planta === 'moda' ? '🏬 Planta 0: Moda' : '🏬 Planta 1: Perfumería';
-      document.getElementById('tituloPlanta').textContent =
-        state.planta === 'moda' ? 'PLANTA 0 · MODA' : 'PLANTA 1 · PERFUMERÍA';
-      document.getElementById('txtNivel').textContent = '⭐ Nv. ' + state.nivel;
-      document.getElementById('xpFill').style.width = Math.min(100, state.xp) + '%';
-      document.getElementById('txtDinero').textContent = '💲 $' + state.dinero;
-      document.getElementById('txtGemas').textContent = '💎 ' + state.gemas;
-      document.getElementById('txtVentas').textContent = 'Ventas: ' + state.ventas;
-
-      const mano = document.getElementById('manoHud');
-      const tag = document.getElementById('tagEnc');
-      if (state.enMano) {
-        mano.textContent = 'Manos: ' + state.enMano.ico + ' ' + state.enMano.nombre;
-        tag.textContent = state.enMano.ico;
-        tag.classList.add('show');
-      } else {
-        mano.textContent = 'Manos: libres';
-        tag.classList.remove('show');
-      }
-
-      const zona = document.getElementById('zonaEstantes');
-      zona.innerHTML = '';
-      state.estanterias[state.planta].forEach((est, idx) => {
-        const coincide = state.enMano && state.enMano.planta === state.planta && state.enMano.prodId === est.prodId;
-        const div = document.createElement('div');
-        div.className = 'estanteria' + (est.stock === 0 ? ' vacia' : '') + (coincide ? ' resaltar' : '');
-        div.onclick = () => reponerEstanteria(idx);
-
-        let huecos = '';
-        for (let h = 0; h < est.cap; h++) {
-          const lleno = h < est.stock;
-          huecos += '<div class="hueco' + (lleno ? ' lleno' : '') + '">' + (lleno ? est.ico : '') + '</div>';
-        }
-        div.innerHTML =
-          '<div class="est-head"><span>' + est.ico + ' ' + est.nombre + '</span><span>' + est.stock + '/' + est.cap + '</span></div>' +
-          '<div class="est-huecos">' + huecos + '</div>' +
-          '<div class="est-pie">' + (est.stock === 0 ? 'VACÍA · Pide en Pedidos' : (coincide ? 'Pulsa para REPONER' : 'En venta')) + '</div>';
-        zona.appendChild(div);
-      });
-
-      const ahora = Date.now();
-      document.getElementById('txtCamion').textContent = state.enCamino.length
-        ? 'Llega en ' + Math.max(1, Math.ceil((state.enCamino[0].fin - ahora) / 1000)) + 's'
-        : (state.enMuelle.length ? state.enMuelle.length + ' cajas' : 'Libre');
-
-      const cajas = document.getElementById('cajasZona');
-      cajas.innerHTML = '';
-      if (!state.enMuelle.length && !state.enCamino.length) {
-        cajas.innerHTML = '<small style="color:#6c757d;font-weight:700;">Sin cajas. Haz un pedido abajo.</small>';
-      } else {
-        state.enMuelle.forEach((c, idx) => {
-          const b = document.createElement('button');
-          b.className = 'caja-suelo';
-          b.onclick = () => cogerCaja(idx);
-          b.textContent = '📦 ' + c.ico + ' ' + c.nombre + ' (x' + c.pack + ')';
-          cajas.appendChild(b);
-        });
-      }
-    }
-
-    function renderModal() {
-      document.getElementById('modalTitulo').textContent =
-        (modoModal === 'pedidos' ? 'Pedidos' : 'Muebles') + ' · ' + (state.planta === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería');
-      const body = document.getElementById('modalBody');
-      body.innerHTML = '';
-      if (modoModal === 'pedidos') {
-        PRODUCTOS[state.planta].forEach((p, idx) => {
-          const d = document.createElement('div'); d.className = 'item';
-          d.innerHTML = '<div><h4>' + p.ico + ' ' + p.nombre + '</h4><small>Pack x' + p.pack + ' · Venta $' + p.venta + ' · ' + p.seg + 's</small></div><div class="item-pie"><span>$' + p.coste + '</span><button class="btn-acc amarillo" onclick="pedirProducto(' + idx + ')">Pedir</button></div>';
-          body.appendChild(d);
-        });
-      } else {
-        MUEBLES[state.planta].forEach((m, idx) => {
-          const d = document.createElement('div'); d.className = 'item';
-          d.innerHTML = '<div><h4>' + m.nombre + '</h4><small>' + m.ef + '</small></div><div class="item-pie"><span>$' + m.coste + '</span><button class="btn-acc amarillo" onclick="comprarMueble(' + idx + ')">Comprar</button></div>';
-          body.appendChild(d);
-        });
-      }
-    }
-
-    // Clientes
-    const capaActores = document.getElementById('capaActores');
-    const clientes = ['🧍‍♀️', '🧍‍♂️', '👩‍🦰'].map((ico, i) => {
-      const el = document.createElement('div');
-      el.className = 'actor';
-      el.innerHTML = '<span>' + ico + '</span><span class="tag"></span>';
-      el.style.left = (72 + i * 7) + '%';
-      el.style.top = '82%';
-      capaActores.appendChild(el);
-      return { el, tag: el.querySelector('.tag'), fase: 'ir', idx: i, lleva: null };
-    });
-
-    setInterval(() => {
-      const ests = state.estanterias[state.planta];
-      clientes.forEach(c => {
-        if (c.fase === 'ir') {
-          c.idx = Math.floor(Math.random() * ests.length);
-          c.el.style.left = POS_EST[c.idx].left + '%';
-          c.el.style.top = (POS_EST[c.idx].top + 14) + '%';
-          c.tag.classList.remove('show');
-          c.fase = 'coger';
-        } else if (c.fase === 'coger') {
-          const est = ests[c.idx];
-          if (est && est.stock > 0) {
-            est.stock--;
-            c.lleva = est.venta;
-            c.tag.textContent = est.ico;
-            c.tag.classList.add('show');
-            c.el.style.left = '82%';
-            c.el.style.top = '82%';
-            c.fase = 'pagar';
-            guardar();
-            render();
-          } else {
-            c.tag.textContent = '❓';
-            c.tag.classList.add('show');
-            c.fase = 'ir';
-          }
-        } else {
-          if (c.lleva) {
-            state.dinero += c.lleva;
-            state.ventas++;
-            sumarXP(5);
-            burbuja(82, 74, '+$' + c.lleva);
-            c.lleva = null;
-            guardar();
-            render();
-          }
-          c.tag.classList.remove('show');
-          c.fase = 'ir';
-        }
-      });
-    }, 1700);
-
-    setInterval(() => {
-      const ahora = Date.now();
-      let cambio = false;
-      state.enCamino = state.enCamino.filter(p => {
-        if (p.fin <= ahora) {
-          state.enMuelle.push(p);
-          toast('🚚 Llegó ' + p.nombre + ' al muelle.');
-          cambio = true; return false;
-        }
-        return true;
-      });
-      if (cambio) guardar();
-      if (cambio || state.enCamino.length) render();
-    }, 1000);
-
-    render();
-  </script>
-</body>
-</html>
+    function cerrar() {
+      abierto = false;
