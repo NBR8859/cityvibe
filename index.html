@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CityVibe · Jugable</title>
+  <title>CityVibe</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -37,7 +37,7 @@
       -webkit-user-drag: none;
     }
 
-    /* HUD superior */
+    /* HUD superior sin duplicados */
     .hud-top {
       position: absolute;
       top: 2%;
@@ -47,34 +47,34 @@
       justify-content: space-between;
       align-items: center;
       pointer-events: none;
-      z-index: 15;
+      z-index: 20;
     }
-    .hud-izq-top { display: flex; gap: 8px; pointer-events: auto; }
-    .hud-der-top {
-      display: flex;
-      gap: 10px;
+    .btn-planta {
       pointer-events: auto;
+      background: #fffdf8;
+      border: 2.5px solid #2b2630;
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-weight: 900;
+      font-size: clamp(11px, 1.25vw, 16px);
+      color: #2b2630;
+      box-shadow: 0 3px 0 #2b2630;
+      cursor: pointer;
+    }
+    .btn-planta:hover { background: #ffe8a3; }
+    .hud-stats {
+      pointer-events: auto;
+      display: flex;
+      gap: 12px;
       background: rgba(255, 253, 248, 0.96);
       border: 2.5px solid #2b2630;
       border-radius: 12px;
-      padding: 6px 12px;
+      padding: 7px 14px;
       font-weight: 900;
       font-size: clamp(11px, 1.25vw, 16px);
       color: #2b2630;
       box-shadow: 0 3px 0 #2b2630;
     }
-    .btn-planta {
-      background: #fffdf8;
-      border: 2.5px solid #2b2630;
-      border-radius: 12px;
-      padding: 6px 12px;
-      font-weight: 900;
-      font-size: clamp(11px, 1.2vw, 15px);
-      color: #2b2630;
-      box-shadow: 0 3px 0 #2b2630;
-      cursor: pointer;
-    }
-    .btn-planta.activa { background: #ffd166; }
 
     /* Botones flotantes inferiores */
     .hud-bottom-izq {
@@ -83,17 +83,17 @@
       bottom: 2%;
       display: flex;
       gap: 10px;
-      z-index: 15;
+      z-index: 20;
     }
     .hud-bottom-der {
       position: absolute;
       right: 1.5%;
       bottom: 2%;
-      z-index: 15;
+      z-index: 20;
     }
     .btn-hud {
-      width: clamp(64px, 7vw, 88px);
-      height: clamp(64px, 7vw, 88px);
+      width: clamp(64px, 6.8vw, 84px);
+      height: clamp(64px, 6.8vw, 84px);
       border-radius: 16px;
       border: 2.5px solid #2b2630;
       background: rgba(255, 253, 248, 0.96);
@@ -110,7 +110,7 @@
       position: relative;
       text-align: center;
     }
-    .btn-hud .ico { font-size: clamp(20px, 2.3vw, 28px); line-height: 1; }
+    .btn-hud .ico { font-size: clamp(20px, 2.2vw, 26px); line-height: 1; }
     .btn-hud:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b2630; }
     .badge {
       position: absolute;
@@ -125,21 +125,38 @@
       font-weight: 900;
     }
 
-    /* Encargado jugable */
-    .avatar {
+    /* Clientes animados */
+    .cliente {
       position: absolute;
-      width: 44px;
-      height: 44px;
+      width: 28px;
+      height: 28px;
       transform: translate(-50%, -50%);
       display: grid;
       place-items: center;
-      font-size: 28px;
-      background: #fffdf8;
+      font-size: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #2b2630;
+      border-radius: 50%;
+      transition: left 1.8s linear, top 1.8s linear;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Encargado jugable */
+    .avatar {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: #ffd166;
       border: 2.5px solid #2b2630;
       border-radius: 50%;
       box-shadow: 0 4px 0 #2b2630;
-      transition: left 0.45s ease, top 0.45s ease;
-      z-index: 12;
+      transition: left 0.55s ease, top 0.55s ease;
+      z-index: 14;
       pointer-events: none;
     }
     .avatar-caja {
@@ -151,34 +168,54 @@
     }
     .avatar.cargando .avatar-caja { display: block; }
 
-    /* Zonas interactivas: camión y estanterías */
-    .zona-clic {
+    /* Camión y estanterías con barra de stock */
+    .estante {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(255, 253, 248, 0.92);
+      min-width: 118px;
+      background: rgba(255, 253, 248, 0.95);
       border: 2.5px solid #2b2630;
-      border-radius: 14px;
-      padding: 6px 10px;
+      border-radius: 12px;
+      padding: 5px 8px;
       font-weight: 900;
-      font-size: clamp(10px, 1vw, 13px);
+      font-size: clamp(10px, 0.95vw, 12px);
       color: #2b2630;
       box-shadow: 0 3px 0 #2b2630;
       cursor: pointer;
-      z-index: 11;
+      z-index: 13;
       text-align: center;
-      white-space: nowrap;
     }
-    .zona-clic:hover { background: #ffe8a3; }
-    .zona-clic.parpadeo {
-      background: #ffd166;
+    .estante.vacia {
+      background: #ffe3e3;
+      border-color: #c92a2a;
+      color: #c92a2a;
       animation: pulso 1s infinite alternate;
     }
+    .estante.lista-reponer {
+      background: #ffd166;
+      animation: pulso 0.8s infinite alternate;
+    }
+    .barra-stock {
+      width: 100%;
+      height: 7px;
+      background: #e9ecef;
+      border: 1.5px solid #2b2630;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .barra-relleno {
+      height: 100%;
+      background: #40c057;
+      transition: width 0.3s ease;
+    }
+    .estante.vacia .barra-relleno { background: #fa5252; }
+
     @keyframes pulso {
       from { transform: translate(-50%, -50%) scale(1); }
-      to { transform: translate(-50%, -50%) scale(1.08); }
+      to { transform: translate(-50%, -50%) scale(1.07); }
     }
 
-    /* Burbujas de venta */
     .burbuja {
       position: absolute;
       background: #fff;
@@ -186,18 +223,17 @@
       color: #1b6b00;
       font-weight: 900;
       font-size: 13px;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       pointer-events: none;
-      z-index: 20;
-      animation: subir 1.4s ease-out forwards;
+      z-index: 25;
+      animation: subir 1.3s ease-out forwards;
     }
     @keyframes subir {
       0% { transform: translate(-50%, 0); opacity: 1; }
-      100% { transform: translate(-50%, -44px); opacity: 0; }
+      100% { transform: translate(-50%, -42px); opacity: 0; }
     }
 
-    /* Aviso flotante */
     .toast {
       position: absolute;
       top: 11%;
@@ -210,11 +246,11 @@
       font-weight: 800;
       font-size: 13px;
       display: none;
-      z-index: 25;
+      z-index: 30;
       white-space: nowrap;
     }
 
-    /* Modal de Pedidos y Muebles */
+    /* Modal limpio (sin repetir botones de planta) */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -227,8 +263,8 @@
     }
     .modal-bg.abierto { display: flex; }
     .modal {
-      width: min(920px, 96vw);
-      max-height: 84vh;
+      width: min(880px, 96vw);
+      max-height: 82vh;
       background: #fffaf5;
       border: 3px solid #2b2630;
       border-radius: 20px;
@@ -239,25 +275,14 @@
     }
     .modal-head {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       justify-content: space-between;
       align-items: center;
       padding: 12px 16px;
       background: #ffe8ee;
       border-bottom: 2.5px solid #2b2630;
+      font-weight: 900;
+      font-size: 16px;
     }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab {
-      border: 2px solid #2b2630;
-      background: #fff;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tab.activa { background: #ffd166; }
     .modal-body {
       padding: 14px;
       overflow: auto;
@@ -277,12 +302,7 @@
     }
     .item h4 { margin: 0; font-size: 14px; }
     .item small { color: #5c5466; font-weight: 600; }
-    .item-pie {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 900;
-    }
+    .item-pie { display: flex; justify-content: space-between; align-items: center; font-weight: 900; }
     .btn-acc {
       border: 2px solid #2b2630;
       background: #ffd166;
@@ -299,34 +319,38 @@
     <div class="lienzo" id="lienzo">
       <img class="fondo" id="imgFondo" src="./diseno-app.jpg" alt="CityVibe" />
 
-      <!-- HUD Superior -->
+      <!-- HUD Superior: 1 solo botón para alternar planta -->
       <div class="hud-top">
-        <div class="hud-izq-top">
-          <button class="btn-planta activa" id="bP0" onclick="irPlanta('moda')">Planta 0: Moda</button>
-          <button class="btn-planta" id="bP1" onclick="irPlanta('perfumeria')">Planta 1: Perfumería</button>
-        </div>
-        <div class="hud-der-top">
+        <button class="btn-planta" id="btnPlanta" onclick="cambiarPlanta()">
+          🏬 Planta 0: Moda (cambiar)
+        </button>
+        <div class="hud-stats">
           <span id="txtNivel">⭐ NIVEL 1</span>
           <span id="txtDinero">💲 $5.000</span>
           <span id="txtGemas">💎 50</span>
         </div>
       </div>
 
-      <!-- Zonas interactivas en el mapa -->
-      <button class="zona-clic" id="zCamion" style="left: 11%; top: 73%;" onclick="recogerCamion()">
+      <!-- Clientes que se mueven solos -->
+      <div id="capaClientes"></div>
+
+      <!-- Estanterías (se vacían y parpadean en rojo cuando toca rellenar) -->
+      <button class="estante" id="zCamion" style="left: 11%; top: 73%;" onclick="recogerCamion()">
         🚚 Camión
       </button>
 
-      <button class="zona-clic" id="zEstModa" style="left: 44%; top: 68%;" onclick="reponerEstanteria('moda')">
-        👕 Estantería Moda (0)
+      <button class="estante vacia" id="zEstModa" style="left: 44%; top: 69%;" onclick="reponer('moda')">
+        <span id="lblModa">👕 Moda: VACÍA</span>
+        <div class="barra-stock"><div class="barra-relleno" id="barModa" style="width:0%"></div></div>
       </button>
 
-      <button class="zona-clic" id="zEstPerf" style="left: 55%; top: 38%;" onclick="reponerEstanteria('perfumeria')">
-        🧴 Estantería Perfumes (0)
+      <button class="estante" id="zEstPerf" style="left: 55%; top: 38%;" onclick="reponer('perfumeria')">
+        <span id="lblPerf">🧴 Perfumes: 6/12</span>
+        <div class="barra-stock"><div class="barra-relleno" id="barPerf" style="width:50%"></div></div>
       </button>
 
-      <!-- Encargado que se mueve -->
-      <div class="avatar" id="avatar" style="left: 44%; top: 68%;">
+      <!-- Encargado -->
+      <div class="avatar" id="avatar" style="left: 44%; top: 69%;">
         <span>🧑</span>
         <span class="avatar-caja">📦</span>
       </div>
@@ -345,10 +369,9 @@
       </div>
 
       <div class="hud-bottom-der">
-        <button class="btn-hud" onclick="abrir('almacen')">
-          <span class="ico">📋</span>
-          <span>ALMACÉN</span>
-          <span class="badge" id="badgeAlmacen" style="display:none">0</span>
+        <button class="btn-hud" onclick="reiniciarPartida()" title="Reiniciar prueba">
+          <span class="ico">🔄</span>
+          <span>REINICIAR</span>
         </button>
       </div>
 
@@ -356,67 +379,46 @@
     </div>
   </div>
 
-  <!-- Modal Pedidos / Muebles / Almacén -->
+  <!-- Ventana única para Pedidos o Muebles (de la planta activa) -->
   <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrar()">
     <div class="modal">
       <div class="modal-head">
-        <div class="tabs">
-          <button class="tab" id="tPed" onclick="setModo('pedidos')">Pedidos</button>
-          <button class="tab" id="tMue" onclick="setModo('muebles')">Muebles</button>
-          <button class="tab" id="tAlm" onclick="setModo('almacen')">Almacén</button>
-          <span style="padding:6px 4px;font-weight:900;">|</span>
-          <button class="tab" id="tP0" onclick="setTabPlanta('moda')">Planta 0: Moda</button>
-          <button class="tab" id="tP1" onclick="setTabPlanta('perfumeria')">Planta 1: Perfumería</button>
-        </div>
-        <button class="tab" onclick="cerrar()">✕</button>
+        <span id="modalTitulo">Pedidos</span>
+        <button class="btn-acc" onclick="cerrar()">Cerrar ✕</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    const KEY = 'cityvibe_jugable_v1';
+    const KEY = 'cityvibe_v5_limpio';
     const CANDIDATAS = ['./diseno-app.jpg', './Diseño de app.jpeg', './tienda-2-plantas.jpg', './tienda.jpg'];
 
     const POS = {
       camion: { left: 11, top: 73 },
-      moda: { left: 44, top: 68 },
+      moda: { left: 44, top: 69 },
       perfumeria: { left: 55, top: 38 }
     };
 
     const PEDIDOS = {
       moda: [
-        ['Camiseta Básica',12,1,48,5,85],['Polo Clásico',10,2,60,8,105],['Camisa Lino',8,3,72,10,125],
-        ['Vaqueros Rectos',8,4,96,12,165],['Pantalón Chino',8,5,88,12,150],['Falda Plisada',8,6,70,10,125],
-        ['Vestido Verano',6,7,110,14,195],['Sudadera Hoodie',8,8,95,12,165],['Jersey Punto',8,9,105,15,185],
-        ['Chaqueta Denim',6,10,130,18,230],['Abrigo Lana',4,12,180,22,320],['Traje Formal',4,15,240,25,430],
-        ['Zapatillas Urbanas',8,2,120,10,210],['Botas Cuero',6,5,150,15,265],['Corbata',12,3,38,6,72],
-        ['Bolso Tote',8,4,80,10,140],['Cinturón Piel',12,3,45,6,82],['Bufanda Suave',10,4,50,8,92],
-        ['Gorra Casual',12,2,42,6,78],['Gafas de Sol',10,6,75,10,135]
+        ['Camiseta Básica',12,1,48,4,85],['Polo Clásico',10,1,60,5,105],['Camisa Lino',8,2,72,6,125],
+        ['Vaqueros Rectos',8,3,96,7,165],['Vestido Verano',6,4,110,8,195],['Zapatillas Urbanas',8,2,120,6,210]
       ],
       perfumeria: [
-        ['Eau de Parfum Floral',10,1,65,6,115],['Colonia Cítrica',12,2,55,6,98],['Perfume Amaderado',8,4,95,10,165],
-        ['Bruma Corporal',12,1,40,5,74],['Aceite Seco',8,5,85,9,150],['Crema Facial',10,3,78,8,138],
-        ['Sérum Vitamina C',8,7,115,12,205],['Contorno de Ojos',8,8,98,12,175],['Gel de Ducha',14,1,36,5,66],
-        ['Exfoliante Corporal',10,4,58,7,104],['Vela Aromática',10,2,46,6,84],['Difusor Mikado',8,6,72,9,128],
-        ['Bálsamo Labial',16,1,28,4,52],['Mascarilla Capilar',10,5,68,8,120],['Protector Solar',12,3,62,7,112],
-        ['Agua Micelar',12,2,44,6,80],['Loción Corporal',10,4,54,7,96],['Cofre Regalo',5,12,170,18,305],
-        ['Extracto Nicho',4,18,230,22,415],['Spray de Almohada',10,6,60,8,108]
+        ['Eau de Parfum Floral',10,1,65,4,115],['Colonia Cítrica',12,1,55,5,98],['Crema Facial',10,2,78,6,138],
+        ['Vela Aromática',10,2,46,5,84],['Gel de Ducha',14,1,36,4,66],['Cofre Regalo',5,4,170,8,305]
       ]
     };
 
     const MUEBLES = {
       moda: [
-        ['Perchero Básico',1,250,0,'+10 cap.'],['Perchero Doble',5,450,0,'+16 cap.'],['Perchero Premium',12,0,12,'+24 cap.'],
-        ['Mesa de Exhibición',1,300,0,'+12 cap.'],['Mesa Central Grande',8,550,0,'+20 cap.'],['Estantería Calzado',2,400,0,'+16 cap.'],
-        ['Estantería Lujo',10,0,15,'+22 cap.'],['Probador Clásico',4,650,0,'+5% venta'],['Espejo Probador',2,200,0,'+3% venta'],
-        ['Maniquí de Moda',3,350,0,'+8% venta'],['Mostrador Caja',1,700,0,'Más rápido'],['Banco Zapatería',3,280,0,'+4% venta']
+        ['Perchero Básico',1,250,0,'+10 capacidad'],['Mesa de Exhibición',1,300,0,'+12 capacidad'],
+        ['Maniquí de Moda',2,350,0,'+10% venta'],['Perchero Premium',4,0,12,'+20 capacidad']
       ],
       perfumeria: [
-        ['Vitrina Cristalería',1,320,0,'+12 cap.'],['Tocador Espejo',3,480,0,'+8% venta'],['Expositor Fragancias',2,360,0,'+14 cap.'],
-        ['Estante Baño',1,260,0,'+10 cap.'],['Isla Central',7,780,0,'+24 cap.'],['Vitrina Nicho',12,0,14,'+20 cap.'],
-        ['Mostrador Perfumería',1,720,0,'Más rápido'],['Probador Aromas',4,520,0,'+10% venta'],['Lámpara Cálida',2,210,0,'+4% venta'],
-        ['Panel Iluminado',6,590,0,'+12% venta'],['Carrito Reposición',3,340,0,'+1 entrega'],['Espejo LED',9,0,10,'+15% venta']
+        ['Vitrina Cristalería',1,320,0,'+12 capacidad'],['Expositor Fragancias',2,360,0,'+14 capacidad'],
+        ['Tocador Espejo',3,480,0,'+10% venta'],['Vitrina Nicho',5,0,14,'+20 capacidad']
       ]
     };
 
@@ -427,16 +429,18 @@
       gemas: 50,
       planta: 'moda',
       modo: 'pedidos',
-      enCamino: [],     // pedidos viajando en el camión
-      enCamionListo: [], // cajas listas para recoger en el camión
-      enMano: null,     // { nom, pack, planta, venta }
-      estanteria: { moda: [], perfumeria: [] }, // productos ya repuestos listos para venderse
+      enCamino: [],
+      enCamionListo: [],
+      enMano: null,
+      stock: { moda: 0, perfumeria: 6 }, // Empieza con Moda VACÍA para que se vea el ciclo
+      cap: { moda: 12, perfumeria: 12 },
+      venta: { moda: 95, perfumeria: 115 },
       muebles: {}
     });
 
     let s = base();
     try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
-    let abierto = false;
+    let modalAbierto = false;
 
     function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
     function cargarFondo() {
@@ -450,10 +454,10 @@
       el.textContent = msg; el.style.display = 'block';
       clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2300);
     }
-    function moverAvatar(destino) {
+    function moverAvatar(dest) {
       const av = document.getElementById('avatar');
-      av.style.left = POS[destino].left + '%';
-      av.style.top = POS[destino].top + '%';
+      av.style.left = POS[dest].left + '%';
+      av.style.top = POS[dest].top + '%';
       av.classList.toggle('cargando', !!s.enMano);
     }
     function burbuja(x, y, txt) {
@@ -464,7 +468,7 @@
       b.style.left = x + '%';
       b.style.top = y + '%';
       l.appendChild(b);
-      setTimeout(() => b.remove(), 1400);
+      setTimeout(() => b.remove(), 1300);
     }
     function subirXP(n) {
       s.xp += n;
@@ -474,121 +478,148 @@
       }
     }
 
-    function irPlanta(p) {
-      s.planta = p;
-      moverAvatar(p);
+    function cambiarPlanta() {
+      s.planta = s.planta === 'moda' ? 'perfumeria' : 'moda';
+      moverAvatar(s.planta);
       guardar(); render();
-      toast('Vas a ' + (p === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería'));
     }
-
-    function abrir(m) { s.modo = m; abierto = true; document.getElementById('modalBg').classList.add('abierto'); render(); }
-    function cerrar() { abierto = false; document.getElementById('modalBg').classList.remove('abierto'); }
-    function setModo(m) { s.modo = m; render(); }
-    function setTabPlanta(p) { s.planta = p; render(); }
+    function abrir(modo) {
+      s.modo = modo;
+      modalAbierto = true;
+      document.getElementById('modalBg').classList.add('abierto');
+      render();
+    }
+    function cerrar() {
+      modalAbierto = false;
+      document.getElementById('modalBg').classList.remove('abierto');
+    }
+    function reiniciarPartida() {
+      s = base();
+      guardar();
+      moverAvatar(s.planta);
+      render();
+      toast('Partida reiniciada: Moda está vacía para empezar.');
+    }
 
     function pedir(i) {
       const [nom, pack, req, coste, seg, venta] = PEDIDOS[s.planta][i];
-      if (s.nivel < req) return toast('Requiere Nivel ' + req);
-      if (s.dinero < coste) return toast('No tienes suficiente dinero');
-      if (s.enCamino.length >= 3) return toast('El camión va lleno (máx. 3)');
+      if (s.nivel < req || s.dinero < coste) return;
+      if (s.enCamino.length >= 3) return toast('Camión lleno (máx. 3)');
       s.dinero -= coste;
       s.enCamino.push({ nom, pack, planta: s.planta, venta, fin: Date.now() + seg * 1000 });
-      guardar(); render();
-      toast('Pedido enviado al camión: ' + nom);
+      guardar(); render(); cerrar();
+      toast('🚚 Pedido en camino: ' + nom + ' (' + seg + 's)');
     }
 
     function comprarMueble(i) {
-      const [nom, req, d, g] = MUEBLES[s.planta][i];
-      if (s.nivel < req) return toast('Requiere Nivel ' + req);
+      const [nom, req, d, g, ef] = MUEBLES[s.planta][i];
+      if (s.nivel < req) return;
       if (g > 0) { if (s.gemas < g) return toast('Faltan gemas'); s.gemas -= g; }
       else { if (s.dinero < d) return toast('Falta dinero'); s.dinero -= d; }
       const k = s.planta + '_' + nom;
       s.muebles[k] = (s.muebles[k] || 0) + 1;
+      if (ef.includes('capacidad')) s.cap[s.planta] += 10;
       subirXP(20); guardar(); render();
-      toast('Mueble comprado: ' + nom);
+      toast('Comprado: ' + nom);
     }
 
     function recogerCamion() {
       moverAvatar('camion');
-      if (s.enMano) {
-        toast('Ya llevas una caja de ' + s.enMano.nom + '. ¡Repónla en su estantería!');
-        return;
-      }
+      if (s.enMano) return toast('Ya llevas una caja. Llévala a la estantería que parpadea.');
       if (!s.enCamionListo.length) {
-        toast(s.enCamino.length ? 'El camión está en camino...' : 'No hay cajas. Pide en PEDIDOS.');
-        return;
+        return toast(s.enCamino.length ? 'El camión está llegando...' : 'No hay pedidos. Pulsa PEDIDOS.');
       }
       s.enMano = s.enCamionListo.shift();
       guardar(); render();
-      toast('Recogiste: ' + s.enMano.nom + ' → Ve a ' + (s.enMano.planta === 'moda' ? 'Estantería Moda' : 'Estantería Perfumes'));
+      toast('Recogiste ' + s.enMano.nom + ' → pulsa ' + (s.enMano.planta === 'moda' ? 'Moda' : 'Perfumes'));
     }
 
-    function reponerEstanteria(planta) {
+    function reponer(planta) {
       s.planta = planta;
       moverAvatar(planta);
       if (!s.enMano) {
-        toast('No llevas cajas en la mano. Recoge en el camión.');
-        render(); return;
+        return toast('No llevas caja. Recoge el pedido en el camión.');
       }
       if (s.enMano.planta !== planta) {
-        toast('Esta caja es de ' + (s.enMano.planta === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería'));
-        render(); return;
+        return toast('Esa caja es de ' + (s.enMano.planta === 'moda' ? 'Moda' : 'Perfumes'));
       }
-      s.estanteria[planta].push({ ...s.enMano });
-      toast('Repuesto en ' + planta + ': +' + s.enMano.pack + ' ' + s.enMano.nom);
+      s.stock[planta] = Math.min(s.cap[planta], s.stock[planta] + s.enMano.pack);
+      s.venta[planta] = s.enMano.venta;
+      toast('¡Repuesto! +' + s.enMano.pack + ' en ' + (planta === 'moda' ? 'Moda' : 'Perfumes'));
       s.enMano = null;
       subirXP(15);
       guardar(); render();
     }
 
+    /* Clientes paseando solos por la tienda */
+    const ICONOS_CLI = ['🧍‍♀️', '🧍‍♂️', '👩‍🦰', '👨‍🦱', '👱‍♀️'];
+    const RUTA_PUNTOS = [
+      { left: 26, top: 82 }, { left: 44, top: 73 }, { left: 62, top: 68 },
+      { left: 55, top: 43 }, { left: 36, top: 40 }, { left: 68, top: 38 }
+    ];
+    const clientes = [];
+    function initClientes() {
+      const capa = document.getElementById('capaClientes');
+      for (let i = 0; i < 5; i++) {
+        const el = document.createElement('div');
+        el.className = 'cliente';
+        el.textContent = ICONOS_CLI[i % ICONOS_CLI.length];
+        const p = RUTA_PUNTOS[i % RUTA_PUNTOS.length];
+        el.style.left = p.left + '%';
+        el.style.top = p.top + '%';
+        capa.appendChild(el);
+        clientes.push(el);
+      }
+    }
+    setInterval(() => {
+      clientes.forEach(el => {
+        const p = RUTA_PUNTOS[Math.floor(Math.random() * RUTA_PUNTOS.length)];
+        el.style.left = (p.left + (Math.random() * 6 - 3)) + '%';
+        el.style.top = (p.top + (Math.random() * 4 - 2)) + '%';
+      });
+    }, 1900);
+
     function render() {
+      document.getElementById('btnPlanta').textContent =
+        s.planta === 'moda' ? '🏬 Planta 0: Moda (cambiar)' : '🏬 Planta 1: Perfumería (cambiar)';
       document.getElementById('txtNivel').textContent = '⭐ NIVEL ' + s.nivel;
       document.getElementById('txtDinero').textContent = '💲 $' + s.dinero.toLocaleString('es-ES');
       document.getElementById('txtGemas').textContent = '💎 ' + s.gemas;
-      document.getElementById('bP0').classList.toggle('activa', s.planta === 'moda');
-      document.getElementById('bP1').classList.toggle('activa', s.planta === 'perfumeria');
-      document.getElementById('avatar').classList.toggle('cargando', !!s.enMano);
 
       const zCam = document.getElementById('zCamion');
       const ahora = Date.now();
       if (s.enCamionListo.length) {
-        zCam.classList.add('parpadeo');
+        zCam.classList.add('lista-reponer');
         zCam.textContent = '📦 Recoger (' + s.enCamionListo.length + ')';
       } else if (s.enCamino.length) {
-        zCam.classList.remove('parpadeo');
-        const seg = Math.max(1, Math.ceil((s.enCamino[0].fin - ahora) / 1000));
-        zCam.textContent = '🚚 Llega en ' + seg + 's';
+        zCam.classList.remove('lista-reponer');
+        zCam.textContent = '🚚 En ' + Math.max(1, Math.ceil((s.enCamino[0].fin - ahora) / 1000)) + 's';
       } else {
-        zCam.classList.remove('parpadeo');
+        zCam.classList.remove('lista-reponer');
         zCam.textContent = '🚚 Camión';
       }
 
-      const udModa = s.estanteria.moda.reduce((a, b) => a + b.pack, 0);
-      const udPerf = s.estanteria.perfumeria.reduce((a, b) => a + b.pack, 0);
-      const zModa = document.getElementById('zEstModa');
-      const zPerf = document.getElementById('zEstPerf');
-      zModa.textContent = '👕 Moda (' + udModa + ')';
-      zPerf.textContent = '🧴 Perfumes (' + udPerf + ')';
-      zModa.classList.toggle('parpadeo', s.enMano && s.enMano.planta === 'moda');
-      zPerf.classList.toggle('parpadeo', s.enMano && s.enMano.planta === 'perfumeria');
+      ['moda', 'perfumeria'].forEach(p => {
+        const el = document.getElementById(p === 'moda' ? 'zEstModa' : 'zEstPerf');
+        const lbl = document.getElementById(p === 'moda' ? 'lblModa' : 'lblPerf');
+        const bar = document.getElementById(p === 'moda' ? 'barModa' : 'barPerf');
+        const st = s.stock[p];
+        const cap = s.cap[p];
+        const pct = Math.max(0, Math.min(100, Math.round((st / cap) * 100)));
+        lbl.textContent = (p === 'moda' ? '👕 Moda: ' : '🧴 Perfumes: ') + (st <= 0 ? 'VACÍA' : st + '/' + cap);
+        bar.style.width = pct + '%';
+        el.classList.toggle('vacia', st <= 0);
+        el.classList.toggle('lista-reponer', !!s.enMano && s.enMano.planta === p);
+      });
 
-      const bCam = document.getElementById('badgeCamion');
-      const nCam = s.enCamino.length + s.enCamionListo.length;
-      bCam.style.display = nCam ? 'block' : 'none';
-      bCam.textContent = nCam;
+      const badge = document.getElementById('badgeCamion');
+      const tot = s.enCamino.length + s.enCamionListo.length;
+      badge.style.display = tot ? 'block' : 'none';
+      badge.textContent = tot;
 
-      const bAlm = document.getElementById('badgeAlmacen');
-      const nAlm = udModa + udPerf;
-      bAlm.style.display = nAlm ? 'block' : 'none';
-      bAlm.textContent = nAlm;
-
-      if (!abierto) return;
-      document.getElementById('tPed').classList.toggle('activa', s.modo === 'pedidos');
-      document.getElementById('tMue').classList.toggle('activa', s.modo === 'muebles');
-      document.getElementById('tAlm').classList.toggle('activa', s.modo === 'almacen');
-      document.getElementById('tP0').classList.toggle('activa', s.planta === 'moda');
-      document.getElementById('tP1').classList.toggle('activa', s.planta === 'perfumeria');
-
+      if (!modalAbierto) return;
+      document.getElementById('modalTitulo').textContent =
+        (s.modo === 'pedidos' ? 'Pedidos' : 'Muebles') + ' · ' + (s.planta === 'moda' ? 'Planta 0: Moda' : 'Planta 1: Perfumería');
       const body = document.getElementById('modalBody');
       body.innerHTML = '';
 
@@ -596,36 +627,21 @@
         PEDIDOS[s.planta].forEach((it, i) => {
           const [nom, pack, req, coste, seg, venta] = it;
           const d = document.createElement('div'); d.className = 'item';
-          d.innerHTML = '<div><h4>' + nom + '</h4><small>Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's · Niv ' + req + '</small></div><div class="item-pie"><span>$' + coste + '</span><button class="btn-acc" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
+          d.innerHTML = '<div><h4>' + nom + '</h4><small>Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's</small></div><div class="item-pie"><span>$' + coste + '</span><button class="btn-acc" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
           body.appendChild(d);
         });
-      } else if (s.modo === 'muebles') {
+      } else {
         MUEBLES[s.planta].forEach((it, i) => {
           const [nom, req, cd, cg, ef] = it;
           const cant = s.muebles[s.planta + '_' + nom] || 0;
           const d = document.createElement('div'); d.className = 'item';
-          d.innerHTML = '<div><h4>' + nom + '</h4><small>' + ef + ' · Tienes: ' + cant + ' · Niv ' + req + '</small></div><div class="item-pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="btn-acc" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprarMueble(' + i + ')">Comprar</button></div>';
+          d.innerHTML = '<div><h4>' + nom + '</h4><small>' + ef + ' · Tienes: ' + cant + '</small></div><div class="item-pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="btn-acc" ' + (s.nivel < req ? 'disabled' : '') + ' onclick="comprarMueble(' + i + ')">Comprar</button></div>';
           body.appendChild(d);
         });
-      } else {
-        const todo = [
-          ...s.estanteria.moda.map(x => ({ ...x, donde: 'Estantería Moda' })),
-          ...s.estanteria.perfumeria.map(x => ({ ...x, donde: 'Estantería Perfumes' })),
-          ...s.enCamionListo.map(x => ({ ...x, donde: 'En el camión (recoger)' }))
-        ];
-        if (!todo.length) {
-          body.innerHTML = '<div class="item"><h4>Sin mercancía</h4><small>Pide productos en <b>Pedidos</b> y recógelos del camión.</small></div>';
-        } else {
-          todo.forEach(x => {
-            const d = document.createElement('div'); d.className = 'item';
-            d.innerHTML = '<h4>' + x.nom + '</h4><small>' + x.donde + ' · ' + x.pack + ' ud.</small>';
-            body.appendChild(d);
-          });
-        }
       }
     }
 
-    // Ciclo de entregas y ventas automáticas
+    /* Entregas y ventas automáticas que vacían las estanterías */
     setInterval(() => {
       const ahora = Date.now();
       let cambio = false;
@@ -633,22 +649,20 @@
       s.enCamino = s.enCamino.filter(e => {
         if (e.fin <= ahora) {
           s.enCamionListo.push(e);
-          toast('🚚 ¡Llegó el camión con ' + e.nom + '! Pulsa para recoger.');
+          toast('🚚 ¡Llegó ' + e.nom + '! Recógelo del camión.');
           cambio = true; return false;
         }
         return true;
       });
 
       ['moda', 'perfumeria'].forEach(p => {
-        const arr = s.estanteria[p];
-        if (arr.length && Math.random() < 0.35) {
-          arr[0].pack--;
-          const bono = 1 + Object.keys(s.muebles).length * 0.04;
-          const ingreso = Math.round(arr[0].venta * bono);
+        if (s.stock[p] > 0 && Math.random() < 0.38) {
+          s.stock[p]--;
+          const ingreso = s.venta[p] || 95;
           s.dinero += ingreso;
           subirXP(5);
-          burbuja(POS[p].left, POS[p].top - 4, '+$' + ingreso);
-          if (arr[0].pack <= 0) arr.shift();
+          burbuja(POS[p].left, POS[p].top - 5, '+$' + ingreso);
+          if (s.stock[p] === 0) toast('⚠️ ' + (p === 'moda' ? 'Moda' : 'Perfumes') + ' está VACÍA. ¡Pide más!');
           cambio = true;
         }
       });
@@ -658,6 +672,7 @@
     }, 1000);
 
     cargarFondo();
+    initClientes();
     moverAvatar(s.planta);
     render();
   </script>
