@@ -13,203 +13,392 @@
       display: grid;
       place-items: center;
       min-height: 100vh;
+      padding: 12px;
+    }
+    .juego {
+      width: min(100%, 960px);
+      background: #1e293b;
+      border-radius: 16px;
       overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.12);
     }
-    .escena {
-      position: relative;
-      width: min(100vw, 1280px);
-      aspect-ratio: 16 / 9;
-      background: #000;
-      overflow: hidden;
-      border-radius: 12px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    /* Barra superior */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
     }
-    .escena img.fondo {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    .hud-top {
-      position: absolute;
-      top: 12px; left: 12px; right: 12px;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
       padding: 6px 12px;
       border-radius: 999px;
-      font-weight: 700;
       font-size: 13px;
+      font-weight: 700;
     }
-    .hud-bottom {
+
+    /* Escena: Calle exterior + Tienda con paredes de cristal */
+    .escena {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+    /* Calle de fuera */
+    .calle {
+      position: relative;
+      height: 145px;
+      background: linear-gradient(#94a3b8 0%, #64748b 68%, #cbd5e1 68%, #cbd5e1 100%);
+      border-bottom: 4px solid #334155;
+    }
+    .linea-carretera {
       position: absolute;
-      left: 12px; right: 12px; bottom: 12px;
-      display: flex; flex-wrap: wrap; gap: 8px;
-      justify-content: space-between;
+      top: 52px; left: 0; right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(90deg, #f8fafc 0 38px, transparent 38px 72px);
+      opacity: 0.7;
+    }
+    /* Camión animado */
+    .camion {
+      position: absolute;
+      top: 26px;
+      left: -200px;
+      width: 150px;
+      height: 64px;
+      transition: left 1.2s ease-out;
+      display: flex;
       align-items: flex-end;
     }
-    .panel {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
+    .camion.aparcado { left: 50%; transform: translateX(-50%); }
+    .camion-caja {
+      width: 105px;
+      height: 54px;
+      background: #f8fafc;
+      border: 3px solid #334155;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 12px;
     }
+    .camion-cabina {
+      width: 45px;
+      height: 40px;
+      background: #38bdf8;
+      border: 3px solid #334155;
+      border-left: 0;
+      border-radius: 0 10px 4px 0;
+    }
+    .rueda {
+      position: absolute;
+      bottom: -8px;
+      width: 20px; height: 20px;
+      background: #0f172a;
+      border-radius: 50%;
+      border: 3px solid #94a3b8;
+    }
+    .rueda.r1 { left: 18px; }
+    .rueda.r2 { right: 18px; }
+
+    /* Pared frontal de cristal transparente */
+    .cristalera {
+      position: relative;
+      height: 16px;
+      background: linear-gradient(90deg,
+        rgba(186,230,253,0.65) 0 24%,
+        #475569 24% 25%,
+        rgba(186,230,253,0.65) 25% 49%,
+        #475569 49% 50%,
+        rgba(186,230,253,0.65) 50% 74%,
+        #475569 74% 75%,
+        rgba(186,230,253,0.65) 75% 100%);
+      border-bottom: 3px solid #334155;
+    }
+
+    /* Interior de la tienda (Planta 1 - Moda) */
+    .tienda {
+      position: relative;
+      height: 269px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.22) 0 12%, transparent 12% 100%),
+        #fef3c7;
+      padding: 20px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      color: #0f172a;
+    }
+    /* Suelo estilo madera */
+    .tienda::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent 0 32px, rgba(180,83,9,0.08) 32px 34px);
+      pointer-events: none;
+    }
+
+    .zona {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    /* Expositor tipo mesa para sombreros */
+    .mesa {
+      width: 210px;
+      min-height: 112px;
+      background: #92400e;
+      border: 4px solid #451a03;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 10px 0 #78350f, 0 16px 24px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      color: #fef3c7;
+    }
+    .mesa.vacia {
+      background: rgba(148,163,184,0.35);
+      border: 3px dashed #475569;
+      box-shadow: none;
+      color: #334155;
+    }
+    .sombreros {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      font-size: 24px;
+      min-height: 30px;
+    }
+
+    /* Caja y cajero */
+    .caja {
+      width: 175px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 4px solid #475569;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.25);
+    }
+    .cola-visual {
+      margin-top: 8px;
+      font-size: 20px;
+      min-height: 28px;
+    }
+
+    /* Panel inferior de botones */
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: #0f172a;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .grupo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
       border: 0;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 10px 14px;
       font-weight: 800;
       font-size: 13px;
       cursor: pointer;
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-cobrar { background: #f59e0b; color: #111827; }
-    .btn-pedir  { background: #38bdf8; color: #0f172a; }
+    .btn-mesa { background: #a855f7; color: #fff; }
+    .btn-pedir { background: #38bdf8; color: #0f172a; }
     .btn-reponer { background: #4ade80; color: #0f172a; }
-    .toast {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.92);
+    .btn-cobrar { background: #f59e0b; color: #111827; }
+    .aviso {
+      font-size: 13px;
       color: #fde047;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 16px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
+      font-weight: 700;
     }
-    .toast.ver { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="escena">
-    <img class="fondo" src="./tienda.jpg" alt="Diseño de tienda" />
-
-    <div class="hud-top">
-      <div class="pill">Planta 1 · Moda</div>
-      <div class="pill" id="elNivel">Nivel 1 (0/50 XP)</div>
-      <div class="pill" id="elMonedas">Monedas: 50</div>
-      <div class="pill" id="elStock">Mostrador: Zapatos (5 uds)</div>
-      <div class="pill" id="elCaja">Caja: Libre</div>
+  <div class="juego">
+    <div class="hud">
+      <div class="pills">
+        <div class="pill">Planta 1 · Moda</div>
+        <div class="pill" id="elMonedas">Monedas: 100</div>
+        <div class="pill" id="elCamionTxt">Camión: En almacén</div>
+      </div>
+      <div class="aviso" id="elAviso">Paso 1: pon la mesa de sombreros</div>
     </div>
 
-    <div class="toast" id="elToast">+10 monedas</div>
-
-    <div class="hud-bottom">
-      <div class="panel">
-        <span id="elCola">Cola: 3 clientes</span>
-        <button class="btn-cobrar" id="btnCobrar" type="button">Cobrar cliente (+10)</button>
+    <div class="escena">
+      <!-- Calle que se ve por las paredes de cristal -->
+      <div class="calle">
+        <div class="linea-carretera"></div>
+        <div class="camion" id="elCamion">
+          <div class="camion-caja">SOMBREROS</div>
+          <div class="camion-cabina"></div>
+          <div class="rueda r1"></div>
+          <div class="rueda r2"></div>
+        </div>
       </div>
 
-      <div class="panel">
-        <span id="elCamion">Camión: Listo</span>
-        <button class="btn-pedir" id="btnPedir" type="button">Pedir Zapatos (10s)</button>
-        <button class="btn-reponer" id="btnReponer" type="button" hidden>Reponer (+5)</button>
+      <!-- Cristales transparentes -->
+      <div class="cristalera" title="Pared de cristal transparente"></div>
+
+      <!-- Interior de la tienda -->
+      <div class="tienda">
+        <div class="zona">
+          <div class="mesa vacia" id="elMesa">
+            <div id="elMesaTitulo">Hueco para mesa</div>
+            <div class="sombreros" id="elSombreros"></div>
+            <small id="elStockTxt">Sin mueble</small>
+          </div>
+        </div>
+
+        <div class="zona">
+          <div class="caja">
+            <div><strong>Cajero (1)</strong></div>
+            <div id="elCajaEstado" style="font-size:12px;color:#cbd5e1;margin-top:4px;">Libre</div>
+            <div class="cola-visual" id="elColaVisual">🧍 🧍 🧍</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controles">
+      <div class="grupo">
+        <button class="btn-mesa" id="btnMesa" type="button">Poner mesa sombreros (40)</button>
+        <button class="btn-pedir" id="btnPedir" type="button" disabled>Pedir sombreros (1 min)</button>
+        <button class="btn-reponer" id="btnReponer" type="button" hidden>Descargar camión (+5)</button>
+      </div>
+      <div class="grupo">
+        <button class="btn-cobrar" id="btnCobrar" type="button" disabled>Cobrar cliente (+15)</button>
       </div>
     </div>
   </div>
 
   <script>
-    const CLAVE = "planta1_moda_github_v1";
+    const CLAVE = "planta1_moda_cristal_v1";
     const estado = Object.assign({
-      monedas: 50,
-      xp: 0,
-      nivel: 1,
-      stock: 5,
+      monedas: 100,
+      mesaComprada: false,
+      stock: 0,
       cola: 3,
-      producto: "Zapatos",
-      camionListoEn: 0,
-      camionEsperando: false
+      camionEstado: "idle", // idle | camino | llegado
+      camionLlegaEn: 0
     }, JSON.parse(localStorage.getItem(CLAVE) || "{}"));
 
-    let cajaOcupada = false;
-
+    let cobrando = false;
     const $ = id => document.getElementById(id);
     const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(estado));
 
-    function aviso(txt) {
-      $("elToast").textContent = txt;
-      $("elToast").classList.add("ver");
-      setTimeout(() => $("elToast").classList.remove("ver"), 900);
-    }
+    function aviso(txt) { $("elAviso").textContent = txt; }
 
     function pintar() {
-      const xpMeta = estado.nivel * 50;
-      $("elNivel").textContent = `Nivel ${estado.nivel} (${estado.xp}/${xpMeta} XP)`;
       $("elMonedas").textContent = `Monedas: ${estado.monedas}`;
-      $("elStock").textContent = `Mostrador: ${estado.producto} (${estado.stock} uds)`;
-      $("elCaja").textContent = cajaOcupada ? "Caja: Cobrando..." : "Caja: Libre";
-      $("elCola").textContent = `Cola: ${estado.cola} clientes`;
 
-      $("btnCobrar").disabled = cajaOcupada || estado.cola <= 0 || estado.stock <= 0;
+      // Mesa y sombreros
+      if (estado.mesaComprada) {
+        $("elMesa").classList.remove("vacia");
+        $("elMesaTitulo").textContent = "Mesa de sombreros";
+        $("elSombreros").textContent = estado.stock > 0 ? "🎩".repeat(Math.min(estado.stock, 10)) : "—";
+        $("elStockTxt").textContent = `Stock: ${estado.stock} sombreros`;
+        $("btnMesa").hidden = true;
+      } else {
+        $("elMesa").classList.add("vacia");
+        $("elMesaTitulo").textContent = "Hueco para mesa";
+        $("elSombreros").textContent = "";
+        $("elStockTxt").textContent = "Sin mueble";
+        $("btnMesa").hidden = false;
+        $("btnMesa").disabled = estado.monedas < 40;
+      }
 
-      const ahora = Date.now();
-      const restante = Math.ceil((estado.camionListoEn - ahora) / 1000);
+      // Camión y cuenta atrás de 1 minuto
+      const restante = Math.ceil((estado.camionLlegaEn - Date.now()) / 1000);
+      if (estado.camionEstado === "camino" && restante <= 0) {
+        estado.camionEstado = "llegado";
+        aviso("¡Ha llegado el camión! Míralo tras el cristal");
+        guardar();
+      }
 
-      if (estado.camionEsperando && restante <= 0) {
-        $("elCamion").textContent = "Camión: ¡Ha llegado!";
+      if (estado.camionEstado === "llegado") {
+        $("elCamion").classList.add("aparcado");
+        $("elCamionTxt").textContent = "Camión: ¡Aparcado fuera!";
         $("btnPedir").hidden = true;
         $("btnReponer").hidden = false;
-      } else if (estado.camionEsperando && restante > 0) {
-        $("elCamion").textContent = `Camión: ${restante}s`;
+      } else if (estado.camionEstado === "camino") {
+        $("elCamion").classList.remove("aparcado");
+        $("elCamionTxt").textContent = `Camión: llega en ${restante}s`;
         $("btnPedir").hidden = false;
         $("btnPedir").disabled = true;
         $("btnReponer").hidden = true;
       } else {
-        $("elCamion").textContent = "Camión: Listo";
+        $("elCamion").classList.remove("aparcado");
+        $("elCamionTxt").textContent = "Camión: En almacén";
         $("btnPedir").hidden = false;
-        $("btnPedir").disabled = false;
+        $("btnPedir").disabled = !estado.mesaComprada;
         $("btnReponer").hidden = true;
       }
+
+      // Caja y cola
+      $("elCajaEstado").textContent = cobrando ? "Cobrando..." : "Libre";
+      $("elColaVisual").textContent = "🧍".repeat(Math.max(0, estado.cola));
+      $("btnCobrar").disabled = cobrando || !estado.mesaComprada || estado.stock <= 0 || estado.cola <= 0;
     }
 
-    $("btnCobrar").addEventListener("click", () => {
-      if (cajaOcupada || estado.cola <= 0 || estado.stock <= 0) return;
-      cajaOcupada = true;
-      estado.cola -= 1;
-      estado.stock -= 1;
+    $("btnMesa").addEventListener("click", () => {
+      if (estado.mesaComprada || estado.monedas < 40) return;
+      estado.monedas -= 40;
+      estado.mesaComprada = true;
+      aviso("Mesa puesta. Ahora pide sombreros (1 min)");
+      guardar();
       pintar();
-
-      setTimeout(() => {
-        estado.monedas += 10;
-        estado.xp += 10;
-        if (estado.xp >= estado.nivel * 50) {
-          estado.xp -= estado.nivel * 50;
-          estado.nivel += 1;
-          aviso(`¡Subiste a Nivel ${estado.nivel}!`);
-        } else {
-          aviso("+10 monedas");
-        }
-        cajaOcupada = false;
-        estado.cola += 1;
-        guardar();
-        pintar();
-      }, 1500);
     });
 
     $("btnPedir").addEventListener("click", () => {
-      if (estado.camionEsperando) return;
-      estado.camionEsperando = true;
-      estado.camionListoEn = Date.now() + 10000;
+      if (!estado.mesaComprada || estado.camionEstado !== "idle") return;
+      estado.camionEstado = "camino";
+      estado.camionLlegaEn = Date.now() + 60000; // 1 minuto
+      aviso("Pedido enviado: el camión llegará en 1 minuto");
       guardar();
       pintar();
     });
 
     $("btnReponer").addEventListener("click", () => {
+      if (estado.camionEstado !== "llegado") return;
       estado.stock += 5;
-      estado.camionEsperando = false;
-      estado.camionListoEn = 0;
-      aviso("+5 unidades en mostrador");
+      estado.camionEstado = "idle";
+      estado.camionLlegaEn = 0;
+      aviso("Sombreros colocados en la mesa (+5)");
       guardar();
       pintar();
+    });
+
+    $("btnCobrar").addEventListener("click", () => {
+      if (cobrando || estado.stock <= 0 || estado.cola <= 0) return;
+      cobrando = true;
+      estado.stock -= 1;
+      estado.cola -= 1;
+      pintar();
+
+      setTimeout(() => {
+        estado.monedas += 15;
+        estado.cola += 1;
+        cobrando = false;
+        aviso("¡Venta cobrada! +15 monedas");
+        guardar();
+        pintar();
+      }, 1200);
     });
 
     setInterval(pintar, 500);
