@@ -43,27 +43,27 @@
       height: clamp(104px, 15vw, 148px);
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
+      mix-blend-mode: multiply;
     }
 
     .sprite-cliente-crop {
-      width: clamp(72px, 10vw, 98px);
-      height: clamp(92px, 13vw, 124px);
+      width: clamp(82px, 11.5vw, 112px);
+      height: clamp(104px, 14.5vw, 142px);
       overflow: hidden;
       position: relative;
+      mix-blend-mode: multiply;
       transform-origin: bottom center;
-      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.22));
     }
     .sprite-cliente-crop img {
       position: absolute;
-      width: 340%;
-      height: 112%;
+      width: 318%;
+      height: 100%;
       max-width: none;
-      object-fit: cover;
+      object-fit: fill;
     }
-    .cliente-0 .sprite-cliente-crop img { left: -24%; top: -14%; }
-    .cliente-1 .sprite-cliente-crop img { left: -124%; top: -2%; }
-    .cliente-2 .sprite-cliente-crop img { left: -222%; top: -12%; }
+    .cliente-0 .sprite-cliente-crop img { left: -15%; top: 6%; }
+    .cliente-1 .sprite-cliente-crop img { left: -108%; top: 15%; }
+    .cliente-2 .sprite-cliente-crop img { left: -204%; top: 6%; }
 
     .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.44s ease-in-out infinite; }
     .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.44s ease-in-out infinite; }
