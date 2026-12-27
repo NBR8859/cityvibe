@@ -12,7 +12,6 @@
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .escena img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
-    /* 4 ZONAS DE AMPLIACIÓN (EN NIVEL 0 SOLO QUEDA UN RINCÓN PEQUEÑO ABIERTO) */
     .zona-bloqueada {
       position: absolute; z-index: 12; pointer-events: none;
       background: repeating-linear-gradient(45deg, rgba(43,38,48,0.68), rgba(43,38,48,0.68) 12px, rgba(43,38,48,0.78) 12px, rgba(43,38,48,0.78) 24px);
@@ -23,10 +22,10 @@
       transition: opacity 0.4s ease;
     }
     .zona-bloqueada.oculta { opacity: 0; visibility: hidden; }
-    #amp1 { top: 0; left: 0; width: 64%; height: 42%; }       /* Ampliación 1: Nivel 2 */
-    #amp2 { top: 42%; left: 0; width: 32%; bottom: 0; }      /* Ampliación 2: Nivel 5 */
-    #amp3 { top: 0; right: 0; width: 36%; bottom: 0; }       /* Ampliación 3: Nivel 8 (Zapatería) */
-    #amp4 { top: 0; left: 0; right: 0; height: 50%; }        /* Ampliación 4: Nivel 10 (Planta 1 en vista 2 plantas) */
+    #amp1 { top: 0; left: 0; width: 64%; height: 42%; }
+    #amp2 { top: 42%; left: 0; width: 32%; bottom: 0; }
+    #amp3 { top: 0; right: 0; width: 36%; bottom: 0; }
+    #amp4 { top: 0; left: 0; right: 0; height: 50%; }
 
     .hud-top {
       position: fixed; top: 0; left: 0; right: 0; z-index: 30;
@@ -219,7 +218,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v8';
+    const KEY = 'cityvibe_v9';
     const NIVEL_MAX = 100;
     const AMPLIACIONES = [
       { id: 'amp1', nivel: 2, nombre: 'Ampliación 1: Zona Norte' },
