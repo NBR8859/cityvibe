@@ -30,8 +30,8 @@
       100% { left: -14%; top: 48%; transform: scale(0.9); }
     }
 
-    /* CAJERA Y CLIENTES CON SPRITES DEL REPO */
-    .capa-personajes { position: absolute; inset: 0; z-index: 14; pointer-events: none; overflow: hidden; }
+    /* CAJERA ÚNICA Y CLIENTES VISIBLES */
+    .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
     .personaje {
       position: absolute; transform: translate(-50%, -100%);
       display: flex; flex-direction: column; align-items: center;
@@ -40,42 +40,63 @@
     .sprite-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
 
     .sprite-cajera {
-      width: clamp(92px, 14vw, 132px);
-      height: clamp(92px, 14vw, 132px);
+      width: clamp(104px, 15vw, 148px);
+      height: clamp(104px, 15vw, 148px);
       object-fit: contain;
-      mix-blend-mode: multiply;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #d9a72a;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
     }
 
     .sprite-cliente-crop {
-      width: clamp(54px, 8.5vw, 76px);
-      height: clamp(78px, 12vw, 108px);
+      width: clamp(66px, 9.5vw, 92px);
+      height: clamp(86px, 12.5vw, 118px);
       overflow: hidden;
       position: relative;
-      mix-blend-mode: multiply;
-      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.26));
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #e06584;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.28);
       transform-origin: bottom center;
     }
     .sprite-cliente-crop img {
-      position: absolute; top: 0;
-      width: 300%; height: 100%; max-width: none;
+      position: absolute; top: 8%;
+      width: 320%; height: 88%; max-width: none;
       object-fit: cover;
     }
-    .cliente-0 .sprite-cliente-crop img { left: 0%; }
-    .cliente-1 .sprite-cliente-crop img { left: -100%; }
-    .cliente-2 .sprite-cliente-crop img { left: -200%; }
+    .cliente-0 .sprite-cliente-crop img { left: -4%; }
+    .cliente-1 .sprite-cliente-crop img { left: -108%; }
+    .cliente-2 .sprite-cliente-crop img { left: -214%; }
+
+    .fallback-pj {
+      display: none;
+      font-size: clamp(36px, 6vw, 52px);
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.95);
+      border: 2px solid #2b2630;
+    }
+    .sprite-roto .sprite-cajera,
+    .sprite-roto .sprite-cliente-crop { display: none; }
+    .sprite-roto .fallback-pj { display: block; }
 
     .sombra-pj {
-      width: 38px; height: 10px;
-      background: radial-gradient(ellipse at center, rgba(0,0,0,0.36) 0%, rgba(0,0,0,0) 72%);
-      border-radius: 50%; margin-top: -6px;
+      width: 42px; height: 11px;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 72%);
+      border-radius: 50%; margin-top: -4px;
     }
 
-    .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.44s ease-in-out infinite; }
-    .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.44s ease-in-out infinite; }
+    .personaje.caminando .sprite-cliente-crop,
+    .personaje.caminando .fallback-pj { animation: andarDer 0.44s ease-in-out infinite; }
+    .personaje.caminando.izq .sprite-cliente-crop,
+    .personaje.caminando.izq .fallback-pj { animation: andarIzq 0.44s ease-in-out infinite; }
     .personaje.caminando .sombra-pj { animation: sombraPaso 0.44s ease-in-out infinite; }
-    .personaje.parado .sprite-cliente-crop { animation: respirarDer 2.8s ease-in-out infinite; }
-    .personaje.parado.izq .sprite-cliente-crop { animation: respirarIzq 2.8s ease-in-out infinite; }
+    .personaje.parado .sprite-cliente-crop,
+    .personaje.parado .fallback-pj { animation: respirarDer 2.8s ease-in-out infinite; }
+    .personaje.parado.izq .sprite-cliente-crop,
+    .personaje.parado.izq .fallback-pj { animation: respirarIzq 2.8s ease-in-out infinite; }
     .cajera.parado .sprite-cajera { animation: respirarCajera 3s ease-in-out infinite; }
 
     @keyframes andarDer {
@@ -293,7 +314,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'cityvibe_v19';
+    const KEY = 'cityvibe_v21';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -338,6 +359,7 @@
     ];
     const MOSTRADOR = [41, 47];
 
+    const FALLBACK_CLIENTES = ['🧍‍♀️', '🧍‍♂️', '🚶‍♀️'];
     const CLIENTES = [
       { id: 0, x: 14, y: 84, tx: 14, ty: 84, dir: 'der', estado: 'espera', esperaHasta: 400, cola: [], el: null },
       { id: 1, x: 6,  y: 88, tx: 6,  ty: 88, dir: 'der', estado: 'espera', esperaHasta: 2400, cola: [], el: null },
@@ -443,7 +465,8 @@
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
-          '<img class="sprite-cajera" src="./modelodecajera.jpg" alt="Cajera" onerror="this.style.display=\'none\'">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg" alt="Cajera" onerror="this.closest(\'.personaje\').classList.add(\'sprite-roto\')">' +
+          '<div class="fallback-pj">👩‍💼</div>' +
           '<div class="sombra-pj"></div>' +
         '</div>' +
       '</div>';
@@ -451,7 +474,8 @@
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./munecos.jpg" alt="Cliente" onerror="this.parentElement.style.display=\'none\'"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./munecos.jpg" alt="Cliente" onerror="this.closest(\'.personaje\').classList.add(\'sprite-roto\')"></div>' +
+            '<div class="fallback-pj">' + FALLBACK_CLIENTES[c.id] + '</div>' +
             '<div class="sombra-pj"></div>' +
           '</div>' +
         '</div>';
@@ -500,13 +524,14 @@
 
       CLIENTES.forEach(c => {
         if (!c.el) return;
+        const roto = c.el.classList.contains('sprite-roto') ? ' sprite-roto' : '';
         if (c.estado === 'espera') {
           if (now >= c.esperaHasta) planificarVisita(c);
           return;
         }
 
         if (c.estado === 'pausa') {
-          c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir;
+          c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir + roto;
           if (now >= c.esperaHasta) {
             if (c.llegoMostrador && c.vaAComprar) {
               c.vaAComprar = false;
@@ -544,7 +569,7 @@
         c.el.style.left = c.x.toFixed(2) + '%';
         c.el.style.top = c.y.toFixed(2) + '%';
         c.el.style.zIndex = String(Math.round(c.y));
-        c.el.className = 'personaje cliente-' + c.id + ' caminando ' + c.dir;
+        c.el.className = 'personaje cliente-' + c.id + ' caminando ' + c.dir + roto;
       });
 
       requestAnimationFrame(tickAnimacion);
