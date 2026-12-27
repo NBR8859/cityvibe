@@ -1,403 +1,235 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CityVibe · Planta 1 · Moda</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CityVibe · Simulador de Supermercado</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #fdf4f6;
+      --panel: #fffaf7;
+      --ink: #2b2630;
+      --muted: #6f6678;
+      --accent: #ff85a1;
+      --accent-2: #ffd166;
+      --ok: #38b000;
+      --border: #ecd9df;
+    }
+    * { box-sizing: border-box; }
     body {
-      background: #0f172a;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      padding: 12px;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
     }
-    .juego {
-      width: min(100%, 1100px);
-      background: #1e293b;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
-      border: 1px solid rgba(255,255,255,0.14);
-    }
-    .hud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: #0f172a;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
-      background: rgba(255,255,255,0.08);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .aviso { font-size: 13px; color: #fde047; font-weight: 700; }
-
-    /* Escena: calle exterior arriba + cristal + tu foto de la tienda debajo */
-    .escena {
-      position: relative;
-      background: #000;
-      overflow: hidden;
-    }
-    .calle {
-      position: relative;
-      height: 118px;
-      background: linear-gradient(#94a3b8 0%, #64748b 70%, #cbd5e1 70%, #cbd5e1 100%);
-      border-bottom: 3px solid #334155;
-      overflow: hidden;
-    }
-    .linea-carretera {
-      position: absolute;
-      top: 44px; left: 0; right: 0;
-      height: 5px;
-      background: repeating-linear-gradient(90deg, #f8fafc 0 38px, transparent 38px 72px);
-      opacity: 0.7;
-    }
-    .camion {
-      position: absolute;
-      top: 20px;
-      left: -220px;
-      width: 170px;
-      height: 62px;
-      transition: left 1.4s ease-out;
-      display: flex;
-      align-items: flex-end;
-    }
-    .camion.aparcado { left: 50%; transform: translateX(-50%); }
-    .camion-caja {
-      width: 122px;
-      height: 54px;
-      background: #f8fafc;
-      border: 3px solid #1e293b;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 14px;
-      letter-spacing: 1px;
-    }
-    .camion-cabina {
-      width: 48px;
-      height: 40px;
-      background: #38bdf8;
-      border: 3px solid #1e293b;
-      border-left: 0;
-      border-radius: 0 10px 4px 0;
-    }
-    .rueda {
-      position: absolute;
-      bottom: -8px;
-      width: 20px; height: 20px;
-      background: #0f172a;
-      border-radius: 50%;
-      border: 3px solid #94a3b8;
-    }
-    .rueda.r1 { left: 20px; }
-    .rueda.r2 { right: 20px; }
-
-    /* Pared de cristal transparente */
-    .cristalera {
-      height: 16px;
-      background: linear-gradient(90deg,
-        rgba(186,230,253,0.72) 0 24%,
-        #334155 24% 25%,
-        rgba(186,230,253,0.72) 25% 49%,
-        #334155 49% 50%,
-        rgba(186,230,253,0.72) 50% 74%,
-        #334155 74% 75%,
-        rgba(186,230,253,0.72) 75% 100%);
-      border-bottom: 3px solid #1e293b;
-    }
-
-    /* Tu imagen de la tienda */
-    .tienda-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #0f172a;
-      overflow: hidden;
-    }
-    .tienda-wrap img.fondo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* Expositor tipo mesa colocado sobre la zona de moda */
-    .mesa-overlay {
-      position: absolute;
-      left: 56%;
-      top: 58%;
-      transform: translate(-50%, -50%);
-      min-width: 160px;
-      background: rgba(120, 53, 15, 0.92);
-      border: 3px solid #fef3c7;
-      border-radius: 12px;
-      padding: 8px 12px;
-      text-align: center;
-      color: #fef3c7;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
-      font-size: 12px;
-    }
-    .mesa-overlay.vacia {
-      background: rgba(15, 23, 42, 0.72);
-      border: 2px dashed #e2e8f0;
-      color: #f8fafc;
-    }
-    .sombreros { font-size: 18px; margin: 4px 0; min-height: 22px; }
-
-    /* Etiqueta sobre la caja */
-    .caja-overlay {
-      position: absolute;
-      left: 34%;
-      top: 66%;
-      transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.88);
-      border: 2px solid #f59e0b;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      text-align: center;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.4);
-    }
-
-    /* Clientes animados caminando por la tienda */
-    .cliente {
-      position: absolute;
-      font-size: 28px;
-      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5));
-      transition: transform 2.2s linear, left 2.2s linear, top 2.2s linear;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .controles {
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
-      background: #0f172a;
-      border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    .grupo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button {
-      border: 0;
-      border-radius: 10px;
+      justify-content: space-between;
       padding: 10px 14px;
+      background: #ffffff;
+      border-bottom: 2px solid var(--border);
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    button.primary {
+      background: var(--accent-2);
+      border-color: #e2b340;
+    }
+    button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: #e06584;
+    }
+    main {
+      max-width: 1200px;
+      margin: 14px auto;
+      padding: 0 12px 32px;
+      display: grid;
+      gap: 14px;
+    }
+    .escena {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #f6e7ec;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+    }
+    .escena img {
+      width: 100%;
+      height: auto;
+      max-height: 620px;
+      object-fit: cover;
+      display: block;
+    }
+    .overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 12px;
       font-weight: 800;
       font-size: 13px;
-      cursor: pointer;
     }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-mesa { background: #a855f7; color: #fff; }
-    .btn-pedir { background: #38bdf8; color: #0f172a; }
-    .btn-reponer { background: #4ade80; color: #0f172a; }
-    .btn-cobrar { background: #f59e0b; color: #111827; }
+    .burbujas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .burbuja {
+      position: absolute;
+      background: #fff;
+      border: 2px solid var(--ok);
+      color: #1b6b00;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      animation: flotar 1.6s ease-out forwards;
+    }
+    @keyframes flotar {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-48px) scale(1.05); opacity: 0; }
+    }
+    .barra-entregas {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .panel {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      border: 1.5px solid var(--border);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card h4 { margin: 0 0 4px; font-size: 14px; }
+    .meta { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #2b2630;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-  <div class="juego">
-    <div class="hud">
-      <div class="pills">
-        <div class="pill">CityVibe · Planta 1</div>
-        <div class="pill" id="elMonedas">Monedas: 100</div>
-        <div class="pill" id="elCamionTxt">Camión: En almacén</div>
-      </div>
-      <div class="aviso" id="elAviso">Paso 1: pon la mesa de sombreros</div>
+  <header>
+    <div class="stats">
+      <span class="pill" id="uiNivel">Nivel 1</span>
+      <span class="pill" id="uiXP">XP 0 / 100</span>
+      <span class="pill" id="uiDinero">$5.000</span>
+      <span class="pill" id="uiGemas">💎 50</span>
     </div>
-
-    <div class="escena">
-      <div class="calle">
-        <div class="linea-carretera"></div>
-        <div class="camion" id="elCamion">
-          <div class="camion-caja">CITYVIBE</div>
-          <div class="camion-cabina"></div>
-          <div class="rueda r1"></div>
-          <div class="rueda r2"></div>
-        </div>
-      </div>
-
-      <div class="cristalera" title="Pared de cristal transparente"></div>
-
-      <div class="tienda-wrap" id="elTienda">
-        <img class="fondo" src="./tienda.jpg" alt="Tu tienda CityVibe" />
-
-        <div class="mesa-overlay vacia" id="elMesa">
-          <div id="elMesaTitulo">Hueco mesa sombreros</div>
-          <div class="sombreros" id="elSombreros"></div>
-          <div id="elStockTxt">Sin mueble</div>
-        </div>
-
-        <div class="caja-overlay">
-          <div>Caja · <span id="elCajaEstado">Libre</span></div>
-          <div id="elColaTxt" style="color:#fde047;">Cola: 3 clientes</div>
-        </div>
-      </div>
+    <div class="actions">
+      <button id="btnVista2" class="active" onclick="cambiarVista('dos')">Vista 2 plantas</button>
+      <button id="btnVista0" onclick="cambiarVista('moda')">Planta 0: Moda</button>
+      <button id="btnMenuPedidos" class="primary" onclick="cambiarMenu('pedidos')">Pedidos</button>
+      <button id="btnMenuMuebles" onclick="cambiarMenu('muebles')">Muebles</button>
+      <button onclick="resetPartida()">Reiniciar</button>
     </div>
+  </header>
 
-    <div class="controles">
-      <div class="grupo">
-        <button class="btn-mesa" id="btnMesa" type="button">Poner mesa sombreros (40)</button>
-        <button class="btn-pedir" id="btnPedir" type="button" disabled>Pedir sombreros (1 min)</button>
-        <button class="btn-reponer" id="btnReponer" type="button" hidden>Descargar camión (+5)</button>
+  <main>
+    <section class="escena">
+      <div class="overlay-top">
+        <span class="badge" id="badgePlanta">PLANTA 0 · MODA + PLANTA 1 · PERFUMERÍA</span>
+        <span class="badge" id="badgeMeta">Nivel 100: Planta Electrónica (Próximamente)</span>
       </div>
-      <div class="grupo">
-        <button class="btn-cobrar" id="btnCobrar" type="button" disabled>Cobrar cliente (+15)</button>
-      </div>
-    </div>
-  </div>
+      <img id="imgEscena" src="./tienda-2-plantas.jpg" alt="CityVibe" />
+      <div class="burbujas" id="burbujas"></div>
+    </section>
 
-  <script>
-    const CLAVE = "cityvibe_planta1_v2";
-    const estado = Object.assign({
-      monedas: 100,
-      mesaComprada: false,
-      stock: 0,
-      cola: 3,
-      camionEstado: "idle",
-      camionLlegaEn: 0
-    }, JSON.parse(localStorage.getItem(CLAVE) || "{}"));
-
-    let cobrando = false;
-    const $ = id => document.getElementById(id);
-    const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(estado));
-    const aviso = txt => { $("elAviso").textContent = txt; };
-
-    // Clientes animados caminando por tu foto de la tienda
-    const iconos = ["🚶", "🚶‍♀️", "🧍‍♂️", "🧍‍♀️"];
-    const clientes = [];
-    for (let i = 0; i < 4; i++) {
-      const el = document.createElement("div");
-      el.className = "cliente";
-      el.textContent = iconos[i % iconos.length];
-      el.style.left = `${18 + i * 18}%`;
-      el.style.top = `${52 + (i % 2) * 14}%`;
-      $("elTienda").appendChild(el);
-      clientes.push(el);
-    }
-    function moverClientes() {
-      clientes.forEach(c => {
-        const x = 14 + Math.random() * 68;
-        const y = 38 + Math.random() * 44;
-        c.style.left = `${x}%`;
-        c.style.top = `${y}%`;
-      });
-    }
-    setInterval(moverClientes, 2400);
-    setTimeout(moverClientes, 200);
-
-    function pintar() {
-      $("elMonedas").textContent = `Monedas: ${estado.monedas}`;
-
-      if (estado.mesaComprada) {
-        $("elMesa").classList.remove("vacia");
-        $("elMesaTitulo").textContent = "Mesa de sombreros";
-        $("elSombreros").textContent = estado.stock > 0 ? "🎩".repeat(Math.min(estado.stock, 6)) : "—";
-        $("elStockTxt").textContent = `Stock: ${estado.stock} uds`;
-        $("btnMesa").hidden = true;
-      } else {
-        $("elMesa").classList.add("vacia");
-        $("elMesaTitulo").textContent = "Hueco mesa sombreros";
-        $("elSombreros").textContent = "";
-        $("elStockTxt").textContent = "Sin mueble";
-        $("btnMesa").hidden = false;
-        $("btnMesa").disabled = estado.monedas < 40;
-      }
-
-      const restante = Math.ceil((estado.camionLlegaEn - Date.now()) / 1000);
-      if (estado.camionEstado === "camino" && restante <= 0) {
-        estado.camionEstado = "llegado";
-        aviso("¡Llegó el camión CITYVIBE! Míralo tras el cristal");
-        guardar();
-      }
-
-      if (estado.camionEstado === "llegado") {
-        $("elCamion").classList.add("aparcado");
-        $("elCamionTxt").textContent = "Camión: ¡Aparcado fuera!";
-        $("btnPedir").hidden = true;
-        $("btnReponer").hidden = false;
-      } else if (estado.camionEstado === "camino") {
-        $("elCamion").classList.remove("aparcado");
-        $("elCamionTxt").textContent = `Camión: llega en ${restante}s`;
-        $("btnPedir").hidden = false;
-        $("btnPedir").disabled = true;
-        $("btnReponer").hidden = true;
-      } else {
-        $("elCamion").classList.remove("aparcado");
-        $("elCamionTxt").textContent = "Camión: En almacén";
-        $("btnPedir").hidden = false;
-        $("btnPedir").disabled = !estado.mesaComprada;
-        $("btnReponer").hidden = true;
-      }
-
-      $("elCajaEstado").textContent = cobrando ? "Cobrando..." : "Libre";
-      $("elColaTxt").textContent = `Cola: ${estado.cola} clientes`;
-      $("btnCobrar").disabled = cobrando || !estado.mesaComprada || estado.stock <= 0 || estado.cola <= 0;
-    }
-
-    $("btnMesa").addEventListener("click", () => {
-      if (estado.mesaComprada || estado.monedas < 40) return;
-      estado.monedas -= 40;
-      estado.mesaComprada = true;
-      aviso("Mesa puesta. Pide sombreros (1 min)");
-      guardar();
-      pintar();
-    });
-
-    $("btnPedir").addEventListener("click", () => {
-      if (!estado.mesaComprada || estado.camionEstado !== "idle") return;
-      estado.camionEstado = "camino";
-      estado.camionLlegaEn = Date.now() + 60000;
-      aviso("Camión CITYVIBE en camino (1 minuto)");
-      guardar();
-      pintar();
-    });
-
-    $("btnReponer").addEventListener("click", () => {
-      if (estado.camionEstado !== "llegado") return;
-      estado.stock += 5;
-      estado.camionEstado = "idle";
-      estado.camionLlegaEn = 0;
-      aviso("Sombreros colocados en la mesa (+5)");
-      guardar();
-      pintar();
-    });
-
-    $("btnCobrar").addEventListener("click", () => {
-      if (cobrando || estado.stock <= 0 || estado.cola <= 0) return;
-      cobrando = true;
-      estado.stock -= 1;
-      estado.cola -= 1;
-      pintar();
-
-      setTimeout(() => {
-        estado.monedas += 15;
-        estado.cola += 1;
-        cobrando = false;
-        aviso("¡Venta cobrada! +15 monedas");
-        guardar();
-        pintar();
-      }, 1200);
-    });
-
-    setInterval(pintar, 500);
-    pintar();
-  </script>
-</body>
-</html>
+    <section
