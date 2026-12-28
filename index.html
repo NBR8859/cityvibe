@@ -12,7 +12,7 @@
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .escena img.fondo { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
-    /* Camión del repositorio en movimiento por la calle */
+    /* Camión del repositorio a color (sin multiply) */
     .camion-repo {
       position: absolute;
       left: 13%; top: 30%;
@@ -20,11 +20,14 @@
       z-index: 15;
       pointer-events: none;
       width: clamp(118px, 17.5vw, 205px);
-      mix-blend-mode: multiply;
-      opacity: 0.98;
+      opacity: 1;
       will-change: left, top, transform;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
     }
-    .camion-repo img { width: 100%; height: auto; display: block; object-fit: contain; }
+    .camion-repo img {
+      width: 100%; height: auto; display: block; object-fit: contain;
+      border-radius: 14px;
+    }
     .camion-badge {
       position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%);
       background: rgba(255, 255, 255, 0.96); border: 2px solid #2b2630;
@@ -61,8 +64,8 @@
       50%      { left: 15%; top: 31%; transform: translate(-50%, -50%) scale(1.07) translateY(-3px); }
     }
     @keyframes salirCamion {
-      0%   { left: 15%;  top: 31%; transform: translate(-50%, -50%) scale(1.05); opacity: 0.98; }
-      100% { left: -16%; top: 52%; transform: translate(-50%, -50%) scale(0.88); opacity: 0.2; }
+      0%   { left: 15%;  top: 31%; transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+      100% { left: -16%; top: 52%; transform: translate(-50%, -50%) scale(0.88); opacity: 0.25; }
     }
 
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
@@ -251,9 +254,9 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=31" alt="Tienda Nivel 0 vacía">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=33" alt="Tienda Nivel 0 vacía">
       <div class="camion-repo libre" id="camionRepo">
-        <img id="imgCamion" src="./modelodecami%C3%B3n.jpg?v=31" alt="Camión" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./modelodecamión.jpg?v=31';}else if(this.dataset.f==='1'){this.dataset.f=2;this.src='./camion.jpg?v=31';}else{this.onerror=null;}">
+        <img id="imgCamion" src="./modelocamion.jpg?v=33" alt="Camión" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./camion.jpg?v=33';}else{this.onerror=null;}">
         <span class="camion-badge" id="camionTexto">🚚 Listo</span>
       </div>
       <div class="capa-personajes" id="capaPersonajes"></div>
@@ -327,7 +330,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v31';
+    const KEY = 'tienda_v33';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -338,9 +341,9 @@
     ];
 
     const VISTAS = {
-      inicio: ['./nivel0fondo.jpg?v=31', './modelonivel0.jpg?v=31'],
-      moda: ['./nivel0fondo.jpg?v=31', './planta-0-moda.jpg'],
-      dos: ['./nivel0fondo.jpg?v=31', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+      inicio: ['./nivel0fondo.jpg?v=33', './modelonivel0.jpg?v=33'],
+      moda: ['./nivel0fondo.jpg?v=33', './planta-0-moda.jpg'],
+      dos: ['./nivel0fondo.jpg?v=33', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
     const PEDIDOS = {
@@ -518,14 +521,14 @@
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
-          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=31" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=33" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
         '</div>' +
       '</div>';
 
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=31" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=31\';}else{this.onerror=null;}"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=33" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=33\';}else{this.onerror=null;}"></div>' +
           '</div>' +
         '</div>';
       });
