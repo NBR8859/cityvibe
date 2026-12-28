@@ -147,7 +147,7 @@
     .hud-top {
       position: fixed; top: 0; left: 0; right: 0; z-index: 30;
       padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 6px;
       pointer-events: none;
     }
     .hud-grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: auto; }
@@ -155,21 +155,6 @@
       background: rgba(255, 255, 255, 0.96); border: 2px solid #ecd9df; border-radius: 999px;
       padding: 6px 11px; font-size: 12px; font-weight: 800; color: #2b2630;
       box-shadow: 0 3px 10px rgba(0,0,0,0.16); display: inline-flex; align-items: center; gap: 5px;
-    }
-    .btn-vista {
-      border: 2px solid #ecd9df; background: rgba(255,255,255,0.94); border-radius: 999px;
-      padding: 6px 10px; font-size: 11px; font-weight: 800; color: #2b2630; cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.16);
-    }
-    .btn-vista.activo { background: #ff85a1; color: #fff; border-color: #d65375; }
-
-    .hud-estado {
-      position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 25;
-      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
-    }
-    .chip-estado {
-      background: rgba(43,38,48,0.86); color: #fff; font-size: 11px; font-weight: 700;
-      padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(4px);
     }
 
     .venta-pop {
@@ -257,9 +242,9 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=61" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=62" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
-        <img id="imgCamion" src="./modelodecamion.jpg?v=61" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
+        <img id="imgCamion" src="./modelodecamion.jpg?v=62" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
       <div class="capa-muebles" id="capaMuebles"></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
@@ -272,14 +257,6 @@
         <span class="pill" id="uiDinero">💰 $150</span>
         <span class="pill" id="uiGemas">💎 15</span>
       </div>
-      <div class="hud-grupo" id="barraPlantas"></div>
-    </div>
-
-    <div class="hud-estado">
-      <span class="chip-estado" id="uiPlanta">🏬 Planta 0: Moda</span>
-      <span class="chip-estado" id="uiCapacidad">📦 Stock: 0/24</span>
-      <span class="chip-estado" id="uiBonus">✨ Bonus: +0% · -0%t</span>
-      <span class="chip-estado" id="uiCamion">🚚 Camión: Libre</span>
     </div>
 
     <div class="hud-bottom">
@@ -326,16 +303,16 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v61';
+    const KEY = 'tienda_v62';
     const NIVEL_MAX = 100;
 
     // Multi-planta / Market Street (libertad total para abrir o cambiar de planta)
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=61', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=61'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=61'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=61'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=61'] }
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=62', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=62'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=62'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=62'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=62'] }
     ];
 
     const PEDIDOS = {
@@ -421,9 +398,9 @@
       nivel: 0, xp: 0, dinero: 600, gemas: 20,
       planta: 'moda',
       plantasDesbloqueadas: ['moda'],
-      modal: 'calle', // Empieza abierto o accesible para elegir planta libremente
+      modal: null,
       stock: {},
-      mueblesColocados: [], // { id, planta, nombre, ico, cap, venta, rapidez, x, y }
+      mueblesColocados: [],
       entregas: []
     });
 
@@ -638,11 +615,11 @@
     function initPersonajes() {
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
-        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg?v=61" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
+        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg?v=62" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
       '</div>';
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
-          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=61" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=61\';}else{this.onerror=null;}"></div></div>' +
+          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=62" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=62\';}else{this.onerror=null;}"></div></div>' +
         '</div>';
       });
       capa.innerHTML = html;
@@ -780,22 +757,13 @@
           const costeTxt = pl.gema ? '💎 ' + pl.gema : (pl.coste ? '$' + pl.coste.toLocaleString('es-ES') : 'Gratis');
           const d = document.createElement('div');
           d.className = 'card' + (!abierta && s.nivel < pl.req ? ' bloqueada' : '');
-          d.innerHTML = '<div><h4>' + pl.icono + ' ' + pl.nombre + '</h4><div class="meta">' + (abierta ? 'Stock ' + st.stock + '/' + st.cap + ' · ' + st.items.length + ' muebles' : 'Abrir local · ' + costeTxt) + '</div></div><div class="pie"><button class="btn-acc" onclick="seleccionarPlanta(\'' + pl.id + '\')">' + (activa ? 'Activa' : (abierta ? 'Entrar' : 'Abrir')) + '</button></div>';
+          d.innerHTML = '<div><h4>' + pl.icono + ' ' + pl.nombre + '</h4><div class="meta">' + (abierta ? 'Stock ' + st.stock + '/' + st.cap + ' · ' + st.items.length + ' muebles · +' + Math.round(st.venta * 100) + '% venta · -' + Math.round(st.rapidez * 100) + '%t' : 'Abrir local · ' + costeTxt) + '</div></div><div class="pie"><button class="btn-acc" onclick="seleccionarPlanta(\'' + pl.id + '\')">' + (activa ? 'Activa' : (abierta ? 'Entrar' : 'Abrir')) + '</button></div>';
           grid.appendChild(d);
         });
         const r = document.createElement('div'); r.className = 'card';
         r.innerHTML = '<h4>Reiniciar</h4><div class="meta">Limpia partida guardada.</div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
         grid.appendChild(r);
       }
-    }
-
-    function renderBarraPlantas() {
-      const wrap = document.getElementById('barraPlantas');
-      wrap.innerHTML = PLANTAS.slice(0, 3).map(pl => {
-        const abierta = s.plantasDesbloqueadas.includes(pl.id);
-        const activa = s.planta === pl.id;
-        return '<button class="btn-vista' + (activa ? ' activo' : '') + '" onclick="seleccionarPlanta(\'' + pl.id + '\')">' + (abierta ? '' : '🔒 ') + pl.nombre + '</button>';
-      }).join('');
     }
 
     function render() {
@@ -805,25 +773,17 @@
       document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
 
       const pl = PLANTAS.find(p => p.id === s.planta) || PLANTAS[0];
-      const st = statsPlanta(pl.id);
       const escena = document.getElementById('escena');
       escena.className = 'escena planta-' + pl.id;
       ponerImg(document.getElementById('imgJuego'), pl.fondo);
 
-      document.getElementById('uiPlanta').textContent = '🏬 ' + pl.icono + ' ' + pl.nombre;
-      document.getElementById('uiCapacidad').textContent = '📦 Stock: ' + st.stock + '/' + st.cap;
-      document.getElementById('uiBonus').textContent = '✨ Bonus: +' + Math.round(st.venta * 100) + '% · -' + Math.round(st.rapidez * 100) + '%t';
-
       const ahora = Date.now();
       if (s.entregas.length) {
         if (camionFase === 'libre' || camionFase === 'saliendo') activarCamionEntrada();
-        document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ');
       } else {
         if (camionFase === 'entrando' || camionFase === 'descargando') aplicarClaseCamion('libre');
-        document.getElementById('uiCamion').textContent = '🚚 Camión: Libre';
       }
 
-      renderBarraPlantas();
       renderMueblesEnEscena();
       renderModal();
     }
@@ -849,9 +809,6 @@
       });
       if (llegoAlgo && !s.entregas.length) activarCamionSalida();
       if (cambio) { guardar(); render(); }
-      else if (s.entregas.length) {
-        document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ');
-      }
     }, 1000);
   </script>
 </body>
