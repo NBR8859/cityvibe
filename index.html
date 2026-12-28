@@ -80,8 +80,8 @@
       transition: filter 0.25s ease, opacity 0.25s ease;
     }
     .mueble-item.vacio {
-      opacity: 0.72;
-      filter: grayscale(0.55) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
+      opacity: 0.78;
+      filter: grayscale(0.45) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
     }
     .mueble-item.arrastrando {
       cursor: grabbing;
@@ -306,9 +306,9 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=66" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=67" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
-        <img id="imgCamion" src="./modelodecamion.jpg?v=66" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
+        <img id="imgCamion" src="./modelodecamion.jpg?v=67" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
       <div class="capa-muebles" id="capaMuebles"></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
@@ -367,33 +367,33 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v66';
+    const KEY = 'tienda_v67';
     const NIVEL_MAX = 100;
 
     const CANDIDATOS_MUEBLES = {
       perchero: [
-        './modelodepercheros.jpg?v=66',
-        './modelodeperchero.jpg?v=66',
-        './modelodepercheros.png?v=66'
+        './modelodepercheros.jpg?v=67',
+        './modelodeperchero.jpg?v=67',
+        './modelodepercheros.png?v=67'
       ],
       gorros: [
-        './modelodemueblesparagorros.jpg?v=66',
-        './modelomueblesparagorros.jpg?v=66',
-        './modelodemueblesparagorros.png?v=66'
+        './modelodemueblesparagorros.jpg?v=67',
+        './modelomueblesparagorros.jpg?v=67',
+        './modelodemueblesparagorros.png?v=67'
       ],
       estantes: [
-        './modelosdeestantes.jpg?v=66',
-        './modelodeestantes.jpg?v=66',
-        './modelosdeestantes.png?v=66'
+        './modelosdeestantes.jpg?v=67',
+        './modelodeestantes.jpg?v=67',
+        './modelosdeestantes.png?v=67'
       ]
     };
 
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=66', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=66'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=66'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=66'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=66'] }
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=67', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=67'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=67'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=67'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=67'] }
     ];
 
     const PEDIDOS = {
@@ -435,28 +435,28 @@
 
     const MUEBLES = {
       moda: [
-        ['Perchero Básico',   0, 90,  0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 46, y: 55 }],
-        ['Mesa Exhibición',  0, 320, 0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 54, y: 61 }],
-        ['Probador Clásico', 0, 580, 0,  { cap: 8,  venta: 0.12, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 40, y: 64 }],
-        ['Mostrador Caja',   0, 760, 0,  { cap: 10, venta: 0.06, rapidez: 0.15, ico: '🧾', sprite: 'estantes', x: 48, y: 47 }]
+        ['Perchero Básico',   0, 90,  0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 51, y: 55 }],
+        ['Mesa Exhibición',  0, 320, 0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 58, y: 61 }],
+        ['Probador Clásico', 0, 580, 0,  { cap: 8,  venta: 0.12, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 46, y: 64 }],
+        ['Mostrador Caja',   0, 760, 0,  { cap: 10, venta: 0.06, rapidez: 0.15, ico: '🧾', sprite: 'estantes', x: 53, y: 47 }]
       ],
       perfumeria: [
-        ['Expositor Básico', 0, 140, 0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 46, y: 55 }],
-        ['Vitrina Cristal',  0, 420, 0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 54, y: 61 }],
-        ['Tocador Clásico',  0, 620, 0,  { cap: 12, venta: 0.14, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 40, y: 64 }],
-        ['Tocador LED',      0, 0,   12, { cap: 22, venta: 0.18, rapidez: 0.18, ico: '✨', sprite: 'estantes', x: 48, y: 47 }]
+        ['Expositor Básico', 0, 140, 0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 51, y: 55 }],
+        ['Vitrina Cristal',  0, 420, 0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 58, y: 61 }],
+        ['Tocador Clásico',  0, 620, 0,  { cap: 12, venta: 0.14, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 46, y: 64 }],
+        ['Tocador LED',      0, 0,   12, { cap: 22, venta: 0.18, rapidez: 0.18, ico: '✨', sprite: 'estantes', x: 53, y: 47 }]
       ],
       zapateria: [
-        ['Estante Calzado',  0, 180, 0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 46, y: 55 }],
-        ['Banco Probador',   0, 480, 0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 54, y: 61 }]
+        ['Estante Calzado',  0, 180, 0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 51, y: 55 }],
+        ['Banco Probador',   0, 480, 0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 58, y: 61 }]
       ],
       cafeteria: [
-        ['Barra Espresso',   0, 220, 0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 46, y: 55 }],
-        ['Mesas Terraza',    0, 500, 0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 54, y: 61 }]
+        ['Barra Espresso',   0, 220, 0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 51, y: 55 }],
+        ['Mesas Terraza',    0, 500, 0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 58, y: 61 }]
       ],
       tech: [
-        ['Isla Demo',        0, 300, 0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 46, y: 55 }],
-        ['Caja Express',     0, 650, 0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 54, y: 61 }]
+        ['Isla Demo',        0, 300, 0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 51, y: 55 }],
+        ['Caja Express',     0, 650, 0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 58, y: 61 }]
       ]
     };
 
@@ -608,8 +608,8 @@
       if (s.nivel < req) return aviso('Nivel ' + req);
       if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
       else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
-      const jitterX = (Math.random() - 0.5) * 6;
-      const jitterY = (Math.random() - 0.5) * 5;
+      const jitterX = (Math.random() - 0.5) * 4;
+      const jitterY = (Math.random() - 0.5) * 4;
       s.mueblesColocados.push({
         id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         planta: s.planta,
@@ -619,8 +619,8 @@
         cap: ef.cap,
         venta: ef.venta,
         rapidez: ef.rapidez,
-        x: Math.max(36, Math.min(60, ef.x + jitterX)),
-        y: Math.max(44, Math.min(68, ef.y + jitterY))
+        x: Math.max(46, Math.min(64, ef.x + jitterX)),
+        y: Math.max(46, Math.min(68, ef.y + jitterY))
       });
       subirXP(20);
       guardar(); render();
@@ -715,11 +715,11 @@
     function initPersonajes() {
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
-        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg?v=66" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
+        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg?v=67" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
       '</div>';
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
-          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=66" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=66\';}else{this.onerror=null;}"></div></div>' +
+          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=67" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=67\';}else{this.onerror=null;}"></div></div>' +
         '</div>';
       });
       capa.innerHTML = html;
