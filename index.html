@@ -92,6 +92,27 @@
       overflow: visible;
     }
 
+    /* Recorte del perchero desde la lámina doble (izquierda: vacío, derecha: lleno) */
+    .perchero-crop {
+      width: clamp(104px, 14vw, 164px);
+      height: clamp(98px, 13.2vw, 154px);
+      overflow: hidden;
+      position: relative;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    .perchero-crop img {
+      position: absolute;
+      top: -6%;
+      width: 205%;
+      height: 122%;
+      max-width: none;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .perchero-crop.vacio img { left: -2%; }
+    .perchero-crop.lleno img { left: -102%; }
+
     /* Personajes */
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
     .personaje {
@@ -250,7 +271,7 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=73" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=75" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
         <img id="imgCamion" src="./modelodecamion.jpg" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
@@ -311,15 +332,16 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v73';
+    const KEY = 'tienda_v75';
     const NIVEL_MAX = 100;
+    const PERCHERO_IMG = './watermarked_img_4956341337170579261.jpg';
 
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=73', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=73'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=73'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=73'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=73'] }
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=75', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=75'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=75'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=75'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=75'] }
     ];
 
     const PEDIDOS = {
@@ -579,89 +601,11 @@
       aviso('Vendido: ' + nom + ' (+$' + precio + ')');
     }
 
-    function svgMueble(tipo, lleno) {
+    function htmlMueble(tipo, lleno) {
       if (tipo === 'perchero') {
-        /* Eje único paralelo (dx=+62, dy=+18) para barra, base inferior, postes y ropa */
-        return '<svg class="sprite-mueble" viewBox="0 0 130 112" aria-hidden="true">' +
-          /* Sombra paralela a la base */
-          '<ellipse cx="66" cy="95" rx="49" ry="9" fill="rgba(43,38,48,0.16)" transform="rotate(16 66 95)"/>' +
-
-          /* Ruedas traseras */
-          '<g fill="#554d5e" stroke="#2b2630" stroke-width="1.6">' +
-            '<circle cx="48" cy="68" r="3.8"/>' +
-            '<circle cx="102" cy="84" r="3.8"/>' +
-          '</g>' +
-
-          /* Balda inferior de madera (aristas frontales y traseras: dx=+62, dy=+18) */
-          '<g stroke="#2b2630" stroke-width="2" stroke-linejoin="round">' +
-            '<polygon points="24,72 86,90 108,76 46,58" fill="#dca474"/>' +
-            '<polygon points="24,72 86,90 86,97 24,79" fill="#b47849"/>' +
-            '<polygon points="86,90 108,76 108,83 86,97" fill="#8e5830"/>' +
-            /* Vetas paralelas a la inclinación */
-            '<line x1="34" y1="67" x2="96" y2="85" stroke="#c58b59" stroke-width="1.2" opacity="0.7"/>' +
-            '<line x1="42" y1="62" x2="104" y2="80" stroke="#c58b59" stroke-width="1.2" opacity="0.5"/>' +
-          '</g>' +
-
-          /* Ruedas delanteras */
-          '<g fill="#4b4453" stroke="#2b2630" stroke-width="1.6">' +
-            '<rect x="28" y="79" width="4" height="4" fill="#9ca3af"/>' +
-            '<circle cx="30" cy="85" r="4.2"/>' +
-            '<circle cx="30" cy="85" r="1.4" fill="#d1d5db" stroke="none"/>' +
-            '<rect x="80" y="94" width="4" height="4" fill="#9ca3af"/>' +
-            '<circle cx="82" cy="100" r="4.2"/>' +
-            '<circle cx="82" cy="100" r="1.4" fill="#d1d5db" stroke="none"/>' +
-          '</g>' +
-
-          /* Postes verticales alineados al centro de los laterales cortos */
-          '<g stroke="#2b2630" stroke-width="2" stroke-linejoin="round">' +
-            /* Poste izquierdo: base en (31,66), tope en (31,18) */
-            '<polygon points="28,18 34,16 34,74 28,76" fill="#c58b59"/>' +
-            '<polygon points="34,16 39,18 39,76 34,74" fill="#9d6438"/>' +
-            '<ellipse cx="33.5" cy="17" rx="5.5" ry="2.6" fill="#e5b489"/>' +
-            /* Poste derecho: base en (93,84), tope en (93,36) (exactamente +62,+18) */
-            '<polygon points="90,36 96,34 96,92 90,94" fill="#c58b59"/>' +
-            '<polygon points="96,34 101,36 101,94 96,92" fill="#9d6438"/>' +
-            '<ellipse cx="95.5" cy="35" rx="5.5" ry="2.6" fill="#e5b489"/>' +
-          '</g>' +
-
-          /* Barra metálica superior: exactamente paralela (dx=+62, dy=+18) */
-          '<g stroke="#2b2630" stroke-width="1.8" stroke-linejoin="round">' +
-            '<polygon points="31,20 93,38 91,43 29,25" fill="#d8dee9"/>' +
-            '<polygon points="31,20 93,38 92,40 30,22" fill="#f8fafc" stroke="none"/>' +
-            '<circle cx="31" cy="22.5" r="2.8" fill="#94a3b8"/>' +
-            '<circle cx="92" cy="40.5" r="2.8" fill="#94a3b8"/>' +
-          '</g>' +
-
-          /* Prendas, perchas y ropa doblada solo cuando hay stock */
-          (lleno
-            ? '<g stroke="#2b2630" stroke-width="1.5" stroke-linejoin="round">' +
-                /* Ropa doblada alineada a la balda inferior */
-                '<polygon points="36,72 52,77 62,71 46,66" fill="#a78bfa"/>' +
-                '<polygon points="36,72 52,77 52,81 36,76" fill="#8b5cf6"/>' +
-                '<polygon points="37,68 53,73 62,67 46,62" fill="#fde047"/>' +
-                '<polygon points="37,68 53,73 53,76 37,71" fill="#eab308"/>' +
-                /* Caja alineada a la balda inferior */
-                '<polygon points="64,80 80,85 92,78 76,73" fill="#e8c8a0"/>' +
-                '<polygon points="64,80 80,85 80,92 64,87" fill="#cfa77a"/>' +
-                '<polygon points="80,85 92,78 92,85 80,92" fill="#b4895d"/>' +
-
-                /* Percha + camisa azul */
-                '<path d="M44,24 L44,27 L36,33 L52,37 Z" fill="none" stroke="#855129" stroke-width="1.4"/>' +
-                '<path d="M36,31 L42,29 L48,31 L54,37 L50,41 L48,39 L47,62 L33,58 L35,38 L31,37 Z" fill="#60a5fa"/>' +
-                '<path d="M42,29 L45,34 L48,31" fill="none" stroke="#1d4ed8" stroke-width="1.2"/>' +
-
-                /* Percha + chaqueta coral */
-                '<path d="M59,28.5 L59,31.5 L51,37.5 L67,41.5 Z" fill="none" stroke="#855129" stroke-width="1.4"/>' +
-                '<path d="M51,35.5 L57,33.5 L63,35.5 L69,41.5 L65,45.5 L63,43.5 L62,66.5 L48,62.5 L50,42.5 L46,41.5 Z" fill="#fb7185"/>' +
-                '<line x1="56" y1="35.5" x2="55" y2="64.5" stroke="#be123c" stroke-width="1.2"/>' +
-
-                /* Percha + abrigo mostaza */
-                '<path d="M74,33 L74,36 L66,42 L82,46 Z" fill="none" stroke="#855129" stroke-width="1.4"/>' +
-                '<path d="M66,40 L72,38 L78,40 L84,46 L80,50 L78,48 L77,71 L63,67 L65,47 L61,46 Z" fill="#facc15"/>' +
-                '<path d="M72,38 L75,43 L78,40" fill="none" stroke="#b45309" stroke-width="1.2"/>' +
-              '</g>'
-            : '') +
-        '</svg>';
+        return '<div class="perchero-crop ' + (lleno ? 'lleno' : 'vacio') + '">' +
+          '<img src="' + PERCHERO_IMG + '" alt="Perchero">' +
+        '</div>';
       }
       if (tipo === 'gorros') {
         return '<svg class="sprite-mueble" viewBox="0 0 120 96" aria-hidden="true">' +
@@ -718,7 +662,7 @@
         const tipo = m.sprite || 'estantes';
         return (
           '<div class="mueble-item" data-id="' + m.id + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%" title="Arrastra para mover">' +
-            svgMueble(tipo, lleno) +
+            htmlMueble(tipo, lleno) +
           '</div>'
         );
       }).join('');
