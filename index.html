@@ -12,12 +12,12 @@
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .escena img.fondo { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
-    /* Camión del repositorio en la carretera superior (diagonal recta) */
+    /* Camión por la carretera superior, pasando por encima de la tienda */
     .camion-repo {
       position: absolute;
       left: 41%; top: 22%;
-      transform: translate(-50%, -50%) scale(1.08);
-      z-index: 15;
+      transform: translate(-50%, -50%) scale(1.12);
+      z-index: 22;
       pointer-events: none;
       width: clamp(148px, 22vw, 265px);
       opacity: 1;
@@ -42,26 +42,26 @@
       animation: salirCamion 1.8s ease-in forwards;
     }
 
-    /* Carretera de arriba: línea recta diagonal de arriba-derecha (paso de cebra) a izquierda */
+    /* De frente por la carretera superior: abajo-izquierda -> arriba-derecha (paso de cebra) */
     @keyframes patrullaCamion {
-      0%   { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
-      12%  { left: 60%; top: 8%;  transform: translate(-50%, -50%) scale(0.98); opacity: 1; }
-      45%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
-      65%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
-      90%  { left: 16%; top: 40%; transform: translate(-50%, -50%) scale(1.18); opacity: 0.9; }
-      100% { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
+      0%   { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
+      12%  { left: 16%; top: 40%; transform: translate(-50%, -50%) scale(1.18); opacity: 1; }
+      45%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      65%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      90%  { left: 60%; top: 8%;  transform: translate(-50%, -50%) scale(0.98); opacity: 0.9; }
+      100% { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
     }
     @keyframes entrarCamion {
-      0%   { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
-      100% { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
+      0%   { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
+      100% { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
     }
     @keyframes descargarCamion {
-      0%, 100% { left: 41%;   top: 22%;   transform: translate(-50%, -50%) scale(1.1)  translateY(0px); }
-      50%      { left: 41%;   top: 21.6%; transform: translate(-50%, -50%) scale(1.12) translateY(-2px); }
+      0%, 100% { left: 41%; top: 22%;   transform: translate(-50%, -50%) scale(1.12) translateY(0px); }
+      50%      { left: 41%; top: 21.6%; transform: translate(-50%, -50%) scale(1.14) translateY(-2px); }
     }
     @keyframes salirCamion {
-      0%   { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
-      100% { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
+      0%   { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+      100% { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
     }
 
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
@@ -72,7 +72,7 @@
       transition: opacity 0.65s ease;
     }
     .personaje.oculto { opacity: 0; }
-    .personaje.cajera { display: none; } /* Evita duplicar la cajera pintada en el fondo */
+    .personaje.cajera { display: none; }
     .sprite-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
 
     .sprite-cajera {
@@ -163,7 +163,7 @@
     }
 
     .venta-pop {
-      position: absolute; z-index: 22; pointer-events: none;
+      position: absolute; z-index: 24; pointer-events: none;
       color: #16a34a; font-weight: 900; font-size: 18px;
       text-shadow: 0 2px 0 #fff, 0 3px 8px rgba(0,0,0,0.35);
       animation: subirVenta 1.4s ease-out forwards;
@@ -247,9 +247,9 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=38" alt="Tienda Nivel 0 vacía">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=39" alt="Tienda Nivel 0 vacía">
       <div class="camion-repo libre" id="camionRepo">
-        <img id="imgCamion" src="./modelodecamion.jpg?v=38" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
+        <img id="imgCamion" src="./modelodecamion.jpg?v=39" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
       <div class="capa-personajes" id="capaPersonajes"></div>
     </div>
@@ -321,7 +321,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v38';
+    const KEY = 'tienda_v39';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -332,9 +332,9 @@
     ];
 
     const VISTAS = {
-      inicio: ['./nivel0fondo.jpg?v=38', './modelonivel0.jpg?v=38'],
-      moda: ['./nivel0fondo.jpg?v=38', './planta-0-moda.jpg'],
-      dos: ['./nivel0fondo.jpg?v=38', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+      inicio: ['./nivel0fondo.jpg?v=39', './modelonivel0.jpg?v=39'],
+      moda: ['./nivel0fondo.jpg?v=39', './planta-0-moda.jpg'],
+      dos: ['./nivel0fondo.jpg?v=39', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
     const PEDIDOS = {
@@ -512,14 +512,14 @@
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
-          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=38" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=39" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
         '</div>' +
       '</div>';
 
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=38" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=38\';}else{this.onerror=null;}"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=39" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=39\';}else{this.onerror=null;}"></div>' +
           '</div>' +
         '</div>';
       });
