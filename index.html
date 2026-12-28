@@ -23,17 +23,44 @@
       background: linear-gradient(180deg, rgba(235, 228, 220, 1) 0%, rgba(235, 228, 220, 0.96) 68%, rgba(235, 228, 220, 0) 100%);
     }
 
+    /* Mueble único inicial dentro de la tienda (Nivel 0) */
+    .mueble-nivel0 {
+      position: absolute;
+      left: 44%; top: 53%;
+      transform: translate(-50%, -50%);
+      z-index: 13;
+      pointer-events: none;
+      width: clamp(78px, 12vw, 132px);
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #e8c49a 0%, #c89666 100%);
+      border: 2.5px solid #5c3d24;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.28);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .mueble-nivel0 .estante {
+      height: 7px; border-radius: 4px;
+      background: #7c4f2b;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+
+    /* Camión visible en Nivel 0 (en espera o en reparto) */
     .camion-anim {
       position: absolute; z-index: 16; pointer-events: none;
-      left: -18%; top: 20%;
-      display: flex; align-items: center; gap: 4px;
+      left: 11%; top: 34%;
+      display: flex; align-items: center; gap: 5px;
       background: rgba(255, 255, 255, 0.96); border: 2px solid #2b2630;
-      border-radius: 12px; padding: 4px 10px;
+      border-radius: 12px; padding: 5px 10px;
       font-size: 12px; font-weight: 800; color: #2b2630;
       box-shadow: 0 6px 14px rgba(0,0,0,0.28);
-      opacity: 0;
+      opacity: 0.95;
+      animation: respirarCamion 3.2s ease-in-out infinite;
     }
     .camion-anim.activo { opacity: 1; animation: llegarCamion 4s ease-in-out infinite; }
+    @keyframes respirarCamion {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.02); }
+    }
     @keyframes llegarCamion {
       0% { left: -12%; top: 18%; transform: scale(0.95); }
       45% { left: 12%; top: 34%; transform: scale(1.05); }
@@ -229,7 +256,12 @@
     <div class="escena" id="escena">
       <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=25" alt="Tienda Planta 0: Moda">
       <div class="tapa-logo"></div>
-      <div class="camion-anim" id="camionAnim">🚚 <span id="camionTexto">Pedido en camino</span></div>
+      <div class="mueble-nivel0" id="muebleNivel0" aria-hidden="true">
+        <div class="estante"></div>
+        <div class="estante"></div>
+        <div class="estante"></div>
+      </div>
+      <div class="camion-anim" id="camionAnim">🚚 <span id="camionTexto">Camión listo</span></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
     </div>
 
@@ -351,7 +383,6 @@
     ];
     const MOSTRADOR = [41, 47];
 
-    // Separación mínima entre clientes en % para evitar solapamientos
     const DIST_MIN_X = 7.5;
     const DIST_MIN_Y = 6.5;
     const RADIO_SEPARACION = 8.2;
@@ -718,6 +749,10 @@
 
       ponerImg(document.getElementById('imgJuego'), VISTAS[s.vista] || VISTAS.inicio);
 
+      const totalMuebles = Object.values(s.muebles).reduce((a, b) => a + b, 0);
+      const mueble0 = document.getElementById('muebleNivel0');
+      mueble0.style.display = (s.vista === 'inicio' && totalMuebles === 0) ? 'flex' : 'none';
+
       const ahora = Date.now();
       const camionEl = document.getElementById('camionAnim');
       if (s.entregas.length) {
@@ -726,6 +761,7 @@
         document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ');
       } else {
         camionEl.classList.remove('activo');
+        document.getElementById('camionTexto').textContent = 'Camión listo';
         document.getElementById('uiCamion').textContent = '🚚 Camión: Libre';
       }
 
