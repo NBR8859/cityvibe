@@ -65,6 +65,30 @@
       display: block; pointer-events: none; overflow: visible;
     }
 
+    /* Recorte de prenda desde pedidos-moda.jpg (rejilla 5x4) */
+    .prenda-crop {
+      position: relative; overflow: hidden;
+      border-radius: 10px; pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+    .prenda-crop img {
+      position: absolute; max-width: none;
+      width: 500%; height: 400%;
+      left: calc(var(--col, 0) * -100%);
+      top: calc(var(--row, 0) * -100%);
+    }
+    .prenda-thumb { width: 58px; height: 48px; flex: 0 0 auto; border: 1.5px solid #ecd9df; background: #fffaf7; mix-blend-mode: normal; }
+    .perchero-prendas {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .perchero-prendas .prenda-crop {
+      position: absolute; width: 34px; height: 32px;
+      transform: rotate(14deg);
+    }
+    .perchero-prendas .p0 { left: 25%; top: 28%; }
+    .perchero-prendas .p1 { left: 41%; top: 33%; }
+    .perchero-prendas .p2 { left: 57%; top: 38%; }
+
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
     .personaje { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: opacity 0.65s ease; }
     .personaje.oculto { opacity: 0; }
@@ -104,8 +128,9 @@
     .tab { border: 1.5px solid #ecd9df; background: #fffaf7; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .tab.amarillo { background: #ffd166; border-color: #d9a72a; }
     .modal-body { padding: 12px; overflow-y: auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
     .card { background: #fff; border: 1.5px solid #ecd9df; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .card-top { display: flex; gap: 8px; align-items: center; }
     .card.bloqueada { opacity: 0.65; background: #f3eef0; }
     .card h4 { margin: 0 0 3px; font-size: 13px; }
     .meta { font-size: 11px; color: #6f6678; line-height: 1.35; }
@@ -119,7 +144,7 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=83" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=84" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
         <img id="imgCamion" src="./modelodecamion.jpg" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
@@ -166,87 +191,79 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v83';
+    const KEY = 'tienda_v84';
     const NIVEL_MAX = 100;
+    const HOJA_MODA = './pedidos-moda.jpg?v=84';
 
-    const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=83', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=83'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=83'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=83'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=83'] }
-    ];
-
+    // [nombre, pack, nivelReq, coste, seg, venta, col, row] en pedidos-moda.jpg (5x4)
     const PEDIDOS = {
       moda: [
-        ['Camiseta Básica', 6, 0,  48,  5,  85],
-        ['Polo Clásico',    6, 0,  75,  7,  130],
-        ['Vaqueros Rectos', 6, 2,  110, 10, 195],
-        ['Chaqueta Denim',  4, 5,  150, 13, 265],
-        ['Abrigo Lana',     4, 8,  220, 16, 390],
-        ['Traje Formal',    4, 12, 280, 20, 510]
+        ['Camiseta Básica',   12, 0,  48,  5,  88,  0, 0],
+        ['Polo Clásico',      10, 0,  60,  8,  112, 1, 0],
+        ['Camisa Lino',       8,  3,  72,  10, 138, 2, 0],
+        ['Vaqueros Rectos',   8,  4,  96,  12, 180, 3, 0],
+        ['Pantalón Chino',    8,  5,  88,  12, 165, 4, 0],
+        ['Falda Plisada',     8,  6,  70,  10, 135, 0, 1],
+        ['Vestido Verano',    6,  7,  110, 14, 215, 1, 1],
+        ['Sudadera Hoodie',   8,  8,  95,  12, 182, 2, 1],
+        ['Jersey Punto',      8,  9,  105, 15, 200, 3, 1],
+        ['Chaqueta Denim',    6,  10, 130, 18, 255, 4, 1],
+        ['Abrigo Lana',       4,  12, 180, 22, 360, 0, 2],
+        ['Traje Formal',      4,  15, 240, 25, 480, 1, 2],
+        ['Zapatillas Urbanas',8,  2,  120, 10, 210, 2, 2],
+        ['Botas Cuero',       6,  5,  150, 15, 285, 3, 2],
+        ['Corbata',           12, 3,  38,  6,  72,  4, 2],
+        ['Bolso Tote',        8,  4,  80,  10, 155, 0, 3],
+        ['Cinturón Piel',     12, 3,  45,  6,  86,  1, 3],
+        ['Bufanda Suave',     10, 4,  50,  8,  96,  2, 3],
+        ['Gorra Casual',      12, 2,  42,  6,  80,  3, 3],
+        ['Gafas de Sol',      10, 6,  75,  10, 145, 4, 3]
       ],
       perfumeria: [
-        ['Colonia Fresca',   4, 0,  65,  6,  120],
-        ['Perfume Floral',  6, 0,  120, 9,  210],
-        ['Labial Mate',     6, 3,  95,  8,  165],
-        ['Crema de Manos',  6, 6,  110, 10, 190],
-        ['Sérum Facial',    4, 10, 180, 14, 320],
-        ['Elixir de Lujo',  4, 14, 260, 18, 480]
+        ['Colonia Fresca',   4, 0,  65,  6,  120, 0, 0],
+        ['Perfume Floral',  6, 0,  120, 9,  210, 1, 0],
+        ['Labial Mate',     6, 3,  95,  8,  165, 2, 0],
+        ['Crema de Manos',  6, 6,  110, 10, 190, 3, 0],
+        ['Sérum Facial',    4, 10, 180, 14, 320, 4, 0]
       ],
       zapateria: [
-        ['Zapatillas Urban',4, 0,  95,  8,  170],
-        ['Botines Cuero',   4, 0,  160, 12, 290],
-        ['Sandalias Verano',6, 0,  80,  7,  140],
-        ['Mocasines Gala',  4, 0,  210, 15, 380]
+        ['Zapatillas Urban',4, 0,  95,  8,  170, 2, 2],
+        ['Botas Cuero',     4, 0,  160, 12, 290, 3, 2]
       ],
       cafeteria: [
-        ['Espresso Doble',  8, 0,  40,  4,  75],
-        ['Croissant Mant.', 6, 0,  55,  5,  100],
-        ['Matcha Latte',    6, 0,  70,  6,  130],
-        ['Brunch Box',      4, 0,  140, 10, 255]
+        ['Espresso Doble',  8, 0,  40,  4,  75,  0, 0],
+        ['Croissant Mant.', 6, 0,  55,  5,  100, 1, 0]
       ],
       tech: [
-        ['Cable USB-C Pro', 6, 0,  60,  6,  115],
-        ['Auriculares BT',  4, 0,  150, 10, 275],
-        ['Cargador GaN',    4, 0,  190, 12, 340],
-        ['Smartwatch Lite', 3, 0,  290, 16, 540]
+        ['Cable USB-C Pro', 6, 0,  60,  6,  115, 0, 0],
+        ['Auriculares BT',  4, 0,  150, 10, 275, 1, 0]
       ]
     };
 
+    const PLANTAS = [
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=84', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=84'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=84'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=84'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=84'] }
+    ];
+
     const MUEBLES = {
       moda: [
-        ['Perchero Básico',   0, 90,  0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 54, y: 56 }],
-        ['Mesa Exhibición',  0, 320, 0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 59, y: 62 }],
-        ['Probador Clásico', 0, 580, 0,  { cap: 8,  venta: 0.12, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 49, y: 64 }],
-        ['Mostrador Caja',   0, 760, 0,  { cap: 10, venta: 0.06, rapidez: 0.15, ico: '🧾', sprite: 'estantes', x: 55, y: 48 }]
+        ['Perchero Básico',   0, 90,  0,  { cap: 24, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 54, y: 56 }],
+        ['Mesa Exhibición',  0, 320, 0,  { cap: 32, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 59, y: 62 }],
+        ['Probador Clásico', 0, 580, 0,  { cap: 16, venta: 0.12, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 49, y: 64 }],
+        ['Mostrador Caja',   0, 760, 0,  { cap: 20, venta: 0.06, rapidez: 0.15, ico: '🧾', sprite: 'estantes', x: 55, y: 48 }]
       ],
-      perfumeria: [
-        ['Expositor Básico', 0, 140, 0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 54, y: 56 }],
-        ['Vitrina Cristal',  0, 420, 0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 59, y: 62 }],
-        ['Tocador Clásico',  0, 620, 0,  { cap: 12, venta: 0.14, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 49, y: 64 }],
-        ['Tocador LED',      0, 0,   12, { cap: 22, venta: 0.18, rapidez: 0.18, ico: '✨', sprite: 'estantes', x: 55, y: 48 }]
-      ],
-      zapateria: [
-        ['Estante Calzado',  0, 180, 0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 54, y: 56 }],
-        ['Banco Probador',   0, 480, 0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 59, y: 62 }]
-      ],
-      cafeteria: [
-        ['Barra Espresso',   0, 220, 0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 54, y: 56 }],
-        ['Mesas Terraza',    0, 500, 0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 59, y: 62 }]
-      ],
-      tech: [
-        ['Isla Demo',        0, 300, 0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 54, y: 56 }],
-        ['Caja Express',     0, 650, 0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 59, y: 62 }]
-      ]
+      perfumeria: [['Expositor Básico', 0, 140, 0, { cap: 24, venta: 0.04, rapidez: 0, ico: '🧴', sprite: 'gorros', x: 54, y: 56 }]],
+      zapateria:  [['Estante Calzado',  0, 180, 0, { cap: 24, venta: 0.05, rapidez: 0, ico: '👟', sprite: 'estantes', x: 54, y: 56 }]],
+      cafeteria:  [['Barra Espresso',   0, 220, 0, { cap: 24, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 54, y: 56 }]],
+      tech:       [['Isla Demo',        0, 300, 0, { cap: 24, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros', x: 54, y: 56 }]]
     };
 
     const SPAWN_PUNTOS = [[8, 88], [14, 93], [20, 89], [4, 82]];
     const PUERTA_FUERA = [28, 76], PUERTA_DENTRO = [34, 67], MOSTRADOR = [41, 47];
-    const PUNTOS_INTERIOR = [
-      [35, 58], [41, 63], [48, 59], [54, 54], [49, 48], [43, 52],
-      [37, 50], [45, 56], [52, 60], [39, 66], [46, 45], [56, 58]
-    ];
+    const PUNTOS_INTERIOR = [[35, 58], [41, 63], [48, 59], [54, 54], [49, 48], [43, 52]];
     const CLIENTES = [
       { id: 0, x: 8,  y: 88, tx: 8,  ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 500,  cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 10.6 },
       { id: 1, x: 14, y: 93, tx: 14, ty: 93, dir: 'der', estado: 'fuera', esperaHasta: 3200, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.8 },
@@ -301,11 +318,27 @@
     }
     function statsPlanta(id) {
       const items = s.mueblesColocados.filter(m => m.planta === id);
-      const cap = 24 + items.reduce((a, m) => a + (m.cap || 0), 0);
+      const cap = 48 + items.reduce((a, m) => a + (m.cap || 0), 0);
       const venta = items.reduce((a, m) => a + (m.venta || 0), 0);
       const rapidez = Math.min(0.65, items.reduce((a, m) => a + (m.rapidez || 0), 0));
       const stock = Object.entries(s.stock).filter(([k, v]) => k.startsWith(id + '_') && v > 0).reduce((a, [, v]) => a + v, 0);
       return { cap, venta, rapidez, stock, items };
+    }
+
+    function cropPrendaHTML(col, row, extraClass) {
+      return '<div class="prenda-crop ' + (extraClass || '') + '" style="--col:' + col + ';--row:' + row + '">' +
+        '<img src="' + HOJA_MODA + '" alt="" onerror="this.parentElement.style.display=\'none\'">' +
+      '</div>';
+    }
+
+    function stockActivosPlanta(plantaId) {
+      const list = PEDIDOS[plantaId] || [];
+      const res = [];
+      for (const item of list) {
+        const k = plantaId + '_' + item[0];
+        if ((s.stock[k] || 0) > 0) res.push(item);
+      }
+      return res;
     }
 
     function aplicarClaseCamion(fase) {
@@ -395,78 +428,44 @@
       s.planta = id; guardar(); render();
     }
 
-    function htmlMueble(tipo, lleno) {
+    function htmlMueble(tipo, prendas) {
+      const lleno = prendas.length > 0;
       if (tipo === 'perchero') {
-        return '<svg class="sprite-mueble" viewBox="0 0 140 120" aria-hidden="true">' +
-          '<ellipse cx="70" cy="105" rx="52" ry="11" fill="rgba(43,38,48,0.16)" transform="rotate(17 70 105)"/>' +
-          '<g fill="#52495c" stroke="#2b2630" stroke-width="1.6"><circle cx="48" cy="76" r="4.2"/><circle cx="110" cy="94" r="4.2"/></g>' +
-          '<g stroke="#2b2630" stroke-width="2.1" stroke-linejoin="round">' +
-            '<polygon points="20,79 88,100 118,82 50,61" fill="#e5b489"/>' +
-            '<polygon points="20,79 88,100 88,109 20,88" fill="#b47849"/>' +
-            '<polygon points="88,100 118,82 118,91 88,109" fill="#855129"/>' +
-          '</g>' +
-          (lleno
-            ? '<g stroke="#2b2630" stroke-width="1.5" stroke-linejoin="round">' +
-                '<polygon points="36,78 54,84 65,77 47,71" fill="#a78bfa"/>' +
-                '<polygon points="36,78 54,84 54,89 36,83" fill="#7c3aed"/>' +
-                '<polygon points="68,87 86,93 98,86 80,80" fill="#e8c8a0"/>' +
-                '<polygon points="68,87 86,93 86,100 68,94" fill="#b4895d"/>' +
-              '</g>'
-            : '') +
-          '<g fill="#433c4b" stroke="#2b2630" stroke-width="1.6"><circle cx="29" cy="94" r="4.5"/><circle cx="91" cy="112" r="4.5"/></g>' +
-          '<g stroke="#2b2630" stroke-width="2.1" stroke-linejoin="round">' +
-            '<rect x="33" y="20" width="8" height="62" rx="2" fill="#d49a6a"/>' +
-            '<rect x="97" y="39" width="8" height="62" rx="2" fill="#d49a6a"/>' +
-            '<polygon points="29,76 45,81 45,88 29,83" fill="#94a3b8"/>' +
-            '<polygon points="93,94 109,99 109,106 93,101" fill="#94a3b8"/>' +
-          '</g>' +
-          (lleno
-            ? '<g stroke="#2b2630" stroke-width="1.5" stroke-linejoin="round">' +
-                '<path d="M46,32 L54,30 L61,37 L57,41 L56,71 L42,67 L44,39 L40,38 Z" fill="#60a5fa"/>' +
-                '<path d="M64,37 L72,35 L79,42 L75,46 L74,76 L60,72 L62,44 L58,43 Z" fill="#fb7185"/>' +
-                '<path d="M82,42 L90,40 L97,47 L93,51 L92,81 L78,77 L80,49 L76,48 Z" fill="#facc15"/>' +
-              '</g>'
-            : '') +
-          '<g stroke="#2b2630" stroke-width="2.1" stroke-linejoin="round">' +
-            '<polygon points="32,20 106,42 106,49 32,27" fill="#cbd5e1"/>' +
-            '<circle cx="32" cy="23.5" r="3.4" fill="#94a3b8"/><circle cx="106" cy="45.5" r="3.4" fill="#94a3b8"/>' +
-          '</g>' +
-        '</svg>';
+        const overlays = prendas.slice(0, 3).map((p, idx) => cropPrendaHTML(p[6] ?? 0, p[7] ?? 0, 'p' + idx)).join('');
+        return '<div style="position:relative;display:inline-flex;align-items:center;justify-content:center;">' +
+          '<svg class="sprite-mueble" viewBox="0 0 140 120" aria-hidden="true">' +
+            '<ellipse cx="70" cy="105" rx="52" ry="11" fill="rgba(43,38,48,0.16)" transform="rotate(17 70 105)"/>' +
+            '<polygon points="20,79 88,100 118,82 50,61" fill="#e5b489" stroke="#2b2630" stroke-width="2.1"/>' +
+            '<polygon points="20,79 88,100 88,109 20,88" fill="#b47849" stroke="#2b2630" stroke-width="2.1"/>' +
+            '<rect x="33" y="20" width="8" height="62" rx="2" fill="#d49a6a" stroke="#2b2630" stroke-width="2.1"/>' +
+            '<rect x="97" y="39" width="8" height="62" rx="2" fill="#d49a6a" stroke="#2b2630" stroke-width="2.1"/>' +
+            '<polygon points="32,20 106,42 106,49 32,27" fill="#cbd5e1" stroke="#2b2630" stroke-width="2.1"/>' +
+          '</svg>' +
+          (lleno ? '<div class="perchero-prendas">' + overlays + '</div>' : '') +
+        '</div>';
       }
       if (tipo === 'gorros') {
         return '<svg class="sprite-mueble" viewBox="0 0 120 96" aria-hidden="true">' +
           '<ellipse cx="60" cy="84" rx="46" ry="9" fill="rgba(0,0,0,0.16)"/>' +
-          '<g stroke="#2b2630" stroke-width="2" stroke-linejoin="round">' +
-            '<rect x="22" y="54" width="7" height="24" fill="#855129"/><rect x="91" y="54" width="7" height="24" fill="#855129"/><rect x="56" y="64" width="8" height="22" fill="#a66b3d"/>' +
-          '</g>' +
-          '<g stroke="#2b2630" stroke-width="2.2" stroke-linejoin="round">' +
-            '<polygon points="14,48 60,26 106,48 60,70" fill="#d49a6a"/><polygon points="14,48 60,70 60,78 14,56" fill="#a66b3d"/><polygon points="106,48 60,70 60,78 106,56" fill="#855129"/>' +
-          '</g>' +
-          '<g stroke="#2b2630" stroke-width="1.8" stroke-linejoin="round">' +
-            '<polygon points="36,34 62,22 88,34 62,46" fill="#e5b489"/><polygon points="36,34 62,46 62,51 36,39" fill="#b07645"/><polygon points="88,34 62,46 62,51 88,39" fill="#855129"/>' +
-          '</g>' +
-          (lleno
-            ? '<g stroke="#2b2630" stroke-width="1.6"><ellipse cx="44" cy="48" rx="9" ry="5" fill="#38bdf8"/><ellipse cx="62" cy="30" rx="9" ry="5" fill="#f472b6"/><ellipse cx="78" cy="47" rx="9" ry="5" fill="#facc15"/></g>'
-            : '') +
+          '<polygon points="14,48 60,26 106,48 60,70" fill="#d49a6a" stroke="#2b2630" stroke-width="2.2"/>' +
+          '<polygon points="36,34 62,22 88,34 62,46" fill="#e5b489" stroke="#2b2630" stroke-width="1.8"/>' +
+          (lleno ? '<ellipse cx="44" cy="48" rx="9" ry="5" fill="#38bdf8"/><ellipse cx="62" cy="30" rx="9" ry="5" fill="#f472b6"/><ellipse cx="78" cy="47" rx="9" ry="5" fill="#facc15"/>' : '') +
         '</svg>';
       }
       return '<svg class="sprite-mueble" viewBox="0 0 120 100" aria-hidden="true">' +
         '<ellipse cx="60" cy="86" rx="44" ry="8" fill="rgba(0,0,0,0.16)"/>' +
-        '<g stroke="#2b2630" stroke-width="2.2" stroke-linejoin="round">' +
-          '<polygon points="22,22 98,42 98,84 22,64" fill="#c58b59"/><polygon points="22,22 36,16 112,36 98,42" fill="#e5b489"/><polygon points="98,42 112,36 112,78 98,84" fill="#855129"/>' +
-          '<line x1="22" y1="38" x2="98" y2="58" stroke="#6f4320" stroke-width="2.2"/><line x1="22" y1="52" x2="98" y2="72" stroke="#6f4320" stroke-width="2.2"/>' +
-        '</g>' +
-        (lleno
-          ? '<g stroke="#2b2630" stroke-width="1.5"><rect x="34" y="31" width="16" height="9" rx="2" fill="#fef08a"/><rect x="58" y="37" width="18" height="9" rx="2" fill="#bae6fd"/><rect x="38" y="48" width="18" height="9" rx="2" fill="#fbcfe8"/></g>'
-          : '') +
+        '<polygon points="22,22 98,42 98,84 22,64" fill="#c58b59" stroke="#2b2630" stroke-width="2.2"/>' +
+        '<polygon points="22,22 36,16 112,36 98,42" fill="#e5b489" stroke="#2b2630" stroke-width="2.2"/>' +
+        '<line x1="22" y1="38" x2="98" y2="58" stroke="#6f4320" stroke-width="2.2"/>' +
+        (lleno ? '<rect x="34" y="31" width="16" height="9" rx="2" fill="#fef08a"/><rect x="58" y="37" width="18" height="9" rx="2" fill="#bae6fd"/>' : '') +
       '</svg>';
     }
 
     function renderMueblesEnEscena() {
       const capa = document.getElementById('capaMuebles');
       const st = statsPlanta(s.planta);
-      const lleno = st.stock > 0;
-      capa.innerHTML = st.items.map(m => '<div class="mueble-item" data-id="' + m.id + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%">' + htmlMueble(m.sprite || 'estantes', lleno) + '</div>').join('');
+      const prendas = stockActivosPlanta(s.planta);
+      capa.innerHTML = st.items.map(m => '<div class="mueble-item" data-id="' + m.id + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%">' + htmlMueble(m.sprite || 'estantes', prendas) + '</div>').join('');
       capa.querySelectorAll('.mueble-item').forEach(el => {
         let dragging = false;
         el.addEventListener('pointerdown', e => { dragging = true; el.classList.add('arrastrando'); el.setPointerCapture(e.pointerId); });
@@ -559,10 +558,10 @@
 
       if (s.modal === 'pedidos') {
         const st = statsPlanta(s.planta);
-        (PEDIDOS[s.planta] || []).forEach(([nom, pack, req, coste, seg, venta], i) => {
+        (PEDIDOS[s.planta] || []).forEach(([nom, pack, req, coste, seg, venta, col, row], i) => {
           const locked = s.nivel < req;
           const d = document.createElement('div'); d.className = 'card' + (locked ? ' bloqueada' : '');
-          d.innerHTML = '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + Math.round(venta * (1 + st.venta)) + ' · ' + Math.max(2, Math.round(seg * (1 - st.rapidez))) + 's<br>Stock: <b>' + (s.stock[s.planta + '_' + nom] || 0) + '</b></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
+          d.innerHTML = '<div class="card-top">' + (s.planta === 'moda' ? cropPrendaHTML(col ?? 0, row ?? 0, 'prenda-thumb') : '') + '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">Pack x' + pack + ' · ~$' + Math.round(venta * (1 + st.venta)) + ' · ' + Math.max(2, Math.round(seg * (1 - st.rapidez))) + 's<br>Stock: <b>' + (s.stock[s.planta + '_' + nom] || 0) + '</b></div></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
           grid.appendChild(d);
         });
       } else if (s.modal === 'muebles') {
@@ -586,9 +585,10 @@
         } else {
           items.forEach(([k, c]) => {
             const nom = k.slice(prefix.length);
+            const p = (PEDIDOS[s.planta] || []).find(x => x[0] === nom);
             const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             const d = document.createElement('div'); d.className = 'card';
-            d.innerHTML = '<div><h4>' + nom + '</h4><div class="meta">Stock: <b>' + c + '</b></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
+            d.innerHTML = '<div class="card-top">' + (s.planta === 'moda' && p ? cropPrendaHTML(p[6] ?? 0, p[7] ?? 0, 'prenda-thumb') : '') + '<div><h4>' + nom + '</h4><div class="meta">Stock: <b>' + c + '</b></div></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
             grid.appendChild(d);
           });
         }
