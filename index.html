@@ -85,7 +85,8 @@
       z-index: 26;
     }
     .mueble-item svg.sprite-mueble {
-      width: clamp(98px, 13.5vw, 158px);
+      width: clamp(102px, 13.5vw, 158px);
+      min-width: 96px;
       height: auto;
       display: block;
       pointer-events: none;
@@ -112,7 +113,6 @@
     }
     .perchero-crop.vacio img { left: -2%; }
     .perchero-crop.lleno img { left: -102%; }
-    .perchero-crop.fallback-oculto { display: none; }
 
     /* Personajes */
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
@@ -272,7 +272,7 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=76" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=77" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
         <img id="imgCamion" src="./modelodecamion.jpg" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
@@ -333,17 +333,17 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v76';
+    const KEY = 'tienda_v77';
     const NIVEL_MAX = 100;
     const PERCHERO_IMG = './perchero-sheet.jpg';
-    let percheroImgDisponible = null;
+    let percheroImgDisponible = false;
 
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=76', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=76'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=76'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=76'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=76'] }
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=77', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=77'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=77'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=77'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=77'] }
     ];
 
     const PEDIDOS = {
@@ -650,10 +650,12 @@
 
     function htmlMueble(tipo, lleno) {
       if (tipo === 'perchero') {
-        if (percheroImgDisponible === false) return svgPerchero(lleno);
-        return '<div class="perchero-crop ' + (lleno ? 'lleno' : 'vacio') + (percheroImgDisponible === null ? ' fallback-oculto' : '') + '">' +
-          '<img src="' + PERCHERO_IMG + '" alt="Perchero">' +
-        '</div>' + (percheroImgDisponible === null ? svgPerchero(lleno) : '');
+        if (percheroImgDisponible) {
+          return '<div class="perchero-crop ' + (lleno ? 'lleno' : 'vacio') + '">' +
+            '<img src="' + PERCHERO_IMG + '?v=77" alt="Perchero">' +
+          '</div>';
+        }
+        return svgPerchero(lleno);
       }
       if (tipo === 'gorros') {
         return '<svg class="sprite-mueble" viewBox="0 0 120 96" aria-hidden="true">' +
@@ -711,7 +713,7 @@
         percheroImgDisponible = false;
         renderMueblesEnEscena();
       };
-      probe.src = PERCHERO_IMG + '?v=76';
+      probe.src = PERCHERO_IMG + '?v=77';
     }
 
     function renderMueblesEnEscena() {
