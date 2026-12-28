@@ -12,27 +12,22 @@
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .escena img.fondo { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
-    /* Camión del repositorio en escena (Nivel 0) */
+    /* Camión del repositorio en movimiento por la calle */
     .camion-repo {
       position: absolute;
-      left: 11%; top: 28%;
-      transform: translate(-50%, -50%);
+      left: -18%; top: 22%;
+      transform: translate(-50%, -50%) scale(0.92);
       z-index: 15;
       pointer-events: none;
-      width: clamp(118px, 18vw, 210px);
+      width: clamp(112px, 17vw, 195px);
       border-radius: 12px;
       overflow: hidden;
       mix-blend-mode: multiply;
-      opacity: 0.96;
-      animation: respirarCamion 3.4s ease-in-out infinite;
+      opacity: 0;
+      transition: opacity 0.4s ease;
     }
-    .camion-repo img {
-      width: 100%; height: auto; display: block; object-fit: contain;
-    }
-    .camion-repo.activo {
-      opacity: 1;
-      animation: repartoCamion 4s ease-in-out infinite;
-    }
+    .camion-repo.visible { opacity: 0.96; }
+    .camion-repo img { width: 100%; height: auto; display: block; object-fit: contain; }
     .camion-badge {
       position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%);
       background: rgba(255, 255, 255, 0.96); border: 2px solid #2b2630;
@@ -40,15 +35,33 @@
       font-size: 10px; font-weight: 800; color: #2b2630; white-space: nowrap;
       box-shadow: 0 3px 8px rgba(0,0,0,0.25);
     }
-    @keyframes respirarCamion {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -52%) scale(1.02); }
+
+    .camion-repo.entrando {
+      opacity: 1;
+      animation: entrarCamion 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes repartoCamion {
-      0%   { left: 4%;  top: 24%; transform: translate(-50%, -50%) scale(0.95); }
-      45%  { left: 13%; top: 31%; transform: translate(-50%, -50%) scale(1.05); }
-      75%  { left: 13%; top: 31%; transform: translate(-50%, -50%) scale(1.05); }
-      100% { left: 6%;  top: 38%; transform: translate(-50%, -50%) scale(0.96); }
+    .camion-repo.descargando {
+      opacity: 1;
+      left: 13%; top: 30%;
+      transform: translate(-50%, -50%) scale(1.04);
+      animation: descargarCamion 1.4s ease-in-out infinite;
+    }
+    .camion-repo.saliendo {
+      opacity: 1;
+      animation: salirCamion 1.5s ease-in forwards;
+    }
+
+    @keyframes entrarCamion {
+      0%   { left: -18%; top: 16%; transform: translate(-50%, -50%) scale(0.9); }
+      100% { left: 13%;  top: 30%; transform: translate(-50%, -50%) scale(1.04); }
+    }
+    @keyframes descargarCamion {
+      0%, 100% { transform: translate(-50%, -50%) scale(1.04) translateY(0px); }
+      50%      { transform: translate(-50%, -50%) scale(1.06) translateY(-3px); }
+    }
+    @keyframes salirCamion {
+      0%   { left: 13%;  top: 30%; transform: translate(-50%, -50%) scale(1.04); opacity: 1; }
+      100% { left: -20%; top: 56%; transform: translate(-50%, -50%) scale(0.88); opacity: 0; }
     }
 
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
@@ -237,9 +250,9 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img class="fondo" id="imgJuego" src="./modelonivel0.jpg?v=28" alt="Tienda Nivel 0">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=30" alt="Tienda Nivel 0 vacía">
       <div class="camion-repo" id="camionRepo">
-        <img id="imgCamion" src="./camion.jpg?v=28" alt="Camión" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='./modelocamion.jpg?v=28';}else if(this.dataset.f==='1'){this.dataset.f=2;this.src='./camion-reparto.jpg?v=28';}else{this.onerror=null;}">
+        <img id="imgCamion" src="./camion.jpg?v=30" alt="Camión">
         <span class="camion-badge" id="camionTexto">🚚 Listo</span>
       </div>
       <div class="capa-personajes" id="capaPersonajes"></div>
@@ -313,7 +326,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v28';
+    const KEY = 'tienda_v30';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -324,9 +337,9 @@
     ];
 
     const VISTAS = {
-      inicio: ['./modelonivel0.jpg?v=28', './nivel0fondo.jpg?v=28'],
-      moda: ['./modelonivel0.jpg?v=28', './planta-0-moda.jpg'],
-      dos: ['./modelonivel0.jpg?v=28', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+      inicio: ['./nivel0fondo.jpg?v=30', './modelonivel0.jpg?v=30'],
+      moda: ['./nivel0fondo.jpg?v=30', './planta-0-moda.jpg'],
+      dos: ['./nivel0fondo.jpg?v=30', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
     const PEDIDOS = {
@@ -381,6 +394,9 @@
     let s = base();
     try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 
+    let camionFase = 'oculto';
+    let camionSalidaTimer = null;
+
     function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
     function aviso(msg) {
       const el = document.getElementById('aviso');
@@ -425,6 +441,37 @@
     function cerrarModal() { s.modal = null; guardar(); render(); }
     function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado en Nivel 0'); }
 
+    function activarCamionEntrada() {
+      clearTimeout(camionSalidaTimer);
+      const el = document.getElementById('camionRepo');
+      el.classList.remove('saliendo', 'descargando', 'entrando');
+      void el.offsetWidth;
+      camionFase = 'entrando';
+      el.classList.add('entrando');
+      setTimeout(() => {
+        if (s.entregas.length && camionFase === 'entrando') {
+          camionFase = 'descargando';
+          el.classList.remove('entrando');
+          el.classList.add('descargando');
+        }
+      }, 1600);
+    }
+
+    function activarCamionSalida() {
+      const el = document.getElementById('camionRepo');
+      camionFase = 'saliendo';
+      el.classList.remove('entrando', 'descargando', 'saliendo');
+      void el.offsetWidth;
+      el.classList.add('saliendo');
+      clearTimeout(camionSalidaTimer);
+      camionSalidaTimer = setTimeout(() => {
+        if (!s.entregas.length) {
+          camionFase = 'oculto';
+          el.classList.remove('saliendo');
+        }
+      }, 1500);
+    }
+
     function pedir(i) {
       const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
       if (s.nivel < req) return aviso('Necesitas nivel ' + req);
@@ -432,6 +479,7 @@
       if (s.entregas.length >= 3) return aviso('Camión lleno');
       s.dinero -= coste;
       s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
+      activarCamionEntrada();
       guardar(); render(); aviso('Pedido en camino: ' + nom);
     }
 
@@ -472,14 +520,14 @@
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
-          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=28" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=30" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
         '</div>' +
       '</div>';
 
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=28" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=28\';}else{this.onerror=null;}"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=30" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=30\';}else{this.onerror=null;}"></div>' +
           '</div>' +
         '</div>';
       });
@@ -730,13 +778,11 @@
       ponerImg(document.getElementById('imgJuego'), VISTAS[s.vista] || VISTAS.inicio);
 
       const ahora = Date.now();
-      const camionEl = document.getElementById('camionRepo');
       if (s.entregas.length) {
-        camionEl.classList.add('activo');
+        if (camionFase === 'oculto' || camionFase === 'saliendo') activarCamionEntrada();
         document.getElementById('camionTexto').textContent = '🚚 ' + s.entregas[0].nom + ' (' + Math.max(1, Math.ceil((s.entregas[0].fin - ahora) / 1000)) + 's)';
         document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ');
       } else {
-        camionEl.classList.remove('activo');
         document.getElementById('camionTexto').textContent = '🚚 Listo';
         document.getElementById('uiCamion').textContent = '🚚 Camión: Libre';
       }
@@ -749,11 +795,13 @@
 
     initPersonajes();
     render();
+    if (s.entregas.length) activarCamionEntrada();
     requestAnimationFrame(tickAnimacion);
 
     setInterval(() => {
       const ahora = Date.now();
       let cambio = false;
+      let llegoAlgo = false;
       s.entregas = s.entregas.filter(e => {
         if (e.fin <= ahora) {
           const k = e.planta + '_' + e.nom;
@@ -761,10 +809,12 @@
           subirXP(20);
           aviso('🚚 Llegó: +' + e.pack + ' ' + e.nom);
           cambio = true;
+          llegoAlgo = true;
           return false;
         }
         return true;
       });
+      if (llegoAlgo && !s.entregas.length) activarCamionSalida();
       if (cambio) { guardar(); render(); }
       else {
         const ahoraText = Date.now();
