@@ -76,52 +76,23 @@
       pointer-events: auto;
       cursor: grab;
       user-select: none;
-      transition: filter 0.25s ease, opacity 0.25s ease;
-    }
-    .mueble-item.vacio {
-      opacity: 0.72;
-      filter: grayscale(0.45);
+      filter: drop-shadow(0 7px 10px rgba(0, 0, 0, 0.24));
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
     .mueble-item.arrastrando {
       cursor: grabbing;
       transform: translate(-50%, -50%) scale(1.08);
       z-index: 26;
     }
-    .mueble-item img.sprite-mueble {
-      width: clamp(94px, 13.5vw, 152px);
+    .mueble-item svg.sprite-mueble {
+      width: clamp(92px, 12.5vw, 144px);
       height: auto;
       display: block;
-      mix-blend-mode: multiply;
       pointer-events: none;
-      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.22));
+      overflow: visible;
     }
-    .mueble-fallback {
-      display: none;
-      width: 82px;
-      height: 58px;
-      border-radius: 12px;
-      background: rgba(255, 248, 245, 0.88);
-      border: 2px dashed #8c7e94;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 24px;
-      line-height: 1;
-      color: #2b2630;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
-    }
-    .mueble-fallback small {
-      font-size: 9px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #6f6678;
-    }
-    .mueble-item.sin-img img.sprite-mueble { display: none; }
-    .mueble-item.sin-img .mueble-fallback { display: flex; }
-
     .mueble-item .etiqueta-stock {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1.5px solid #d65375;
       border-radius: 999px;
       padding: 2px 7px;
@@ -129,7 +100,7 @@
       font-weight: 800;
       color: #2b2630;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
     .mueble-item.vacio .etiqueta-stock {
       background: rgba(43, 38, 48, 0.88);
@@ -295,7 +266,7 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=68" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=69" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
         <img id="imgCamion" src="./modelodecamion.jpg" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
@@ -356,33 +327,15 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v68';
+    const KEY = 'tienda_v69';
     const NIVEL_MAX = 100;
 
-    const CANDIDATOS_MUEBLES = {
-      perchero: [
-        './modelodepercheros.jpg',
-        './modelodeperchero.jpg',
-        './modelodepercheros.png'
-      ],
-      gorros: [
-        './modelodemueblesparagorros.jpg',
-        './modelomueblesparagorros.jpg',
-        './modelodemueblesparagorros.png'
-      ],
-      estantes: [
-        './modelosdeestantes.jpg',
-        './modelodeestantes.jpg',
-        './modelosdeestantes.png'
-      ]
-    };
-
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=68', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=68'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=68'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=68'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=68'] }
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=69', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=69'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=69'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=69'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=69'] }
     ];
 
     const PEDIDOS = {
@@ -480,7 +433,6 @@
       s = { ...base(), ...saved };
       if (!Array.isArray(s.plantasDesbloqueadas) || !s.plantasDesbloqueadas.length) s.plantasDesbloqueadas = ['moda'];
       if (!Array.isArray(s.mueblesColocados)) s.mueblesColocados = [];
-      // Si algún mueble guardado quedó encima de la cajera, lo desplazamos un poco a la derecha
       s.mueblesColocados.forEach(m => { if (m.x < 50) m.x = 54; });
     } catch (e) {}
 
@@ -643,38 +595,80 @@
       aviso('Vendido: ' + nom + ' (+$' + precio + ')');
     }
 
+    function svgMueble(tipo, lleno) {
+      const op = lleno ? '1' : '0.45';
+      if (tipo === 'perchero') {
+        return '<svg class="sprite-mueble" viewBox="0 0 140 96" aria-hidden="true">' +
+          '<ellipse cx="70" cy="84" rx="52" ry="10" fill="rgba(0,0,0,0.18)"/>' +
+          '<g stroke="#2b2630" stroke-width="2.6" stroke-linejoin="round">' +
+            '<polygon points="22,68 118,40 124,48 28,76" fill="#c58b59"/>' +
+            '<line x1="34" y1="70" x2="34" y2="24" stroke="#8f5a32" stroke-width="5"/>' +
+            '<line x1="108" y1="46" x2="108" y2="12" stroke="#8f5a32" stroke-width="5"/>' +
+            '<line x1="32" y1="24" x2="110" y2="12" stroke="#a66b3d" stroke-width="5"/>' +
+          '</g>' +
+          (lleno
+            ? '<g opacity="' + op + '" stroke="#2b2630" stroke-width="1.8" stroke-linejoin="round">' +
+                '<polygon points="44,24 56,28 52,58 40,54" fill="#60a5fa"/>' +
+                '<polygon points="60,21 74,25 70,62 56,58" fill="#fb7185"/>' +
+                '<polygon points="78,18 92,22 88,56 74,52" fill="#facc15"/>' +
+                '<polygon points="44,64 70,56 80,62 54,70" fill="#a78bfa"/>' +
+              '</g>'
+            : '') +
+        '</svg>';
+      }
+      if (tipo === 'gorros') {
+        return '<svg class="sprite-mueble" viewBox="0 0 140 96" aria-hidden="true">' +
+          '<ellipse cx="70" cy="82" rx="54" ry="12" fill="rgba(0,0,0,0.18)"/>' +
+          '<g stroke="#2b2630" stroke-width="2.6" stroke-linejoin="round">' +
+            '<polygon points="20,46 72,22 122,46 70,70" fill="#d49a6a"/>' +
+            '<polygon points="20,46 70,70 70,80 20,56" fill="#a66b3d"/>' +
+            '<polygon points="122,46 70,70 70,80 122,56" fill="#855129"/>' +
+            '<polygon points="46,36 74,24 98,36 70,48" fill="#e5b489"/>' +
+          '</g>' +
+          (lleno
+            ? '<g opacity="' + op + '" stroke="#2b2630" stroke-width="1.8">' +
+                '<ellipse cx="52" cy="44" rx="11" ry="6" fill="#38bdf8"/>' +
+                '<ellipse cx="74" cy="36" rx="11" ry="6" fill="#f472b6"/>' +
+                '<ellipse cx="90" cy="46" rx="11" ry="6" fill="#facc15"/>' +
+              '</g>'
+            : '') +
+        '</svg>';
+      }
+      return '<svg class="sprite-mueble" viewBox="0 0 140 96" aria-hidden="true">' +
+        '<ellipse cx="70" cy="84" rx="50" ry="10" fill="rgba(0,0,0,0.18)"/>' +
+        '<g stroke="#2b2630" stroke-width="2.6" stroke-linejoin="round">' +
+          '<polygon points="26,22 114,44 114,82 26,60" fill="#b87d4b"/>' +
+          '<polygon points="26,22 42,16 126,38 114,44" fill="#d49a6a"/>' +
+          '<line x1="26" y1="36" x2="114" y2="58" stroke="#6f4320" stroke-width="2.4"/>' +
+          '<line x1="26" y1="50" x2="114" y2="72" stroke="#6f4320" stroke-width="2.4"/>' +
+        '</g>' +
+        (lleno
+          ? '<g opacity="' + op + '" stroke="#2b2630" stroke-width="1.6">' +
+              '<rect x="38" y="34" width="18" height="10" rx="2" fill="#fef08a"/>' +
+              '<rect x="64" y="40" width="20" height="10" rx="2" fill="#bae6fd"/>' +
+              '<rect x="44" y="54" width="22" height="10" rx="2" fill="#fbcfe8"/>' +
+            '</g>'
+          : '') +
+      '</svg>';
+    }
+
     function renderMueblesEnEscena() {
       const capa = document.getElementById('capaMuebles');
       const st = statsPlanta(s.planta);
-      const vacio = st.stock <= 0;
-      const etiqueta = vacio ? 'Vacío' : (st.stock + '/' + st.cap);
+      const lleno = st.stock > 0;
+      const etiqueta = lleno ? (st.stock + '/' + st.cap) : 'Vacío';
 
       capa.innerHTML = st.items.map(m => {
         const tipo = m.sprite || 'estantes';
-        const primerSrc = (CANDIDATOS_MUEBLES[tipo] || CANDIDATOS_MUEBLES.estantes)[0];
         return (
-          '<div class="mueble-item' + (vacio ? ' vacio' : '') + '" data-id="' + m.id + '" data-sprite="' + tipo + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%" title="Arrastra para mover">' +
-            '<img class="sprite-mueble" src="' + primerSrc + '" alt="' + m.nombre + '">' +
-            '<div class="mueble-fallback"><span>' + m.ico + '</span><small>Vacío</small></div>' +
+          '<div class="mueble-item' + (lleno ? '' : ' vacio') + '" data-id="' + m.id + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%" title="Arrastra para mover">' +
+            svgMueble(tipo, lleno) +
             '<span class="etiqueta-stock">' + m.ico + ' ' + m.nombre + ' · ' + etiqueta + '</span>' +
           '</div>'
         );
       }).join('');
 
       capa.querySelectorAll('.mueble-item').forEach(el => {
-        const tipo = el.dataset.sprite || 'estantes';
-        const lista = CANDIDATOS_MUEBLES[tipo] || CANDIDATOS_MUEBLES.estantes;
-        const img = el.querySelector('img.sprite-mueble');
-        let idx = 1;
-        img.onerror = () => {
-          if (idx >= lista.length) {
-            el.classList.add('sin-img');
-            img.onerror = null;
-            return;
-          }
-          img.src = lista[idx++];
-        };
-
         let dragging = false;
         el.addEventListener('pointerdown', e => {
           dragging = true;
