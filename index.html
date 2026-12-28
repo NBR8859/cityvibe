@@ -120,6 +120,34 @@
   </style>
 </head>
 <body>
+  <!-- Sprite sheet SVG separado por modelo de moda -->
+  <svg id="spriteSheetModa" width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <defs>
+      <g id="modelo-camiseta-basica">
+        <path d="M11 7h14l7 7-4 4-3-3v16H11V15l-3 3-4-4 7-7z" fill="#60a5fa" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+      <g id="modelo-polo-clasico">
+        <path d="M11 7h14l7 7-4 4-3-3v16H11V15l-3 3-4-4 7-7z" fill="#34d399" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M15 7l3 6 3-6" fill="none" stroke="#2b2630" stroke-width="1.6"/>
+      </g>
+      <g id="modelo-vaqueros-rectos">
+        <path d="M9 5h18l2 26h-8l-3-16-3 16H7L9 5z" fill="#3b82f6" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+      <g id="modelo-chaqueta-denim">
+        <path d="M11 6h14l7 8-4 4-3-3v16H11V15l-3 3-4-4 7-8z" fill="#2563eb" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="18,6 14,15 18,22 22,15" fill="#f8fafc" stroke="#2b2630" stroke-width="1.3"/>
+      </g>
+      <g id="modelo-abrigo-lana">
+        <path d="M11 5h14l6 8-4 4-1-1v15H10V16l-1 1-4-4 6-8z" fill="#d97706" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="18" y1="9" x2="18" y2="32" stroke="#78350f" stroke-width="1.6"/>
+      </g>
+      <g id="modelo-traje-formal">
+        <path d="M11 6h14l7 8-4 4-3-3v16H11V15l-3 3-4-4 7-8z" fill="#334155" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="18,6 14,15 18,22 22,15" fill="#f8fafc" stroke="#2b2630" stroke-width="1.3"/>
+      </g>
+    </defs>
+  </svg>
+
   <div class="app">
     <div class="escena planta-moda" id="escena">
       <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=83" alt="Market Street">
@@ -172,33 +200,23 @@
     const KEY = 'tienda_v83';
     const NIVEL_MAX = 100;
 
-    // Catálogo centralizado de modelos/prendas (fácil de sustituir por tus SVGs o sprites PNG/WebP)
-    const MODELOS_ROPA = {
-      'Camiseta Básica': { tipo: 'camiseta', color: '#60a5fa', borde: '#1d4ed8' },
-      'Polo Clásico':    { tipo: 'polo',     color: '#34d399', borde: '#047857' },
-      'Vaqueros Rectos': { tipo: 'pantalon', color: '#3b82f6', borde: '#1e3a8a' },
-      'Chaqueta Denim':  { tipo: 'chaqueta', color: '#2563eb', borde: '#1e40af' },
-      'Abrigo Lana':     { tipo: 'abrigo',   color: '#d97706', borde: '#78350f' },
-      'Traje Formal':    { tipo: 'traje',    color: '#334155', borde: '#0f172a' }
+    // Cada modelo tiene su propio registro separado (id de <g>, color para expositores y img opcional si usas PNG/WebP)
+    const MODELOS_MODA = {
+      'Camiseta Básica': { spriteId: 'modelo-camiseta-basica', color: '#60a5fa', img: null },
+      'Polo Clásico':    { spriteId: 'modelo-polo-clasico',    color: '#34d399', img: null },
+      'Vaqueros Rectos': { spriteId: 'modelo-vaqueros-rectos', color: '#3b82f6', img: null },
+      'Chaqueta Denim':  { spriteId: 'modelo-chaqueta-denim',  color: '#2563eb', img: null },
+      'Abrigo Lana':     { spriteId: 'modelo-abrigo-lana',     color: '#d97706', img: null },
+      'Traje Formal':    { spriteId: 'modelo-traje-formal',    color: '#334155', img: null }
     };
 
-    function svgModeloPrenda(nombre) {
-      const m = MODELOS_ROPA[nombre];
+    function renderMiniaturaModelo(nombre) {
+      const m = MODELOS_MODA[nombre];
       if (!m) return '<span style="font-size:20px">🛍️</span>';
-      const stroke = 'stroke="#2b2630" stroke-width="2" stroke-linejoin="round"';
-      if (m.tipo === 'pantalon') {
-        return `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M9 5h18l2 26h-8l-3-16-3 16H7L9 5z" fill="${m.color}" ${stroke}/></svg>`;
+      if (m.img) {
+        return `<img src="${m.img}" alt="${nombre}" style="width:32px;height:32px;object-fit:contain;display:block">`;
       }
-      if (m.tipo === 'abrigo') {
-        return `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 5h14l6 8-4 4-1-1v15H10V16l-1 1-4-4 6-8z" fill="${m.color}" ${stroke}/><line x1="18" y1="9" x2="18" y2="32" stroke="${m.borde}" stroke-width="1.6"/></svg>`;
-      }
-      if (m.tipo === 'chaqueta' || m.tipo === 'traje') {
-        return `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 6h14l7 8-4 4-3-3v16H11V15l-3 3-4-4 7-8z" fill="${m.color}" ${stroke}/><polygon points="18,6 14,15 18,22 22,15" fill="#f8fafc" stroke="#2b2630" stroke-width="1.3"/></svg>`;
-      }
-      if (m.tipo === 'polo') {
-        return `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 7h14l7 7-4 4-3-3v16H11V15l-3 3-4-4 7-7z" fill="${m.color}" ${stroke}/><path d="M15 7l3 6 3-6" fill="none" stroke="#2b2630" stroke-width="1.6"/></svg>`;
-      }
-      return `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 7h14l7 7-4 4-3-3v16H11V15l-3 3-4-4 7-7z" fill="${m.color}" ${stroke}/></svg>`;
+      return `<svg viewBox="0 0 36 36" aria-hidden="true"><use href="#${m.spriteId}"></use></svg>`;
     }
 
     const PLANTAS = [
@@ -431,9 +449,9 @@
 
     function htmlMueble(tipo, prendas) {
       const lleno = prendas.length > 0;
-      const c1 = MODELOS_ROPA[prendas[0]]?.color || '#60a5fa';
-      const c2 = MODELOS_ROPA[prendas[1]]?.color || '#fb7185';
-      const c3 = MODELOS_ROPA[prendas[2]]?.color || '#facc15';
+      const c1 = MODELOS_MODA[prendas[0]]?.color || '#60a5fa';
+      const c2 = MODELOS_MODA[prendas[1]]?.color || '#fb7185';
+      const c3 = MODELOS_MODA[prendas[2]]?.color || '#facc15';
       if (tipo === 'perchero') {
         return '<svg class="sprite-mueble" viewBox="0 0 140 120" aria-hidden="true">' +
           '<ellipse cx="70" cy="105" rx="52" ry="11" fill="rgba(43,38,48,0.16)" transform="rotate(17 70 105)"/>' +
@@ -599,7 +617,7 @@
         (PEDIDOS[s.planta] || []).forEach(([nom, pack, req, coste, seg, venta], i) => {
           const locked = s.nivel < req;
           const d = document.createElement('div'); d.className = 'card' + (locked ? ' bloqueada' : '');
-          d.innerHTML = '<div class="card-head"><div class="card-thumb">' + svgModeloPrenda(nom) + '</div><div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + Math.round(venta * (1 + st.venta)) + ' · ' + Math.max(2, Math.round(seg * (1 - st.rapidez))) + 's<br>Stock: <b>' + (s.stock[s.planta + '_' + nom] || 0) + '</b></div></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
+          d.innerHTML = '<div class="card-head"><div class="card-thumb">' + renderMiniaturaModelo(nom) + '</div><div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + Math.round(venta * (1 + st.venta)) + ' · ' + Math.max(2, Math.round(seg * (1 - st.rapidez))) + 's<br>Stock: <b>' + (s.stock[s.planta + '_' + nom] || 0) + '</b></div></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="pedir(' + i + ')">Pedir</button></div>';
           grid.appendChild(d);
         });
       } else if (s.modal === 'muebles') {
@@ -625,7 +643,7 @@
             const nom = k.slice(prefix.length);
             const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             const d = document.createElement('div'); d.className = 'card';
-            d.innerHTML = '<div class="card-head"><div class="card-thumb">' + svgModeloPrenda(nom) + '</div><div><h4>' + nom + '</h4><div class="meta">Stock: <b>' + c + '</b></div></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
+            d.innerHTML = '<div class="card-head"><div class="card-thumb">' + renderMiniaturaModelo(nom) + '</div><div><h4>' + nom + '</h4><div class="meta">Stock: <b>' + c + '</b></div></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
             grid.appendChild(d);
           });
         }
