@@ -1,51 +1,808 @@
-/* Camión del repositorio en la carretera superior (diagonal recta) */
-.camion-repo {
-  position: absolute;
-  left: 41%; top: 22%;
-  transform: translate(-50%, -50%) scale(1.08);
-  z-index: 15;
-  pointer-events: none;
-  width: clamp(148px, 22vw, 265px);
-  opacity: 1;
-  will-change: left, top, transform, opacity;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
-}
-.camion-repo img {
-  width: 100%; height: auto; display: block; object-fit: contain;
-  border-radius: 14px;
-}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Tienda</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #2b2630; color: #2b2630; touch-action: manipulation; }
 
-.camion-repo.libre {
-  animation: patrullaCamion 12s linear infinite;
-}
-.camion-repo.entrando {
-  animation: entrarCamion 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.camion-repo.descargando {
-  animation: descargarCamion 1.2s ease-in-out infinite;
-}
-.camion-repo.saliendo {
-  animation: salirCamion 1.8s ease-in forwards;
-}
+    .app { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background: #fdf4f6; }
+    .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    .escena img.fondo { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
-/* Carretera de arriba: línea recta diagonal de arriba-derecha (paso de cebra) a izquierda */
-@keyframes patrullaCamion {
-  0%   { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
-  12%  { left: 60%; top: 8%;  transform: translate(-50%, -50%) scale(0.98); opacity: 1; }
-  45%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
-  65%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
-  90%  { left: 16%; top: 40%; transform: translate(-50%, -50%) scale(1.18); opacity: 0.9; }
-  100% { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
-}
-@keyframes entrarCamion {
-  0%   { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
-  100% { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
-}
-@keyframes descargarCamion {
-  0%, 100% { left: 41%;   top: 22%;   transform: translate(-50%, -50%) scale(1.1)  translateY(0px); }
-  50%      { left: 41%;   top: 21.6%; transform: translate(-50%, -50%) scale(1.12) translateY(-2px); }
-}
-@keyframes salirCamion {
-  0%   { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
-  100% { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
-}
+    /* Camión del repositorio en la carretera superior (diagonal recta) */
+    .camion-repo {
+      position: absolute;
+      left: 41%; top: 22%;
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 15;
+      pointer-events: none;
+      width: clamp(148px, 22vw, 265px);
+      opacity: 1;
+      will-change: left, top, transform, opacity;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+    }
+    .camion-repo img {
+      width: 100%; height: auto; display: block; object-fit: contain;
+      border-radius: 14px;
+    }
+
+    .camion-repo.libre {
+      animation: patrullaCamion 12s linear infinite;
+    }
+    .camion-repo.entrando {
+      animation: entrarCamion 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .camion-repo.descargando {
+      animation: descargarCamion 1.2s ease-in-out infinite;
+    }
+    .camion-repo.saliendo {
+      animation: salirCamion 1.8s ease-in forwards;
+    }
+
+    /* Carretera de arriba: línea recta diagonal de arriba-derecha (paso de cebra) a izquierda */
+    @keyframes patrullaCamion {
+      0%   { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
+      12%  { left: 60%; top: 8%;  transform: translate(-50%, -50%) scale(0.98); opacity: 1; }
+      45%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
+      65%  { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
+      90%  { left: 16%; top: 40%; transform: translate(-50%, -50%) scale(1.18); opacity: 0.9; }
+      100% { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
+    }
+    @keyframes entrarCamion {
+      0%   { left: 68%; top: 2%;  transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
+      100% { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
+    }
+    @keyframes descargarCamion {
+      0%, 100% { left: 41%;   top: 22%;   transform: translate(-50%, -50%) scale(1.1)  translateY(0px); }
+      50%      { left: 41%;   top: 21.6%; transform: translate(-50%, -50%) scale(1.12) translateY(-2px); }
+    }
+    @keyframes salirCamion {
+      0%   { left: 41%; top: 22%; transform: translate(-50%, -50%) scale(1.1);  opacity: 1; }
+      100% { left: 6%;  top: 47%; transform: translate(-50%, -50%) scale(1.22); opacity: 0; }
+    }
+
+    .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
+    .personaje {
+      position: absolute; transform: translate(-50%, -100%);
+      display: flex; flex-direction: column; align-items: center;
+      will-change: left, top, opacity;
+      transition: opacity 0.65s ease;
+    }
+    .personaje.oculto { opacity: 0; }
+    .personaje.cajera { display: none; } /* Evita duplicar la cajera pintada en el fondo */
+    .sprite-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+    .sprite-cajera {
+      width: clamp(104px, 15vw, 148px);
+      height: clamp(104px, 15vw, 148px);
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: multiply;
+    }
+
+    .sprite-cliente-crop {
+      width: clamp(78px, 10.6vw, 104px);
+      height: clamp(106px, 14.2vw, 138px);
+      overflow: hidden;
+      position: relative;
+      mix-blend-mode: multiply;
+      transform-origin: bottom center;
+      isolation: isolate;
+    }
+    .sprite-cliente-crop img {
+      position: absolute;
+      max-width: none;
+      object-fit: fill;
+    }
+    .cliente-0 .sprite-cliente-crop img { width: 325%; height: 112%; left: -15%; top: -4%; }
+    .cliente-1 .sprite-cliente-crop img { width: 320%; height: 112%; left: -107%; top: -8%; }
+    .cliente-2 .sprite-cliente-crop img { width: 325%; height: 112%; left: -214%; top: -4%; }
+
+    .personaje.caminando .sprite-cliente-crop { animation: andarDer 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .personaje.caminando.izq .sprite-cliente-crop { animation: andarIzq 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .personaje.parado .sprite-cliente-crop { animation: respirarDer 2.8s ease-in-out infinite; }
+    .personaje.parado.izq .sprite-cliente-crop { animation: respirarIzq 2.8s ease-in-out infinite; }
+    .cajera.parado .sprite-cajera { animation: respirarCajera 3s ease-in-out infinite; }
+
+    @keyframes andarDer {
+      0%   { transform: translateY(0px) rotate(-3deg) scaleX(1) scaleY(1); }
+      25%  { transform: translateY(-5px) rotate(0deg) scaleX(1) scaleY(1.02); }
+      50%  { transform: translateY(0px) rotate(3deg) scaleX(1) scaleY(0.98); }
+      75%  { transform: translateY(-5px) rotate(0deg) scaleX(1) scaleY(1.02); }
+      100% { transform: translateY(0px) rotate(-3deg) scaleX(1) scaleY(1); }
+    }
+    @keyframes andarIzq {
+      0%   { transform: translateY(0px) rotate(3deg) scaleX(-1) scaleY(1); }
+      25%  { transform: translateY(-5px) rotate(0deg) scaleX(-1) scaleY(1.02); }
+      50%  { transform: translateY(0px) rotate(-3deg) scaleX(-1) scaleY(0.98); }
+      75%  { transform: translateY(-5px) rotate(0deg) scaleX(-1) scaleY(1.02); }
+      100% { transform: translateY(0px) rotate(3deg) scaleX(-1) scaleY(1); }
+    }
+    @keyframes respirarDer {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.025) scaleX(1); }
+    }
+    @keyframes respirarIzq {
+      0%, 100% { transform: scaleY(1) scaleX(-1); }
+      50% { transform: scaleY(1.025) scaleX(-1); }
+    }
+    @keyframes respirarCajera {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.02); }
+    }
+
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+      padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .hud-grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: auto; }
+    .pill {
+      background: rgba(255, 255, 255, 0.96); border: 2px solid #ecd9df; border-radius: 999px;
+      padding: 6px 11px; font-size: 12px; font-weight: 800; color: #2b2630;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.16); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-vista {
+      border: 2px solid #ecd9df; background: rgba(255,255,255,0.94); border-radius: 999px;
+      padding: 6px 11px; font-size: 12px; font-weight: 800; color: #2b2630; cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+    }
+    .btn-vista.activo { background: #ff85a1; color: #fff; border-color: #d65375; }
+
+    .hud-estado {
+      position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 25;
+      display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+    }
+    .chip-estado {
+      background: rgba(43,38,48,0.86); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(4px);
+    }
+
+    .venta-pop {
+      position: absolute; z-index: 22; pointer-events: none;
+      color: #16a34a; font-weight: 900; font-size: 18px;
+      text-shadow: 0 2px 0 #fff, 0 3px 8px rgba(0,0,0,0.35);
+      animation: subirVenta 1.4s ease-out forwards;
+    }
+    @keyframes subirVenta {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(1.15); }
+    }
+
+    .hud-bottom {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
+      pointer-events: none;
+    }
+    .dock { display: flex; gap: 8px; pointer-events: auto; }
+    .btn-dock {
+      min-width: 72px; height: 64px; border-radius: 16px;
+      border: 2.5px solid #ecd9df; background: rgba(255,255,255,0.97);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 11px; font-weight: 800; color: #2b2630; cursor: pointer; padding: 4px 8px;
+    }
+    .btn-dock span.ico { font-size: 22px; line-height: 1; }
+    .btn-dock.amarillo { background: #ffd166; border-color: #d9a72a; }
+    .btn-dock.verde { background: #67c25d; border-color: #3f8f38; color: #fff; }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(34,26,38,0.72); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 10px;
+    }
+    .modal-bg.abierto { display: flex; }
+    .modal {
+      width: 100%; max-width: 980px; max-height: 90dvh;
+      background: #fff8f5; border: 3px solid #ecd9df; border-radius: 20px;
+      overflow: hidden; display: grid; grid-template-rows: auto 1fr;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    .modal-head {
+      background: #fff; padding: 10px 12px; border-bottom: 2px solid #ecd9df;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .modal-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      border: 1.5px solid #ecd9df; background: #fffaf7; border-radius: 10px;
+      padding: 7px 11px; font-size: 12px; font-weight: 800; color: #2b2630; cursor: pointer;
+    }
+    .tab.activo { background: #ff85a1; color: #fff; border-color: #d65375; }
+    .tab.amarillo { background: #ffd166; border-color: #d9a72a; }
+    .modal-body { padding: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
+    .card {
+      background: #fff; border: 1.5px solid #ecd9df; border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .card.bloqueada { opacity: 0.62; background: #f3eef0; }
+    .card h4 { margin: 0 0 3px; font-size: 13px; color: #2b2630; }
+    .meta { font-size: 11px; color: #6f6678; line-height: 1.35; }
+    .pie { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; font-size: 12px; }
+    .btn-acc {
+      border: 1.5px solid #d9a72a; background: #ffd166; color: #2b2630;
+      border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer; min-height: 34px;
+    }
+    .btn-acc:disabled { opacity: 0.45; cursor: not-allowed; background: #e5dce0; border-color: #c9bcc1; }
+    .btn-cerrar {
+      border: 1.5px solid #d65375; background: #ff85a1; color: #fff;
+      border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .aviso {
+      position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
+      transform: translateX(-50%); z-index: 60;
+      background: rgba(43,38,48,0.95); color: #fff; padding: 9px 14px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; display: none;
+      max-width: 92vw; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.28);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="escena" id="escena">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=38" alt="Tienda Nivel 0 vacía">
+      <div class="camion-repo libre" id="camionRepo">
+        <img id="imgCamion" src="./modelodecamion.jpg?v=38" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
+      </div>
+      <div class="capa-personajes" id="capaPersonajes"></div>
+    </div>
+
+    <div class="hud-top">
+      <div class="hud-grupo">
+        <span class="pill" id="uiNivel">⭐ Niv 0/100</span>
+        <span class="pill" id="uiXP">XP 0/100</span>
+        <span class="pill" id="uiDinero">💰 $150</span>
+        <span class="pill" id="uiGemas">💎 15</span>
+      </div>
+      <div class="hud-grupo">
+        <button class="btn-vista" id="bVista0" onclick="setVista('inicio')">Nivel 0</button>
+        <button class="btn-vista" id="bVistaModa" onclick="setVista('moda')">Moda</button>
+        <button class="btn-vista" id="bVistaDos" onclick="setVista('dos')">2 plantas</button>
+      </div>
+    </div>
+
+    <div class="hud-estado">
+      <span class="chip-estado" id="uiPlanta">🏬 Planta 0: Moda</span>
+      <span class="chip-estado" id="uiExpansiones">📐 Expansiones: 0/4</span>
+      <span class="chip-estado" id="uiCamion">🚚 Camión: Libre</span>
+      <span class="chip-estado" id="uiStock">📦 Almacén: 0</span>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="dock">
+        <button class="btn-dock amarillo" onclick="abrirModal('pedidos')">
+          <span class="ico">📦</span>
+          <span>PEDIDOS</span>
+        </button>
+        <button class="btn-dock amarillo" onclick="abrirModal('muebles')">
+          <span class="ico">🛋️</span>
+          <span>MUEBLES</span>
+        </button>
+      </div>
+      <div class="dock">
+        <button class="btn-dock" onclick="abrirModal('almacen')">
+          <span class="ico">🏬</span>
+          <span>ALMACÉN</span>
+        </button>
+        <button class="btn-dock verde" id="btnAmpliar" onclick="abrirModal('tienda')">
+          <span class="ico">🛠️</span>
+          <span id="txtAmpliar">AMPLIAR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrarModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-tabs">
+          <button class="tab" id="tabPedidos" onclick="cambiarTab('pedidos')">Pedidos</button>
+          <button class="tab" id="tabMuebles" onclick="cambiarTab('muebles')">Muebles</button>
+          <button class="tab" id="tabAlmacen" onclick="cambiarTab('almacen')">Almacén</button>
+          <button class="tab" id="tabTienda" onclick="cambiarTab('tienda')">Expansiones</button>
+          <button class="tab" id="tabModa" onclick="setPlanta('moda')">Planta 0: Moda</button>
+          <button class="tab" id="tabPerf" onclick="setPlanta('perfumeria')">Perfumería</button>
+        </div>
+        <button class="btn-cerrar" onclick="cerrarModal()">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid" id="gridModal"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="aviso" id="aviso"></div>
+
+  <script>
+    const KEY = 'tienda_v38';
+    const NIVEL_MAX = 100;
+
+    const EXPANSIONES = [
+      { id: 1, nombre: 'Expansión 1', nivel: 10, coste: 1000 },
+      { id: 2, nombre: 'Expansión 2', nivel: 15, coste: 2500 },
+      { id: 3, nombre: 'Expansión 3', nivel: 20, coste: 5000 },
+      { id: 4, nombre: 'Expansión 4', nivel: 25, coste: 10000 }
+    ];
+
+    const VISTAS = {
+      inicio: ['./nivel0fondo.jpg?v=38', './modelonivel0.jpg?v=38'],
+      moda: ['./nivel0fondo.jpg?v=38', './planta-0-moda.jpg'],
+      dos: ['./nivel0fondo.jpg?v=38', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+    };
+
+    const PEDIDOS = {
+      moda: [
+        ['Camiseta Básica',6,0,48,5,85],['Polo Clásico',6,2,75,8,130],['Vaqueros Rectos',6,5,110,12,195],
+        ['Chaqueta Denim',4,10,150,15,265],['Abrigo Lana',4,15,220,20,390],['Traje Formal',4,20,280,25,510]
+      ],
+      perfumeria: [
+        ['Colonia Fresca',4,10,65,8,120],['Perfume Floral',6,12,120,12,210],['Labial Mate',6,15,95,10,165],
+        ['Crema de Manos',6,18,110,12,190],['Sérum Facial',4,22,180,18,320],['Elixir de Lujo',4,25,260,25,480]
+      ]
+    };
+
+    const MUEBLES = {
+      moda: [
+        ['Perchero Básico',0,90,0,'+6 ud.'],['Mesa Exhibición',2,350,0,'+12 ud.'],
+        ['Probador Clásico',5,600,0,'+8% ventas'],['Mostrador Caja',10,800,0,'-15% tiempo']
+      ],
+      perfumeria: [
+        ['Expositor Básico',10,140,0,'+6 ud.'],['Vitrina Cristal',12,450,0,'+12 ud.'],
+        ['Tocador Clásico',15,650,0,'+10 ud.'],['Tocador LED',20,0,15,'+16 ud.']
+      ]
+    };
+
+    const SPAWN_PUNTOS = [
+      [8, 88], [14, 93], [20, 89], [4, 82]
+    ];
+    const PUERTA_FUERA = [28, 76];
+    const PUERTA_DENTRO = [34, 67];
+    const PUNTOS_INTERIOR = [
+      [35, 58], [41, 63], [48, 59], [54, 54], [49, 48], [43, 52],
+      [37, 50], [45, 56], [52, 60], [39, 66], [46, 45], [56, 58],
+      [33, 54], [58, 52], [44, 68]
+    ];
+    const MOSTRADOR = [41, 47];
+
+    const DIST_MIN_X = 7.5;
+    const DIST_MIN_Y = 6.5;
+    const RADIO_SEPARACION = 8.2;
+
+    const CLIENTES = [
+      { id: 0, x: 8,  y: 88, tx: 8,  ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 500,  cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 10.6 },
+      { id: 1, x: 14, y: 93, tx: 14, ty: 93, dir: 'der', estado: 'fuera', esperaHasta: 3200, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.8 },
+      { id: 2, x: 20, y: 89, tx: 20, ty: 89, dir: 'der', estado: 'fuera', esperaHasta: 6100, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.1 }
+    ];
+
+    const base = () => ({
+      nivel: 0, xp: 0, dinero: 150, gemas: 15,
+      vista: 'inicio', planta: 'moda', modal: null,
+      stock: {}, muebles: {}, entregas: [], expansiones: []
+    });
+    let s = base();
+    try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+
+    let camionFase = 'libre';
+    let camionSalidaTimer = null;
+
+    function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    function aviso(msg) {
+      const el = document.getElementById('aviso');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2600);
+    }
+    function lanzarPopVenta(texto, x, y) {
+      const p = document.createElement('div');
+      p.className = 'venta-pop';
+      p.textContent = texto;
+      p.style.left = x + '%';
+      p.style.top = y + '%';
+      document.getElementById('escena').appendChild(p);
+      setTimeout(() => p.remove(), 1450);
+    }
+    function subirXP(n) {
+      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; return; }
+      s.xp += n;
+      while (s.xp >= 100 && s.nivel < NIVEL_MAX) {
+        s.xp -= 100; s.nivel++; s.gemas += 5;
+        aviso('¡Nivel ' + s.nivel + '! (+5💎)');
+      }
+      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; }
+    }
+    function ponerImg(img, lista) {
+      const firma = lista.join('|');
+      if (img.dataset.firma === firma) return;
+      img.dataset.firma = firma;
+      let i = 0;
+      const next = () => {
+        if (i >= lista.length) { img.onerror = null; return; }
+        img.onerror = next;
+        img.src = lista[i++];
+      };
+      next();
+    }
+
+    function setVista(v) { s.vista = v; guardar(); render(); }
+    function setPlanta(p) { s.planta = p; guardar(); render(); }
+    function abrirModal(tab) { s.modal = tab; guardar(); render(); }
+    function cambiarTab(tab) { s.modal = tab; guardar(); render(); }
+    function cerrarModal() { s.modal = null; guardar(); render(); }
+    function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado en Nivel 0'); }
+
+    function aplicarClaseCamion(fase) {
+      const el = document.getElementById('camionRepo');
+      el.classList.remove('libre', 'entrando', 'descargando', 'saliendo');
+      void el.offsetWidth;
+      camionFase = fase;
+      el.classList.add(fase);
+    }
+
+    function activarCamionEntrada() {
+      clearTimeout(camionSalidaTimer);
+      aplicarClaseCamion('entrando');
+      setTimeout(() => {
+        if (s.entregas.length && camionFase === 'entrando') {
+          aplicarClaseCamion('descargando');
+        }
+      }, 1800);
+    }
+
+    function activarCamionSalida() {
+      aplicarClaseCamion('saliendo');
+      clearTimeout(camionSalidaTimer);
+      camionSalidaTimer = setTimeout(() => {
+        if (!s.entregas.length) {
+          aplicarClaseCamion('libre');
+        }
+      }, 1800);
+    }
+
+    function pedir(i) {
+      const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
+      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
+      if (s.dinero < coste) return aviso('Sin dinero');
+      if (s.entregas.length >= 3) return aviso('Camión lleno');
+      s.dinero -= coste;
+      s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
+      activarCamionEntrada();
+      guardar(); render(); aviso('Pedido en camino: ' + nom);
+    }
+
+    function comprarMueble(i) {
+      const [nom, req, d, g] = MUEBLES[s.planta][i];
+      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
+      if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
+      else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
+      const k = s.planta + '_' + nom;
+      s.muebles[k] = (s.muebles[k] || 0) + 1;
+      subirXP(25); guardar(); render(); aviso('Comprado: ' + nom);
+    }
+
+    function comprarExpansion(id) {
+      const exp = EXPANSIONES.find(x => x.id === id);
+      if (!exp || s.expansiones.includes(id)) return;
+      if (s.nivel < exp.nivel) return aviso('Necesitas nivel ' + exp.nivel);
+      if (s.dinero < exp.coste) return aviso('Necesitas $' + exp.coste);
+      s.dinero -= exp.coste;
+      s.expansiones.push(id);
+      subirXP(40); guardar(); render(); aviso('¡' + exp.nombre + ' desbloqueada!');
+    }
+
+    function venderUnidad(k) {
+      if (!s.stock[k] || s.stock[k] <= 0) return;
+      const idx = k.indexOf('_');
+      const pl = k.slice(0, idx);
+      const nom = k.slice(idx + 1);
+      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+      const precio = p ? p[5] : 85;
+      s.stock[k]--; s.dinero += precio; subirXP(15);
+      guardar(); render();
+      lanzarPopVenta('+$' + precio, 45, 52);
+      aviso('Vendido: ' + nom + ' (+$' + precio + ')');
+    }
+
+    function initPersonajes() {
+      const capa = document.getElementById('capaPersonajes');
+      let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
+        '<div class="sprite-wrap">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=38" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
+        '</div>' +
+      '</div>';
+
+      CLIENTES.forEach(c => {
+        html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
+          '<div class="sprite-wrap">' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=38" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=38\';}else{this.onerror=null;}"></div>' +
+          '</div>' +
+        '</div>';
+      });
+      capa.innerHTML = html;
+      CLIENTES.forEach(c => { c.el = document.getElementById('pj_' + c.id); });
+    }
+
+    function puntoOcupado(x, y, excluirId) {
+      return CLIENTES.some(o => {
+        if (o.id === excluirId || o.estado === 'fuera') return false;
+        const dx = Math.abs(o.x - x);
+        const dy = Math.abs(o.y - y);
+        return dx < DIST_MIN_X && dy < DIST_MIN_Y;
+      });
+    }
+
+    function elegirPuntoLibre(puntos, excluirId, ultimoIdx) {
+      const libres = puntos
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p, idx }) => idx !== ultimoIdx && !puntoOcupado(p[0], p[1], excluirId));
+      if (libres.length) {
+        return libres[Math.floor(Math.random() * libres.length)];
+      }
+      const sinRepetir = puntos.map((p, idx) => ({ p, idx })).filter(({ idx }) => idx !== ultimoIdx);
+      return sinRepetir[Math.floor(Math.random() * sinRepetir.length)] || { p: puntos[0], idx: 0 };
+    }
+
+    function planificarVisita(c) {
+      const spawn = elegirPuntoLibre(SPAWN_PUNTOS, c.id, -1).p;
+      const salida = SPAWN_PUNTOS[(c.id + 1) % SPAWN_PUNTOS.length];
+      c.x = spawn[0];
+      c.y = spawn[1];
+      c.dir = 'der';
+      c.el.style.left = c.x.toFixed(2) + '%';
+      c.el.style.top = c.y.toFixed(2) + '%';
+      c.el.style.zIndex = String(Math.round(c.y));
+      c.el.className = 'personaje cliente-' + c.id + ' parado der';
+
+      const pasos = 4 + Math.floor(Math.random() * 2);
+      const cola = [PUERTA_FUERA, PUERTA_DENTRO];
+      let ultimoIdx = -1;
+      for (let i = 0; i < pasos; i++) {
+        const elegido = elegirPuntoLibre(PUNTOS_INTERIOR, c.id, ultimoIdx);
+        ultimoIdx = elegido.idx;
+        cola.push(elegido.p);
+      }
+
+      const offsetCaja = (c.id - 1) * 3.8;
+      cola.push([MOSTRADOR[0] + offsetCaja, MOSTRADOR[1] + (c.id === 1 ? 2.2 : 0)]);
+      c.vaAComprar = Object.values(s.stock).some(v => v > 0);
+
+      cola.push(PUERTA_DENTRO, PUERTA_FUERA, salida);
+      c.cola = cola;
+      c.llegoMostrador = false;
+      c.estado = 'pausa';
+      c.esperaHasta = performance.now() + 250;
+    }
+
+    function venderAutomaticoSiHayStock() {
+      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
+      if (!keys.length) return;
+      const k = keys[Math.floor(Math.random() * keys.length)];
+      const idx = k.indexOf('_');
+      const pl = k.slice(0, idx);
+      const nom = k.slice(idx + 1);
+      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+      const precio = p ? p[5] : 85;
+      s.stock[k]--; s.dinero += precio; subirXP(10);
+      lanzarPopVenta('+$' + precio, 41, 38);
+      guardar();
+      render();
+    }
+
+    function aplicarSeparacion(c, dt) {
+      let sepX = 0;
+      let sepY = 0;
+      CLIENTES.forEach(o => {
+        if (o.id === c.id || o.estado === 'fuera') return;
+        const dx = c.x - o.x;
+        const dy = c.y - o.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.001 && dist < RADIO_SEPARACION) {
+          const fuerza = (RADIO_SEPARACION - dist) / RADIO_SEPARACION;
+          sepX += (dx / dist) * fuerza;
+          sepY += (dy / dist) * fuerza;
+        }
+      });
+      if (sepX !== 0 || sepY !== 0) {
+        c.x = Math.max(2, Math.min(92, c.x + sepX * 9.5 * dt));
+        c.y = Math.max(42, Math.min(96, c.y + sepY * 7.5 * dt));
+      }
+    }
+
+    let lastFrame = performance.now();
+    function tickAnimacion(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      CLIENTES.forEach(c => {
+        if (!c.el) return;
+
+        if (c.estado === 'fuera') {
+          if (now >= c.esperaHasta) planificarVisita(c);
+          return;
+        }
+
+        if (c.estado === 'pausa') {
+          aplicarSeparacion(c, dt);
+          c.el.style.left = c.x.toFixed(2) + '%';
+          c.el.style.top = c.y.toFixed(2) + '%';
+          c.el.style.zIndex = String(Math.round(c.y));
+          c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir;
+          if (now >= c.esperaHasta) {
+            if (c.llegoMostrador) {
+              if (c.vaAComprar) venderAutomaticoSiHayStock();
+              c.vaAComprar = false;
+              c.llegoMostrador = false;
+            }
+            if (!c.cola.length) {
+              c.estado = 'fuera';
+              c.el.className = 'personaje cliente-' + c.id + ' parado oculto ' + c.dir;
+              c.esperaHasta = now + 2600 + Math.random() * 3400;
+              return;
+            }
+            const [nx, ny] = c.cola.shift();
+            c.tx = nx; c.ty = ny;
+            c.llegoMostrador = (Math.abs(nx - MOSTRADOR[0]) <= 5 && Math.abs(ny - MOSTRADOR[1]) <= 4);
+            c.estado = 'andar';
+          }
+          return;
+        }
+
+        const dx = c.tx - c.x;
+        const dy = c.ty - c.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = c.speed;
+
+        if (dist <= speed * dt) {
+          c.x = c.tx; c.y = c.ty;
+          c.estado = 'pausa';
+          c.esperaHasta = now + (c.llegoMostrador ? 1150 : (!c.cola.length ? 300 : 450 + Math.random() * 850));
+        } else {
+          c.x += (dx / dist) * speed * dt;
+          c.y += (dy / dist) * speed * dt;
+          aplicarSeparacion(c, dt);
+          if (Math.abs(dx) > 0.25) c.dir = dx < 0 ? 'izq' : 'der';
+        }
+
+        c.el.style.left = c.x.toFixed(2) + '%';
+        c.el.style.top = c.y.toFixed(2) + '%';
+        c.el.style.zIndex = String(Math.round(c.y));
+        c.el.className = 'personaje cliente-' + c.id + ' caminando ' + c.dir;
+      });
+
+      requestAnimationFrame(tickAnimacion);
+    }
+
+    function renderModal() {
+      const bg = document.getElementById('modalBg');
+      bg.classList.toggle('abierto', Boolean(s.modal));
+      if (!s.modal) return;
+
+      document.getElementById('tabPedidos').classList.toggle('amarillo', s.modal === 'pedidos');
+      document.getElementById('tabMuebles').classList.toggle('amarillo', s.modal === 'muebles');
+      document.getElementById('tabAlmacen').classList.toggle('amarillo', s.modal === 'almacen');
+      document.getElementById('tabTienda').classList.toggle('amarillo', s.modal === 'tienda');
+      document.getElementById('tabModa').classList.toggle('activo', s.planta === 'moda');
+      document.getElementById('tabPerf').classList.toggle('activo', s.planta === 'perfumeria');
+
+      const grid = document.getElementById('gridModal');
+      grid.innerHTML = '';
+
+      if (s.modal === 'pedidos') {
+        PEDIDOS[s.planta].forEach((it, i) => {
+          const [nom, pack, req, coste, seg, venta] = it;
+          const locked = s.nivel < req;
+          const st = s.stock[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div');
+          d.className = 'card' + (locked ? ' bloqueada' : '');
+          d.innerHTML = '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="pedir(' + i + ')">' + (locked ? 'Niv ' + req : 'Pedir') + '</button></div>';
+          grid.appendChild(d);
+        });
+      } else if (s.modal === 'muebles') {
+        MUEBLES[s.planta].forEach((it, i) => {
+          const [nom, req, cd, cg, ef] = it;
+          const locked = s.nivel < req;
+          const cant = s.muebles[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div');
+          d.className = 'card' + (locked ? ' bloqueada' : '');
+          d.innerHTML = '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">' + ef + '<br>Tienes: <b>' + cant + '</b></div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="comprarMueble(' + i + ')">' + (locked ? 'Niv ' + req : 'Comprar') + '</button></div>';
+          grid.appendChild(d);
+        });
+      } else if (s.modal === 'almacen') {
+        const items = Object.entries(s.stock).filter(([, c]) => c > 0);
+        if (!items.length) {
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Pide algo en <b>PEDIDOS</b> para que llegue el camión y empezar a vender.</div>';
+          grid.appendChild(d);
+        } else {
+          items.forEach(([k, c]) => {
+            const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const d = document.createElement('div'); d.className = 'card';
+            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Stock: <b>' + c + '</b></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
+            grid.appendChild(d);
+          });
+        }
+      } else {
+        EXPANSIONES.forEach(exp => {
+          const ok = s.expansiones.includes(exp.id);
+          const puede = !ok && s.nivel >= exp.nivel && s.dinero >= exp.coste;
+          const d = document.createElement('div');
+          d.className = 'card' + (ok ? '' : (s.nivel < exp.nivel ? ' bloqueada' : ''));
+          d.innerHTML = '<div><h4>' + (ok ? '✅ ' : '🔒 ') + exp.nombre + '</h4><div class="meta">Nivel ' + exp.nivel + ' · $' + exp.coste.toLocaleString('es-ES') + '</div></div><div class="pie"><button class="btn-acc" ' + (ok || !puede ? 'disabled' : '') + ' onclick="comprarExpansion(' + exp.id + ')">' + (ok ? 'Abierta' : 'Ampliar') + '</button></div>';
+          grid.appendChild(d);
+        });
+        const r = document.createElement('div'); r.className = 'card';
+        r.innerHTML = '<h4>Reiniciar partida</h4><div class="meta">Vuelve a Nivel 0 limpio.</div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
+        grid.appendChild(r);
+      }
+    }
+
+    function render() {
+      document.getElementById('uiNivel').textContent = '⭐ Niv ' + s.nivel + '/' + NIVEL_MAX;
+      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
+      document.getElementById('uiDinero').textContent = '💰 $' + s.dinero.toLocaleString('es-ES');
+      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
+
+      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'inicio');
+      document.getElementById('bVistaModa').classList.toggle('activo', s.vista === 'moda');
+      document.getElementById('bVistaDos').classList.toggle('activo', s.vista === 'dos');
+
+      document.getElementById('uiPlanta').textContent = '🏬 ' + (s.planta === 'moda' ? 'Planta 0: Moda' : 'Perfumería');
+      document.getElementById('uiExpansiones').textContent = '📐 Expansiones: ' + s.expansiones.length + '/4';
+      const sig = EXPANSIONES.find(e => !s.expansiones.includes(e.id));
+      document.getElementById('txtAmpliar').textContent = sig ? 'NIVEL ' + sig.nivel : 'COMPLETA';
+
+      ponerImg(document.getElementById('imgJuego'), VISTAS[s.vista] || VISTAS.inicio);
+
+      const ahora = Date.now();
+      if (s.entregas.length) {
+        if (camionFase === 'libre' || camionFase === 'saliendo') activarCamionEntrada();
+        document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ');
+      } else {
+        if (camionFase === 'entrando' || camionFase === 'descargando') aplicarClaseCamion('libre');
+        document.getElementById('uiCamion').textContent = '🚚 Camión: Libre';
+      }
+
+      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
+      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
+
+      renderModal();
+    }
+
+    initPersonajes();
+    render();
+    if (s.entregas.length) activarCamionEntrada();
+    requestAnimationFrame(tickAnimacion);
+
+    setInterval(() => {
+      const ahora = Date.now();
+      let cambio = false;
+      let llegoAlgo = false;
+      s.entregas = s.entregas.filter(e => {
+        if (e.fin <= ahora) {
+          const k = e.planta + '_' + e.nom;
+          s.stock[k] = (s.stock[k] || 0) + e.pack;
+          subirXP(20);
+          aviso('🚚 Llegó: +' + e.pack + ' ' + e.nom);
+          cambio = true;
+          llegoAlgo = true;
+          return false;
+        }
+        return true;
+      });
+      if (llegoAlgo && !s.entregas.length) activarCamionSalida();
+      if (cambio) { guardar(); render(); }
+      else {
+        const ahoraText = Date.now();
+        if (s.entregas.length) {
+          document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahoraText) / 1000)) + 's)').join(' · ');
+        }
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
