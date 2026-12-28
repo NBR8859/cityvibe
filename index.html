@@ -16,7 +16,7 @@
     .camion-repo {
       position: absolute;
       left: 38%; top: 13%;
-      transform: translate(-50%, -50%) rotate(-30deg) scale(1.06);
+      transform: translate(-50%, -50%) rotate(-28deg) scale(1);
       z-index: 22;
       pointer-events: none;
       width: clamp(148px, 22vw, 265px);
@@ -42,26 +42,25 @@
       animation: salirCamion 1.8s ease-in forwards;
     }
 
-    /* Carril superior: diagonal de abajo-izquierda hacia arriba-derecha, más arriba */
     @keyframes patrullaCamion {
-      0%   { left: 6%;  top: 35%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.14); opacity: 0; }
-      12%  { left: 17%; top: 27%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.10); opacity: 1; }
-      45%  { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.06); opacity: 1; }
-      65%  { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.06); opacity: 1; }
-      90%  { left: 58%; top: 2%;  transform: translate(-50%, -50%) rotate(-30deg) scale(0.96); opacity: 0.9; }
-      100% { left: 68%; top: -4%; transform: translate(-50%, -50%) rotate(-30deg) scale(0.90); opacity: 0; }
+      0%   { left: 6%;  top: 35%; transform: translate(-50%, -50%) rotate(-28deg) scale(0.95); opacity: 0; }
+      12%  { left: 17%; top: 27%; transform: translate(-50%, -50%) rotate(-28deg) scale(1);    opacity: 1; }
+      45%  { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-28deg) scale(1.04); opacity: 1; }
+      65%  { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-28deg) scale(1.04); opacity: 1; }
+      90%  { left: 58%; top: 2%;  transform: translate(-50%, -50%) rotate(-28deg) scale(0.98); opacity: 0.9; }
+      100% { left: 68%; top: -4%; transform: translate(-50%, -50%) rotate(-28deg) scale(0.92); opacity: 0; }
     }
     @keyframes entrarCamion {
-      0%   { left: 6%;  top: 35%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.14); opacity: 0; }
-      100% { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.06); opacity: 1; }
+      0%   { left: 6%;  top: 35%; transform: translate(-50%, -50%) rotate(-28deg) scale(0.95); opacity: 0; }
+      100% { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-28deg) scale(1.04); opacity: 1; }
     }
     @keyframes descargarCamion {
-      0%, 100% { left: 38%; top: 13%;   transform: translate(-50%, -50%) rotate(-30deg) scale(1.06) translateY(0px); }
-      50%      { left: 38%; top: 12.6%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.08) translateY(-2px); }
+      0%, 100% { left: 38%; top: 13%;   transform: translate(-50%, -50%) rotate(-28deg) scale(1.04) translateY(0px); }
+      50%      { left: 38%; top: 12.6%; transform: translate(-50%, -50%) rotate(-28deg) scale(1.05) translateY(-2px); }
     }
     @keyframes salirCamion {
-      0%   { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-30deg) scale(1.06); opacity: 1; }
-      100% { left: 68%; top: -4%; transform: translate(-50%, -50%) rotate(-30deg) scale(0.90); opacity: 0; }
+      0%   { left: 38%; top: 13%; transform: translate(-50%, -50%) rotate(-28deg) scale(1.04); opacity: 1; }
+      100% { left: 68%; top: -4%; transform: translate(-50%, -50%) rotate(-28deg) scale(0.92); opacity: 0; }
     }
 
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
@@ -247,9 +246,9 @@
 <body>
   <div class="app">
     <div class="escena" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=40" alt="Tienda Nivel 0 vacía">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=41" alt="Tienda Nivel 0 vacía">
       <div class="camion-repo libre" id="camionRepo">
-        <img id="imgCamion" src="./modelodecamion.jpg?v=40" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
+        <img id="imgCamion" src="./modelodecamion.jpg?v=41" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
       <div class="capa-personajes" id="capaPersonajes"></div>
     </div>
@@ -321,7 +320,7 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v40';
+    const KEY = 'tienda_v41';
     const NIVEL_MAX = 100;
 
     const EXPANSIONES = [
@@ -332,9 +331,9 @@
     ];
 
     const VISTAS = {
-      inicio: ['./nivel0fondo.jpg?v=40', './modelonivel0.jpg?v=40'],
-      moda: ['./nivel0fondo.jpg?v=40', './planta-0-moda.jpg'],
-      dos: ['./nivel0fondo.jpg?v=40', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+      inicio: ['./nivel0fondo.jpg?v=41', './modelonivel0.jpg?v=41'],
+      moda: ['./nivel0fondo.jpg?v=41', './planta-0-moda.jpg'],
+      dos: ['./nivel0fondo.jpg?v=41', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
     };
 
     const PEDIDOS = {
@@ -512,14 +511,14 @@
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
         '<div class="sprite-wrap">' +
-          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=40" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=41" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
         '</div>' +
       '</div>';
 
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
           '<div class="sprite-wrap">' +
-            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=40" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=40\';}else{this.onerror=null;}"></div>' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=41" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=41\';}else{this.onerror=null;}"></div>' +
           '</div>' +
         '</div>';
       });
