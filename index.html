@@ -72,37 +72,45 @@
     .mueble-item {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(255, 255, 255, 0.94);
-      border: 2px solid #d65375;
-      border-radius: 14px;
-      padding: 6px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #2b2630;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      min-width: 82px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
       pointer-events: auto;
       cursor: grab;
       user-select: none;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.22));
+      transition: filter 0.25s ease, opacity 0.25s ease;
     }
-    .mueble-item.arrastrando { cursor: grabbing; transform: translate(-50%, -50%) scale(1.08); z-index: 26; }
-    .mueble-item .fila-top { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
-    .mueble-item .silueta {
-      width: 62px; height: 20px; border-radius: 6px;
-      background: linear-gradient(135deg, #f8e1e7, #ecd9df);
-      border: 1.5px solid #c98b9b;
-      position: relative; overflow: hidden;
-      display: flex; align-items: center; justify-content: space-around; padding: 0 4px;
+    .mueble-item.vacio {
+      opacity: 0.62;
+      filter: grayscale(0.55) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
     }
-    .mueble-item .silueta::after {
-      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
-      width: var(--fill, 0%);
-      background: linear-gradient(90deg, rgba(74, 222, 128, 0.45), rgba(22, 163, 74, 0.65));
-      transition: width 0.25s ease;
-      z-index: 0;
+    .mueble-item.arrastrando {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 26;
     }
-    .mueble-item .silueta span { position: relative; z-index: 1; font-size: 11px; line-height: 1; }
+    .mueble-item img.sprite-mueble {
+      width: clamp(92px, 13vw, 148px);
+      height: auto;
+      display: block;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    .mueble-item .etiqueta-stock {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #d65375;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #2b2630;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .mueble-item.vacio .etiqueta-stock {
+      background: rgba(43, 38, 48, 0.85);
+      color: #fff;
+      border-color: #6f6678;
+    }
 
     /* Personajes */
     .capa-personajes { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
@@ -262,9 +270,9 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=64" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=65" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
-        <img id="imgCamion" src="./modelodecamion.jpg?v=64" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
+        <img id="imgCamion" src="./modelodecamion.jpg?v=65" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
       <div class="capa-muebles" id="capaMuebles"></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
@@ -323,15 +331,21 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v64';
+    const KEY = 'tienda_v65';
     const NIVEL_MAX = 100;
 
+    const SPRITES_MUEBLES = {
+      perchero: './modelodepercheros.jpg?v=65',
+      gorros:   './modelodemueblesparagorros.jpg?v=65',
+      estantes: './modelosdeestantes.jpg?v=65'
+    };
+
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=64', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=64'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=64'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=64'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=64'] }
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=65', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=65'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=65'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=65'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=65'] }
     ];
 
     const PEDIDOS = {
@@ -373,28 +387,28 @@
 
     const MUEBLES = {
       moda: [
-        ['Perchero Básico',   0, 90,  0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', tipo: 'perchero', x: 54, y: 46 }],
-        ['Mesa Exhibición',  0, 320, 0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '🪵', tipo: 'mesa',     x: 64, y: 54 }],
-        ['Probador Clásico', 0, 580, 0,  { cap: 8,  venta: 0.12, rapidez: 0,    ico: '🪞', tipo: 'probador', x: 73, y: 63 }],
-        ['Mostrador Caja',   0, 760, 0,  { cap: 10, venta: 0.06, rapidez: 0.15, ico: '🧾', tipo: 'caja',     x: 47, y: 42 }]
+        ['Perchero Básico',   0, 90,  0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 54, y: 46 }],
+        ['Mesa Exhibición',  0, 320, 0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 64, y: 54 }],
+        ['Probador Clásico', 0, 580, 0,  { cap: 8,  venta: 0.12, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 73, y: 63 }],
+        ['Mostrador Caja',   0, 760, 0,  { cap: 10, venta: 0.06, rapidez: 0.15, ico: '🧾', sprite: 'estantes', x: 47, y: 42 }]
       ],
       perfumeria: [
-        ['Expositor Básico', 0, 140, 0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', tipo: 'mesa',     x: 54, y: 46 }],
-        ['Vitrina Cristal',  0, 420, 0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', tipo: 'mesa',     x: 64, y: 54 }],
-        ['Tocador Clásico',  0, 620, 0,  { cap: 12, venta: 0.14, rapidez: 0,    ico: '🌸', tipo: 'probador', x: 73, y: 63 }],
-        ['Tocador LED',      0, 0,   12, { cap: 22, venta: 0.18, rapidez: 0.18, ico: '✨', tipo: 'caja',     x: 47, y: 42 }]
+        ['Expositor Básico', 0, 140, 0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 54, y: 46 }],
+        ['Vitrina Cristal',  0, 420, 0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 64, y: 54 }],
+        ['Tocador Clásico',  0, 620, 0,  { cap: 12, venta: 0.14, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 73, y: 63 }],
+        ['Tocador LED',      0, 0,   12, { cap: 22, venta: 0.18, rapidez: 0.18, ico: '✨', sprite: 'estantes', x: 47, y: 42 }]
       ],
       zapateria: [
-        ['Estante Calzado',  0, 180, 0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', tipo: 'perchero', x: 54, y: 46 }],
-        ['Banco Probador',   0, 480, 0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', tipo: 'mesa',     x: 65, y: 56 }]
+        ['Estante Calzado',  0, 180, 0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 54, y: 46 }],
+        ['Banco Probador',   0, 480, 0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 65, y: 56 }]
       ],
       cafeteria: [
-        ['Barra Espresso',   0, 220, 0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', tipo: 'caja',     x: 52, y: 46 }],
-        ['Mesas Terraza',    0, 500, 0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', tipo: 'mesa',     x: 68, y: 58 }]
+        ['Barra Espresso',   0, 220, 0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 52, y: 46 }],
+        ['Mesas Terraza',    0, 500, 0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 68, y: 58 }]
       ],
       tech: [
-        ['Isla Demo',        0, 300, 0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', tipo: 'mesa',     x: 56, y: 48 }],
-        ['Caja Express',     0, 650, 0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', tipo: 43, x: 48, y: 43 }]
+        ['Isla Demo',        0, 300, 0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 56, y: 48 }],
+        ['Caja Express',     0, 650, 0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 48, y: 43 }]
       ]
     };
 
@@ -553,7 +567,7 @@
         planta: s.planta,
         nombre: nom,
         ico: ef.ico,
-        tipo: ef.tipo || 'mesa',
+        sprite: ef.sprite || 'estantes',
         cap: ef.cap,
         venta: ef.venta,
         rapidez: ef.rapidez,
@@ -590,25 +604,21 @@
       aviso('Vendido: ' + nom + ' (+$' + precio + ')');
     }
 
-    function siluetaMueble(tipo, stock) {
-      const llenas = stock > 0;
-      if (tipo === 'perchero') return llenas ? '<span>👕</span><span>🧥</span><span>👔</span>' : '<span> hanger</span>'.replace(' hanger', ' hangers').replace(' hangers', '│  │  │');
-      if (tipo === 'probador') return llenas ? '<span>🪞</span><span>🛍️</span>' : '<span>🪞</span><span>🚪</span>';
-      if (tipo === 'caja')     return llenas ? '<span>🧾</span><span>💵</span>' : '<span>🧾</span><span>🪙</span>';
-      return llenas ? '<span>📦</span><span>📦</span><span>📦</span>' : '<span>·</span><span>·</span><span>·</span>';
-    }
-
     function renderMueblesEnEscena() {
       const capa = document.getElementById('capaMuebles');
       const st = statsPlanta(s.planta);
-      const pct = st.cap ? Math.min(100, Math.round((st.stock / st.cap) * 100)) : 0;
+      const vacio = st.stock <= 0;
+      const etiqueta = vacio ? 'Vacío' : (st.stock + '/' + st.cap);
 
-      capa.innerHTML = st.items.map(m => (
-        '<div class="mueble-item" data-id="' + m.id + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%" title="Arrastra para mover">' +
-          '<div class="fila-top"><span>' + m.ico + '</span><span>' + m.nombre + '</span></div>' +
-          '<div class="silueta" style="--fill:' + pct + '%">' + siluetaMueble(m.tipo, st.stock) + '</div>' +
-        '</div>'
-      )).join('');
+      capa.innerHTML = st.items.map(m => {
+        const src = SPRITES_MUEBLES[m.sprite] || SPRITES_MUEBLES.estantes;
+        return (
+          '<div class="mueble-item' + (vacio ? ' vacio' : '') + '" data-id="' + m.id + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%" title="Arrastra para mover">' +
+            '<img class="sprite-mueble" src="' + src + '" alt="' + m.nombre + '" onerror="this.onerror=null;this.style.display=\'none\';">' +
+            '<span class="etiqueta-stock">' + m.ico + ' ' + m.nombre + ' · ' + etiqueta + '</span>' +
+          '</div>'
+        );
+      }).join('');
 
       capa.querySelectorAll('.mueble-item').forEach(el => {
         let dragging = false;
@@ -642,11 +652,11 @@
     function initPersonajes() {
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
-        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg?v=64" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
+        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg?v=65" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
       '</div>';
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
-          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=64" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=64\';}else{this.onerror=null;}"></div></div>' +
+          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=65" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=65\';}else{this.onerror=null;}"></div></div>' +
         '</div>';
       });
       capa.innerHTML = html;
@@ -805,7 +815,6 @@
       escena.className = 'escena planta-' + pl.id;
       ponerImg(document.getElementById('imgJuego'), pl.fondo);
 
-      const ahora = Date.now();
       if (s.entregas.length) {
         if (camionFase === 'libre' || camionFase === 'saliendo') activarCamionEntrada();
       } else {
