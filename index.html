@@ -301,4 +301,454 @@
 
     const VISTAS = {
       inicio: ['./nivel0fondo.jpg?v=26', './watermarked_img_14133633306415721554.jpg', './modelonivel0.jpg?v=26'],
-      moda: ['./nivel0fondo.jpg?v=26', './watermarked_img_14133633306415721
+      moda: ['./nivel0fondo.jpg?v=26', './watermarked_img_14133633306415721554.jpg', './planta-0-moda.jpg'],
+      dos: ['./nivel0fondo.jpg?v=26', './watermarked_img_14133633306415721554.jpg', './diseno-app.jpg', './tienda-2-plantas.jpg', './tienda.jpg']
+    };
+
+    const PEDIDOS = {
+      moda: [
+        ['Camiseta Básica',6,0,48,5,85],['Polo Clásico',6,2,75,8,130],['Vaqueros Rectos',6,5,110,12,195],
+        ['Chaqueta Denim',4,10,150,15,265],['Abrigo Lana',4,15,220,20,390],['Traje Formal',4,20,280,25,510]
+      ],
+      perfumeria: [
+        ['Colonia Fresca',4,10,65,8,120],['Perfume Floral',6,12,120,12,210],['Labial Mate',6,15,95,10,165],
+        ['Crema de Manos',6,18,110,12,190],['Sérum Facial',4,22,180,18,320],['Elixir de Lujo',4,25,260,25,480]
+      ]
+    };
+
+    const MUEBLES = {
+      moda: [
+        ['Perchero Básico',0,90,0,'+6 ud.'],['Mesa Exhibición',2,350,0,'+12 ud.'],
+        ['Probador Clásico',5,600,0,'+8% ventas'],['Mostrador Caja',10,800,0,'-15% tiempo']
+      ],
+      perfumeria: [
+        ['Expositor Básico',10,140,0,'+6 ud.'],['Vitrina Cristal',12,450,0,'+12 ud.'],
+        ['Tocador Clásico',15,650,0,'+10 ud.'],['Tocador LED',20,0,15,'+16 ud.']
+      ]
+    };
+
+    const SPAWN_PUNTOS = [
+      [8, 88], [14, 93], [20, 89], [4, 82]
+    ];
+    const PUERTA_FUERA = [28, 76];
+    const PUERTA_DENTRO = [34, 67];
+    const PUNTOS_INTERIOR = [
+      [35, 58], [41, 63], [48, 59], [54, 54], [49, 48], [43, 52],
+      [37, 50], [45, 56], [52, 60], [39, 66], [46, 45], [56, 58],
+      [33, 54], [58, 52], [44, 68]
+    ];
+    const MOSTRADOR = [41, 47];
+
+    const DIST_MIN_X = 7.5;
+    const DIST_MIN_Y = 6.5;
+    const RADIO_SEPARACION = 8.2;
+
+    const CLIENTES = [
+      { id: 0, x: 8,  y: 88, tx: 8,  ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 500,  cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 10.6 },
+      { id: 1, x: 14, y: 93, tx: 14, ty: 93, dir: 'der', estado: 'fuera', esperaHasta: 3200, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.8 },
+      { id: 2, x: 20, y: 89, tx: 20, ty: 89, dir: 'der', estado: 'fuera', esperaHasta: 6100, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.1 }
+    ];
+
+    const base = () => ({
+      nivel: 0, xp: 0, dinero: 150, gemas: 15,
+      vista: 'inicio', planta: 'moda', modal: null,
+      stock: {}, muebles: {}, entregas: [], expansiones: []
+    });
+    let s = base();
+    try { s = { ...base(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+
+    function guardar() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+    function aviso(msg) {
+      const el = document.getElementById('aviso');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.display = 'none', 2600);
+    }
+    function lanzarPopVenta(texto, x, y) {
+      const p = document.createElement('div');
+      p.className = 'venta-pop';
+      p.textContent = texto;
+      p.style.left = x + '%';
+      p.style.top = y + '%';
+      document.getElementById('escena').appendChild(p);
+      setTimeout(() => p.remove(), 1450);
+    }
+    function subirXP(n) {
+      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; return; }
+      s.xp += n;
+      while (s.xp >= 100 && s.nivel < NIVEL_MAX) {
+        s.xp -= 100; s.nivel++; s.gemas += 5;
+        aviso('¡Nivel ' + s.nivel + '! (+5💎)');
+      }
+      if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; }
+    }
+    function ponerImg(img, lista) {
+      const firma = lista.join('|');
+      if (img.dataset.firma === firma) return;
+      img.dataset.firma = firma;
+      let i = 0;
+      const next = () => {
+        if (i >= lista.length) { img.onerror = null; return; }
+        img.onerror = next;
+        img.src = lista[i++];
+      };
+      next();
+    }
+
+    function setVista(v) { s.vista = v; guardar(); render(); }
+    function setPlanta(p) { s.planta = p; guardar(); render(); }
+    function abrirModal(tab) { s.modal = tab; guardar(); render(); }
+    function cambiarTab(tab) { s.modal = tab; guardar(); render(); }
+    function cerrarModal() { s.modal = null; guardar(); render(); }
+    function reiniciar() { s = base(); guardar(); render(); aviso('Reiniciado en Nivel 0'); }
+
+    function pedir(i) {
+      const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
+      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
+      if (s.dinero < coste) return aviso('Sin dinero');
+      if (s.entregas.length >= 3) return aviso('Camión lleno');
+      s.dinero -= coste;
+      s.entregas.push({ nom, pack, planta: s.planta, fin: Date.now() + seg * 1000 });
+      guardar(); render(); aviso('Pedido en camino: ' + nom);
+    }
+
+    function comprarMueble(i) {
+      const [nom, req, d, g] = MUEBLES[s.planta][i];
+      if (s.nivel < req) return aviso('Necesitas nivel ' + req);
+      if (g > 0) { if (s.gemas < g) return aviso('Sin gemas'); s.gemas -= g; }
+      else { if (s.dinero < d) return aviso('Sin dinero'); s.dinero -= d; }
+      const k = s.planta + '_' + nom;
+      s.muebles[k] = (s.muebles[k] || 0) + 1;
+      subirXP(25); guardar(); render(); aviso('Comprado: ' + nom);
+    }
+
+    function comprarExpansion(id) {
+      const exp = EXPANSIONES.find(x => x.id === id);
+      if (!exp || s.expansiones.includes(id)) return;
+      if (s.nivel < exp.nivel) return aviso('Necesitas nivel ' + exp.nivel);
+      if (s.dinero < exp.coste) return aviso('Necesitas $' + exp.coste);
+      s.dinero -= exp.coste;
+      s.expansiones.push(id);
+      subirXP(40); guardar(); render(); aviso('¡' + exp.nombre + ' desbloqueada!');
+    }
+
+    function venderUnidad(k) {
+      if (!s.stock[k] || s.stock[k] <= 0) return;
+      const idx = k.indexOf('_');
+      const pl = k.slice(0, idx);
+      const nom = k.slice(idx + 1);
+      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+      const precio = p ? p[5] : 85;
+      s.stock[k]--; s.dinero += precio; subirXP(15);
+      guardar(); render();
+      lanzarPopVenta('+$' + precio, 45, 52);
+      aviso('Vendido: ' + nom + ' (+$' + precio + ')');
+    }
+
+    function initPersonajes() {
+      const capa = document.getElementById('capaPersonajes');
+      let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
+        '<div class="sprite-wrap">' +
+          '<img class="sprite-cajera" src="./modelodecajera.jpg?v=26" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'">' +
+        '</div>' +
+      '</div>';
+
+      CLIENTES.forEach(c => {
+        html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
+          '<div class="sprite-wrap">' +
+            '<div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=26" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=26\';}else{this.onerror=null;}"></div>' +
+          '</div>' +
+        '</div>';
+      });
+      capa.innerHTML = html;
+      CLIENTES.forEach(c => { c.el = document.getElementById('pj_' + c.id); });
+    }
+
+    function puntoOcupado(x, y, excluirId) {
+      return CLIENTES.some(o => {
+        if (o.id === excluirId || o.estado === 'fuera') return false;
+        const dx = Math.abs(o.x - x);
+        const dy = Math.abs(o.y - y);
+        return dx < DIST_MIN_X && dy < DIST_MIN_Y;
+      });
+    }
+
+    function elegirPuntoLibre(puntos, excluirId, ultimoIdx) {
+      const libres = puntos
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p, idx }) => idx !== ultimoIdx && !puntoOcupado(p[0], p[1], excluirId));
+      if (libres.length) {
+        return libres[Math.floor(Math.random() * libres.length)];
+      }
+      const sinRepetir = puntos.map((p, idx) => ({ p, idx })).filter(({ idx }) => idx !== ultimoIdx);
+      return sinRepetir[Math.floor(Math.random() * sinRepetir.length)] || { p: puntos[0], idx: 0 };
+    }
+
+    function planificarVisita(c) {
+      const spawn = elegirPuntoLibre(SPAWN_PUNTOS, c.id, -1).p;
+      const salida = SPAWN_PUNTOS[(c.id + 1) % SPAWN_PUNTOS.length];
+      c.x = spawn[0];
+      c.y = spawn[1];
+      c.dir = 'der';
+      c.el.style.left = c.x.toFixed(2) + '%';
+      c.el.style.top = c.y.toFixed(2) + '%';
+      c.el.style.zIndex = String(Math.round(c.y));
+      c.el.className = 'personaje cliente-' + c.id + ' parado der';
+
+      const pasos = 4 + Math.floor(Math.random() * 2);
+      const cola = [PUERTA_FUERA, PUERTA_DENTRO];
+      let ultimoIdx = -1;
+      for (let i = 0; i < pasos; i++) {
+        const elegido = elegirPuntoLibre(PUNTOS_INTERIOR, c.id, ultimoIdx);
+        ultimoIdx = elegido.idx;
+        cola.push(elegido.p);
+      }
+
+      const offsetCaja = (c.id - 1) * 3.8;
+      cola.push([MOSTRADOR[0] + offsetCaja, MOSTRADOR[1] + (c.id === 1 ? 2.2 : 0)]);
+      c.vaAComprar = Object.values(s.stock).some(v => v > 0);
+
+      cola.push(PUERTA_DENTRO, PUERTA_FUERA, salida);
+      c.cola = cola;
+      c.llegoMostrador = false;
+      c.estado = 'pausa';
+      c.esperaHasta = performance.now() + 250;
+    }
+
+    function venderAutomaticoSiHayStock() {
+      const keys = Object.keys(s.stock).filter(k => s.stock[k] > 0);
+      if (!keys.length) return;
+      const k = keys[Math.floor(Math.random() * keys.length)];
+      const idx = k.indexOf('_');
+      const pl = k.slice(0, idx);
+      const nom = k.slice(idx + 1);
+      const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
+      const precio = p ? p[5] : 85;
+      s.stock[k]--; s.dinero += precio; subirXP(10);
+      lanzarPopVenta('+$' + precio, 41, 38);
+      guardar();
+      render();
+    }
+
+    function aplicarSeparacion(c, dt) {
+      let sepX = 0;
+      let sepY = 0;
+      CLIENTES.forEach(o => {
+        if (o.id === c.id || o.estado === 'fuera') return;
+        const dx = c.x - o.x;
+        const dy = c.y - o.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.001 && dist < RADIO_SEPARACION) {
+          const fuerza = (RADIO_SEPARACION - dist) / RADIO_SEPARACION;
+          sepX += (dx / dist) * fuerza;
+          sepY += (dy / dist) * fuerza;
+        }
+      });
+      if (sepX !== 0 || sepY !== 0) {
+        c.x = Math.max(2, Math.min(92, c.x + sepX * 9.5 * dt));
+        c.y = Math.max(42, Math.min(96, c.y + sepY * 7.5 * dt));
+      }
+    }
+
+    let lastFrame = performance.now();
+    function tickAnimacion(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      CLIENTES.forEach(c => {
+        if (!c.el) return;
+
+        if (c.estado === 'fuera') {
+          if (now >= c.esperaHasta) planificarVisita(c);
+          return;
+        }
+
+        if (c.estado === 'pausa') {
+          aplicarSeparacion(c, dt);
+          c.el.style.left = c.x.toFixed(2) + '%';
+          c.el.style.top = c.y.toFixed(2) + '%';
+          c.el.style.zIndex = String(Math.round(c.y));
+          c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir;
+          if (now >= c.esperaHasta) {
+            if (c.llegoMostrador) {
+              if (c.vaAComprar) venderAutomaticoSiHayStock();
+              c.vaAComprar = false;
+              c.llegoMostrador = false;
+            }
+            if (!c.cola.length) {
+              c.estado = 'fuera';
+              c.el.className = 'personaje cliente-' + c.id + ' parado oculto ' + c.dir;
+              c.esperaHasta = now + 2600 + Math.random() * 3400;
+              return;
+            }
+            const [nx, ny] = c.cola.shift();
+            c.tx = nx; c.ty = ny;
+            c.llegoMostrador = (Math.abs(nx - MOSTRADOR[0]) <= 5 && Math.abs(ny - MOSTRADOR[1]) <= 4);
+            c.estado = 'andar';
+          }
+          return;
+        }
+
+        const dx = c.tx - c.x;
+        const dy = c.ty - c.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = c.speed;
+
+        if (dist <= speed * dt) {
+          c.x = c.tx; c.y = c.ty;
+          c.estado = 'pausa';
+          c.esperaHasta = now + (c.llegoMostrador ? 1150 : (!c.cola.length ? 300 : 450 + Math.random() * 850));
+        } else {
+          c.x += (dx / dist) * speed * dt;
+          c.y += (dy / dist) * speed * dt;
+          aplicarSeparacion(c, dt);
+          if (Math.abs(dx) > 0.25) c.dir = dx < 0 ? 'izq' : 'der';
+        }
+
+        c.el.style.left = c.x.toFixed(2) + '%';
+        c.el.style.top = c.y.toFixed(2) + '%';
+        c.el.style.zIndex = String(Math.round(c.y));
+        c.el.className = 'personaje cliente-' + c.id + ' caminando ' + c.dir;
+      });
+
+      requestAnimationFrame(tickAnimacion);
+    }
+
+    function renderModal() {
+      const bg = document.getElementById('modalBg');
+      bg.classList.toggle('abierto', Boolean(s.modal));
+      if (!s.modal) return;
+
+      document.getElementById('tabPedidos').classList.toggle('amarillo', s.modal === 'pedidos');
+      document.getElementById('tabMuebles').classList.toggle('amarillo', s.modal === 'muebles');
+      document.getElementById('tabAlmacen').classList.toggle('amarillo', s.modal === 'almacen');
+      document.getElementById('tabTienda').classList.toggle('amarillo', s.modal === 'tienda');
+      document.getElementById('tabModa').classList.toggle('activo', s.planta === 'moda');
+      document.getElementById('tabPerf').classList.toggle('activo', s.planta === 'perfumeria');
+
+      const banner = document.getElementById('bannerArte');
+      if (s.modal === 'muebles') {
+        banner.style.display = 'block';
+        ponerImg(banner, [s.planta === 'moda' ? './muebles-moda.jpg' : './muebles-perfumeria.jpg']);
+      } else if (s.modal === 'pedidos') {
+        banner.style.display = 'block';
+        ponerImg(banner, [s.planta === 'moda' ? './pedidos-moda.jpg' : './pedidos-perfumeria.jpg']);
+      } else {
+        banner.style.display = 'none';
+      }
+
+      const grid = document.getElementById('gridModal');
+      grid.innerHTML = '';
+
+      if (s.modal === 'pedidos') {
+        PEDIDOS[s.planta].forEach((it, i) => {
+          const [nom, pack, req, coste, seg, venta] = it;
+          const locked = s.nivel < req;
+          const st = s.stock[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div');
+          d.className = 'card' + (locked ? ' bloqueada' : '');
+          d.innerHTML = '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">Pack x' + pack + ' · Venta ~$' + venta + ' · ' + seg + 's<br>Stock: <b>' + st + '</b></div></div><div class="pie"><span>$' + coste + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="pedir(' + i + ')">' + (locked ? 'Niv ' + req : 'Pedir') + '</button></div>';
+          grid.appendChild(d);
+        });
+      } else if (s.modal === 'muebles') {
+        MUEBLES[s.planta].forEach((it, i) => {
+          const [nom, req, cd, cg, ef] = it;
+          const locked = s.nivel < req;
+          const cant = s.muebles[s.planta + '_' + nom] || 0;
+          const d = document.createElement('div');
+          d.className = 'card' + (locked ? ' bloqueada' : '');
+          d.innerHTML = '<div><h4>' + (locked ? '🔒 ' : '') + nom + '</h4><div class="meta">' + ef + '<br>Tienes: <b>' + cant + '</b></div></div><div class="pie"><span>' + (cg ? '💎 ' + cg : '$' + cd) + '</span><button class="btn-acc" ' + (locked ? 'disabled' : '') + ' onclick="comprarMueble(' + i + ')">' + (locked ? 'Niv ' + req : 'Comprar') + '</button></div>';
+          grid.appendChild(d);
+        });
+      } else if (s.modal === 'almacen') {
+        const items = Object.entries(s.stock).filter(([, c]) => c > 0);
+        if (!items.length) {
+          const d = document.createElement('div'); d.className = 'card';
+          d.innerHTML = '<h4>Almacén vacío</h4><div class="meta">Pide algo en <b>PEDIDOS</b> para que llegue el camión y empezar a vender.</div>';
+          grid.appendChild(d);
+        } else {
+          items.forEach(([k, c]) => {
+            const safeK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            const d = document.createElement('div'); d.className = 'card';
+            d.innerHTML = '<div><h4>' + k.replace('_', ' · ') + '</h4><div class="meta">Stock: <b>' + c + '</b></div></div><div class="pie"><button class="btn-acc" onclick="venderUnidad(\'' + safeK + '\')">Vender 1</button></div>';
+            grid.appendChild(d);
+          });
+        }
+      } else {
+        EXPANSIONES.forEach(exp => {
+          const ok = s.expansiones.includes(exp.id);
+          const puede = !ok && s.nivel >= exp.nivel && s.dinero >= exp.coste;
+          const d = document.createElement('div');
+          d.className = 'card' + (ok ? '' : (s.nivel < exp.nivel ? ' bloqueada' : ''));
+          d.innerHTML = '<div><h4>' + (ok ? '✅ ' : '🔒 ') + exp.nombre + '</h4><div class="meta">Nivel ' + exp.nivel + ' · $' + exp.coste.toLocaleString('es-ES') + '</div></div><div class="pie"><button class="btn-acc" ' + (ok || !puede ? 'disabled' : '') + ' onclick="comprarExpansion(' + exp.id + ')">' + (ok ? 'Abierta' : 'Ampliar') + '</button></div>';
+          grid.appendChild(d);
+        });
+        const r = document.createElement('div'); r.className = 'card';
+        r.innerHTML = '<h4>Reiniciar partida</h4><div class="meta">Vuelve a Nivel 0 limpio.</div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
+        grid.appendChild(r);
+      }
+    }
+
+    function render() {
+      document.getElementById('uiNivel').textContent = '⭐ Niv ' + s.nivel + '/' + NIVEL_MAX;
+      document.getElementById('uiXP').textContent = 'XP ' + s.xp + '/100';
+      document.getElementById('uiDinero').textContent = '💰 $' + s.dinero.toLocaleString('es-ES');
+      document.getElementById('uiGemas').textContent = '💎 ' + s.gemas;
+
+      document.getElementById('bVista0').classList.toggle('activo', s.vista === 'inicio');
+      document.getElementById('bVistaModa').classList.toggle('activo', s.vista === 'moda');
+      document.getElementById('bVistaDos').classList.toggle('activo', s.vista === 'dos');
+
+      document.getElementById('uiPlanta').textContent = '🏬 ' + (s.planta === 'moda' ? 'Planta 0: Moda' : 'Perfumería');
+      document.getElementById('uiExpansiones').textContent = '📐 Expansiones: ' + s.expansiones.length + '/4';
+      const sig = EXPANSIONES.find(e => !s.expansiones.includes(e.id));
+      document.getElementById('txtAmpliar').textContent = sig ? 'NIVEL ' + sig.nivel : 'COMPLETA';
+
+      ponerImg(document.getElementById('imgJuego'), VISTAS[s.vista] || VISTAS.inicio);
+
+      const ahora = Date.now();
+      const camionEl = document.getElementById('camionAnim');
+      if (s.entregas.length) {
+        camionEl.classList.add('activo');
+        document.getElementById('camionTexto').textContent = s.entregas[0].nom + ' (' + Math.max(1, Math.ceil((s.entregas[0].fin - ahora) / 1000)) + 's)';
+        document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahora) / 1000)) + 's)').join(' · ');
+      } else {
+        camionEl.classList.remove('activo');
+        document.getElementById('uiCamion').textContent = '🚚 Camión: Libre';
+      }
+
+      const total = Object.values(s.stock).reduce((a, b) => a + b, 0);
+      document.getElementById('uiStock').textContent = '📦 Almacén: ' + total;
+
+      renderModal();
+    }
+
+    initPersonajes();
+    render();
+    requestAnimationFrame(tickAnimacion);
+
+    setInterval(() => {
+      const ahora = Date.now();
+      let cambio = false;
+      s.entregas = s.entregas.filter(e => {
+        if (e.fin <= ahora) {
+          const k = e.planta + '_' + e.nom;
+          s.stock[k] = (s.stock[k] || 0) + e.pack;
+          subirXP(20);
+          aviso('🚚 Llegó: +' + e.pack + ' ' + e.nom);
+          cambio = true;
+          return false;
+        }
+        return true;
+      });
+      if (cambio) { guardar(); render(); }
+      else {
+        const ahoraText = Date.now();
+        if (s.entregas.length) {
+          document.getElementById('camionTexto').textContent = s.entregas[0].nom + ' (' + Math.max(1, Math.ceil((s.entregas[0].fin - ahoraText) / 1000)) + 's)';
+          document.getElementById('uiCamion').textContent = '🚚 ' + s.entregas.map(e => e.nom + ' (' + Math.max(1, Math.ceil((e.fin - ahoraText) / 1000)) + 's)').join(' · ');
+        }
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
