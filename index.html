@@ -12,7 +12,6 @@
     .escena { position: relative; width: 100%; height: 100%; overflow: hidden; }
     .escena img.fondo { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; user-select: none; -webkit-user-drag: none; }
 
-    /* Ocultar el título impreso en la parte superior central del fondo */
     .tapa-logo {
       position: fixed;
       top: 0; left: 50%;
@@ -352,10 +351,15 @@
     ];
     const MOSTRADOR = [41, 47];
 
+    // Separación mínima entre clientes en % para evitar solapamientos
+    const DIST_MIN_X = 7.5;
+    const DIST_MIN_Y = 6.5;
+    const RADIO_SEPARACION = 8.2;
+
     const CLIENTES = [
-      { id: 0, x: 8,  y: 88, tx: 8,  ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 500,  cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 10.8 },
-      { id: 1, x: 14, y: 93, tx: 14, ty: 93, dir: 'der', estado: 'fuera', esperaHasta: 2400, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 12.2 },
-      { id: 2, x: 20, y: 89, tx: 20, ty: 89, dir: 'der', estado: 'fuera', esperaHasta: 4600, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.4 }
+      { id: 0, x: 8,  y: 88, tx: 8,  ty: 88, dir: 'der', estado: 'fuera', esperaHasta: 500,  cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 10.6 },
+      { id: 1, x: 14, y: 93, tx: 14, ty: 93, dir: 'der', estado: 'fuera', esperaHasta: 3200, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.8 },
+      { id: 2, x: 20, y: 89, tx: 20, ty: 89, dir: 'der', estado: 'fuera', esperaHasta: 6100, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.1 }
     ];
 
     const base = () => ({
@@ -472,9 +476,29 @@
       CLIENTES.forEach(c => { c.el = document.getElementById('pj_' + c.id); });
     }
 
+    function puntoOcupado(x, y, excluirId) {
+      return CLIENTES.some(o => {
+        if (o.id === excluirId || o.estado === 'fuera') return false;
+        const dx = Math.abs(o.x - x);
+        const dy = Math.abs(o.y - y);
+        return dx < DIST_MIN_X && dy < DIST_MIN_Y;
+      });
+    }
+
+    function elegirPuntoLibre(puntos, excluirId, ultimoIdx) {
+      const libres = puntos
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p, idx }) => idx !== ultimoIdx && !puntoOcupado(p[0], p[1], excluirId));
+      if (libres.length) {
+        return libres[Math.floor(Math.random() * libres.length)];
+      }
+      const sinRepetir = puntos.map((p, idx) => ({ p, idx })).filter(({ idx }) => idx !== ultimoIdx);
+      return sinRepetir[Math.floor(Math.random() * sinRepetir.length)] || { p: puntos[0], idx: 0 };
+    }
+
     function planificarVisita(c) {
-      const spawn = SPAWN_PUNTOS[Math.floor(Math.random() * SPAWN_PUNTOS.length)];
-      const salida = SPAWN_PUNTOS[Math.floor(Math.random() * SPAWN_PUNTOS.length)];
+      const spawn = elegirPuntoLibre(SPAWN_PUNTOS, c.id, -1).p;
+      const salida = SPAWN_PUNTOS[(c.id + 1) % SPAWN_PUNTOS.length];
       c.x = spawn[0];
       c.y = spawn[1];
       c.dir = 'der';
@@ -483,22 +507,19 @@
       c.el.style.zIndex = String(Math.round(c.y));
       c.el.className = 'personaje cliente-' + c.id + ' parado der';
 
-      // Recorrido por toda la tienda -> paso obligatorio por caja -> salida -> desaparición
-      const pasos = 4 + Math.floor(Math.random() * 3);
+      const pasos = 4 + Math.floor(Math.random() * 2);
       const cola = [PUERTA_FUERA, PUERTA_DENTRO];
       let ultimoIdx = -1;
       for (let i = 0; i < pasos; i++) {
-        let idx;
-        do { idx = Math.floor(Math.random() * PUNTOS_INTERIOR.length); } while (idx === ultimoIdx);
-        ultimoIdx = idx;
-        cola.push(PUNTOS_INTERIOR[idx]);
+        const elegido = elegirPuntoLibre(PUNTOS_INTERIOR, c.id, ultimoIdx);
+        ultimoIdx = elegido.idx;
+        cola.push(elegido.p);
       }
 
-      // Siempre pasa por caja antes de irse
-      cola.push(MOSTRADOR);
+      const offsetCaja = (c.id - 1) * 3.8;
+      cola.push([MOSTRADOR[0] + offsetCaja, MOSTRADOR[1] + (c.id === 1 ? 2.2 : 0)]);
       c.vaAComprar = Object.values(s.stock).some(v => v > 0);
 
-      // Salida de la tienda y desaparición fuera
       cola.push(PUERTA_DENTRO, PUERTA_FUERA, salida);
       c.cola = cola;
       c.llegoMostrador = false;
@@ -521,6 +542,26 @@
       render();
     }
 
+    function aplicarSeparacion(c, dt) {
+      let sepX = 0;
+      let sepY = 0;
+      CLIENTES.forEach(o => {
+        if (o.id === c.id || o.estado === 'fuera') return;
+        const dx = c.x - o.x;
+        const dy = c.y - o.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.001 && dist < RADIO_SEPARACION) {
+          const fuerza = (RADIO_SEPARACION - dist) / RADIO_SEPARACION;
+          sepX += (dx / dist) * fuerza;
+          sepY += (dy / dist) * fuerza;
+        }
+      });
+      if (sepX !== 0 || sepY !== 0) {
+        c.x = Math.max(2, Math.min(92, c.x + sepX * 9.5 * dt));
+        c.y = Math.max(42, Math.min(96, c.y + sepY * 7.5 * dt));
+      }
+    }
+
     let lastFrame = performance.now();
     function tickAnimacion(now) {
       const dt = Math.min(0.05, (now - lastFrame) / 1000);
@@ -535,6 +576,10 @@
         }
 
         if (c.estado === 'pausa') {
+          aplicarSeparacion(c, dt);
+          c.el.style.left = c.x.toFixed(2) + '%';
+          c.el.style.top = c.y.toFixed(2) + '%';
+          c.el.style.zIndex = String(Math.round(c.y));
           c.el.className = 'personaje cliente-' + c.id + ' parado ' + c.dir;
           if (now >= c.esperaHasta) {
             if (c.llegoMostrador) {
@@ -550,7 +595,7 @@
             }
             const [nx, ny] = c.cola.shift();
             c.tx = nx; c.ty = ny;
-            c.llegoMostrador = (nx === MOSTRADOR[0] && ny === MOSTRADOR[1]);
+            c.llegoMostrador = (Math.abs(nx - MOSTRADOR[0]) <= 5 && Math.abs(ny - MOSTRADOR[1]) <= 4);
             c.estado = 'andar';
           }
           return;
@@ -568,6 +613,7 @@
         } else {
           c.x += (dx / dist) * speed * dt;
           c.y += (dy / dist) * speed * dt;
+          aplicarSeparacion(c, dt);
           if (Math.abs(dx) > 0.25) c.dir = dx < 0 ? 'izq' : 'der';
         }
 
