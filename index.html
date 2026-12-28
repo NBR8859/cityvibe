@@ -72,64 +72,53 @@
     .mueble-item {
       position: absolute;
       transform: translate(-50%, -50%);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
       pointer-events: auto;
       cursor: grab;
       user-select: none;
-      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.22));
       transition: filter 0.25s ease, opacity 0.25s ease;
     }
     .mueble-item.vacio {
-      opacity: 0.78;
-      filter: grayscale(0.45) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
+      opacity: 0.72;
+      filter: grayscale(0.45);
     }
     .mueble-item.arrastrando {
       cursor: grabbing;
       transform: translate(-50%, -50%) scale(1.08);
       z-index: 26;
     }
-    .mueble-caja {
-      width: clamp(86px, 11.5vw, 134px);
-      height: clamp(74px, 9.8vw, 114px);
-      border-radius: 14px;
-      background: rgba(255, 248, 245, 0.88);
-      border: 2px solid #d65375;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      position: relative;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
-    }
-    .mueble-item.vacio .mueble-caja {
-      border-style: dashed;
-      border-color: #8c7e94;
-      background: rgba(255, 255, 255, 0.76);
-    }
-    .mueble-caja img.sprite-mueble {
-      width: 100%; height: 100%;
-      object-fit: contain;
+    .mueble-item img.sprite-mueble {
+      width: clamp(94px, 13.5vw, 152px);
+      height: auto;
       display: block;
       mix-blend-mode: multiply;
       pointer-events: none;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.22));
     }
     .mueble-fallback {
       display: none;
+      width: 82px;
+      height: 58px;
+      border-radius: 12px;
+      background: rgba(255, 248, 245, 0.88);
+      border: 2px dashed #8c7e94;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 26px;
+      font-size: 24px;
       line-height: 1;
       color: #2b2630;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
     }
     .mueble-fallback small {
       font-size: 9px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
       color: #6f6678;
     }
-    .mueble-caja.sin-img img.sprite-mueble { display: none; }
-    .mueble-caja.sin-img .mueble-fallback { display: flex; }
+    .mueble-item.sin-img img.sprite-mueble { display: none; }
+    .mueble-item.sin-img .mueble-fallback { display: flex; }
 
     .mueble-item .etiqueta-stock {
       background: rgba(255, 255, 255, 0.94);
@@ -306,9 +295,9 @@
 <body>
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=67" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=68" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
-        <img id="imgCamion" src="./modelodecamion.jpg?v=67" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
+        <img id="imgCamion" src="./modelodecamion.jpg" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
       <div class="capa-muebles" id="capaMuebles"></div>
       <div class="capa-personajes" id="capaPersonajes"></div>
@@ -367,33 +356,33 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v67';
+    const KEY = 'tienda_v68';
     const NIVEL_MAX = 100;
 
     const CANDIDATOS_MUEBLES = {
       perchero: [
-        './modelodepercheros.jpg?v=67',
-        './modelodeperchero.jpg?v=67',
-        './modelodepercheros.png?v=67'
+        './modelodepercheros.jpg',
+        './modelodeperchero.jpg',
+        './modelodepercheros.png'
       ],
       gorros: [
-        './modelodemueblesparagorros.jpg?v=67',
-        './modelomueblesparagorros.jpg?v=67',
-        './modelodemueblesparagorros.png?v=67'
+        './modelodemueblesparagorros.jpg',
+        './modelomueblesparagorros.jpg',
+        './modelodemueblesparagorros.png'
       ],
       estantes: [
-        './modelosdeestantes.jpg?v=67',
-        './modelodeestantes.jpg?v=67',
-        './modelosdeestantes.png?v=67'
+        './modelosdeestantes.jpg',
+        './modelodeestantes.jpg',
+        './modelosdeestantes.png'
       ]
     };
 
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=67', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=67'] },
-      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=67'] },
-      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=67'] },
-      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=67'] }
+      { id: 'moda',       nombre: 'P0 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=68', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P1 · Perfumería', icono: '✨', req: 0,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=68'] },
+      { id: 'zapateria',  nombre: 'P2 · Zapatería',  icono: '👟', req: 5,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=68'] },
+      { id: 'cafeteria',  nombre: 'P3 · Cafetería',  icono: '☕', req: 10, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=68'] },
+      { id: 'tech',       nombre: 'P4 · Tech',       icono: '🎧', req: 15, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=68'] }
     ];
 
     const PEDIDOS = {
@@ -435,28 +424,28 @@
 
     const MUEBLES = {
       moda: [
-        ['Perchero Básico',   0, 90,  0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 51, y: 55 }],
-        ['Mesa Exhibición',  0, 320, 0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 58, y: 61 }],
-        ['Probador Clásico', 0, 580, 0,  { cap: 8,  venta: 0.12, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 46, y: 64 }],
-        ['Mostrador Caja',   0, 760, 0,  { cap: 10, venta: 0.06, rapidez: 0.15, ico: '🧾', sprite: 'estantes', x: 53, y: 47 }]
+        ['Perchero Básico',   0, 90,  0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 54, y: 56 }],
+        ['Mesa Exhibición',  0, 320, 0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 59, y: 62 }],
+        ['Probador Clásico', 0, 580, 0,  { cap: 8,  venta: 0.12, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 49, y: 64 }],
+        ['Mostrador Caja',   0, 760, 0,  { cap: 10, venta: 0.06, rapidez: 0.15, ico: '🧾', sprite: 'estantes', x: 55, y: 48 }]
       ],
       perfumeria: [
-        ['Expositor Básico', 0, 140, 0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 51, y: 55 }],
-        ['Vitrina Cristal',  0, 420, 0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 58, y: 61 }],
-        ['Tocador Clásico',  0, 620, 0,  { cap: 12, venta: 0.14, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 46, y: 64 }],
-        ['Tocador LED',      0, 0,   12, { cap: 22, venta: 0.18, rapidez: 0.18, ico: '✨', sprite: 'estantes', x: 53, y: 47 }]
+        ['Expositor Básico', 0, 140, 0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 54, y: 56 }],
+        ['Vitrina Cristal',  0, 420, 0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 59, y: 62 }],
+        ['Tocador Clásico',  0, 620, 0,  { cap: 12, venta: 0.14, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 49, y: 64 }],
+        ['Tocador LED',      0, 0,   12, { cap: 22, venta: 0.18, rapidez: 0.18, ico: '✨', sprite: 'estantes', x: 55, y: 48 }]
       ],
       zapateria: [
-        ['Estante Calzado',  0, 180, 0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 51, y: 55 }],
-        ['Banco Probador',   0, 480, 0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 58, y: 61 }]
+        ['Estante Calzado',  0, 180, 0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 54, y: 56 }],
+        ['Banco Probador',   0, 480, 0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 59, y: 62 }]
       ],
       cafeteria: [
-        ['Barra Espresso',   0, 220, 0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 51, y: 55 }],
-        ['Mesas Terraza',    0, 500, 0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 58, y: 61 }]
+        ['Barra Espresso',   0, 220, 0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 54, y: 56 }],
+        ['Mesas Terraza',    0, 500, 0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 59, y: 62 }]
       ],
       tech: [
-        ['Isla Demo',        0, 300, 0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 51, y: 55 }],
-        ['Caja Express',     0, 650, 0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 58, y: 61 }]
+        ['Isla Demo',        0, 300, 0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 54, y: 56 }],
+        ['Caja Express',     0, 650, 0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 59, y: 62 }]
       ]
     };
 
@@ -491,6 +480,8 @@
       s = { ...base(), ...saved };
       if (!Array.isArray(s.plantasDesbloqueadas) || !s.plantasDesbloqueadas.length) s.plantasDesbloqueadas = ['moda'];
       if (!Array.isArray(s.mueblesColocados)) s.mueblesColocados = [];
+      // Si algún mueble guardado quedó encima de la cajera, lo desplazamos un poco a la derecha
+      s.mueblesColocados.forEach(m => { if (m.x < 50) m.x = 54; });
     } catch (e) {}
 
     let camionFase = 'libre';
@@ -619,7 +610,7 @@
         cap: ef.cap,
         venta: ef.venta,
         rapidez: ef.rapidez,
-        x: Math.max(46, Math.min(64, ef.x + jitterX)),
+        x: Math.max(50, Math.min(64, ef.x + jitterX)),
         y: Math.max(46, Math.min(68, ef.y + jitterY))
       });
       subirXP(20);
@@ -658,31 +649,31 @@
       const vacio = st.stock <= 0;
       const etiqueta = vacio ? 'Vacío' : (st.stock + '/' + st.cap);
 
-      capa.innerHTML = st.items.map(m => (
-        '<div class="mueble-item' + (vacio ? ' vacio' : '') + '" data-id="' + m.id + '" data-sprite="' + (m.sprite || 'estantes') + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%" title="Arrastra para mover">' +
-          '<div class="mueble-caja">' +
-            '<img class="sprite-mueble" alt="' + m.nombre + '">' +
+      capa.innerHTML = st.items.map(m => {
+        const tipo = m.sprite || 'estantes';
+        const primerSrc = (CANDIDATOS_MUEBLES[tipo] || CANDIDATOS_MUEBLES.estantes)[0];
+        return (
+          '<div class="mueble-item' + (vacio ? ' vacio' : '') + '" data-id="' + m.id + '" data-sprite="' + tipo + '" style="left:' + m.x.toFixed(1) + '%;top:' + m.y.toFixed(1) + '%" title="Arrastra para mover">' +
+            '<img class="sprite-mueble" src="' + primerSrc + '" alt="' + m.nombre + '">' +
             '<div class="mueble-fallback"><span>' + m.ico + '</span><small>Vacío</small></div>' +
-          '</div>' +
-          '<span class="etiqueta-stock">' + m.ico + ' ' + m.nombre + ' · ' + etiqueta + '</span>' +
-        '</div>'
-      )).join('');
+            '<span class="etiqueta-stock">' + m.ico + ' ' + m.nombre + ' · ' + etiqueta + '</span>' +
+          '</div>'
+        );
+      }).join('');
 
       capa.querySelectorAll('.mueble-item').forEach(el => {
         const tipo = el.dataset.sprite || 'estantes';
         const lista = CANDIDATOS_MUEBLES[tipo] || CANDIDATOS_MUEBLES.estantes;
         const img = el.querySelector('img.sprite-mueble');
-        const caja = el.querySelector('.mueble-caja');
-        let idx = 0;
-        const probar = () => {
+        let idx = 1;
+        img.onerror = () => {
           if (idx >= lista.length) {
-            caja.classList.add('sin-img');
+            el.classList.add('sin-img');
+            img.onerror = null;
             return;
           }
-          img.onerror = probar;
           img.src = lista[idx++];
         };
-        probar();
 
         let dragging = false;
         el.addEventListener('pointerdown', e => {
@@ -715,11 +706,11 @@
     function initPersonajes() {
       const capa = document.getElementById('capaPersonajes');
       let html = '<div class="personaje cajera parado" id="pjCajera" style="left:41%;top:49%;z-index:12">' +
-        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg?v=67" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
+        '<div class="sprite-wrap"><img class="sprite-cajera" src="./modelodecajera.jpg" alt="Cajera" onerror="this.onerror=null;this.src=\'./modelodecajera.jpg\'"></div>' +
       '</div>';
       CLIENTES.forEach(c => {
         html += '<div class="personaje cliente-' + c.id + ' parado oculto ' + c.dir + '" id="pj_' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%;z-index:' + Math.round(c.y) + '">' +
-          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg?v=67" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg?v=67\';}else{this.onerror=null;}"></div></div>' +
+          '<div class="sprite-wrap"><div class="sprite-cliente-crop"><img src="./modelosdemunecos.jpg" alt="Cliente" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'./modelosdemunecos.jpg\';}else if(this.dataset.f===\'1\'){this.dataset.f=2;this.src=\'./munecos.jpg\';}else{this.onerror=null;}"></div></div>' +
         '</div>';
       });
       capa.innerHTML = html;
