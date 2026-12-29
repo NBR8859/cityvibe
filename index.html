@@ -121,7 +121,6 @@
   </style>
 </head>
 <body>
-  <!-- Sprite sheet SVG separado por modelo de moda -->
   <svg id="spriteSheetModa" width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
     <defs>
       <g id="modelo-camiseta-basica">
@@ -224,7 +223,6 @@
       return `<svg viewBox="0 0 36 36" aria-hidden="true"><use href="#${m.spriteId}"></use></svg>`;
     }
 
-    // 4 expansiones por planta en Moda y Perfumería, escaladas hasta Nivel 100
     const EXPANSIONES_PLANTA = {
       moda: [
         { nivel: 10,  coste: 800,    gema: 0,  capBonus: 20, ventaBonus: 0.03, nombre: 'Exp. 1 · Ala Lateral' },
@@ -379,6 +377,11 @@
       while (s.xp >= 100 && s.nivel < NIVEL_MAX) { s.xp -= 100; s.nivel++; s.gemas += 5; aviso('¡Nivel ' + s.nivel + '! (+5💎)'); }
       if (s.nivel >= NIVEL_MAX) { s.nivel = NIVEL_MAX; s.xp = 100; }
     }
+    function xpTramo(baseXP) {
+      if (s.nivel >= 80) return Math.round(baseXP * 1.6);
+      if (s.nivel >= 60) return Math.round(baseXP * 1.35);
+      return baseXP;
+    }
     function ponerImg(img, lista) {
       const firma = lista.join('|');
       if (img.dataset.firma === firma) return;
@@ -452,7 +455,7 @@
         x: Math.max(48, Math.min(66, ef.x + (Math.random() - 0.5) * 4)),
         y: Math.max(46, Math.min(68, ef.y + (Math.random() - 0.5) * 4))
       });
-      subirXP(20); guardar(); render();
+      subirXP(xpTramo(20)); guardar(); render();
       aviso('Colocado: ' + nom + ' (+' + ef.cap + ' cap.)');
     }
 
@@ -471,7 +474,7 @@
       const pl = k.slice(0, idx), nom = k.slice(idx + 1);
       const p = (PEDIDOS[pl] || []).find(x => x[0] === nom);
       const precio = Math.round((p ? p[5] : 85) * (1 + statsPlanta(pl).venta));
-      s.stock[k]--; s.dinero += precio; subirXP(15);
+      s.stock[k]--; s.dinero += precio; subirXP(xpTramo(15));
       guardar(); render();
       lanzarPopVenta('+$' + precio, 45, 52);
       aviso('Vendido: ' + nom + ' (+$' + precio + ')');
@@ -489,7 +492,7 @@
       s.dinero -= exp.coste;
       if (exp.gema) s.gemas -= exp.gema;
       s.expansiones[id] = actual + 1;
-      subirXP(40);
+      subirXP(xpTramo(40));
       guardar(); render();
       aviso('¡' + exp.nombre + ' desbloqueada!');
     }
@@ -501,7 +504,7 @@
         if (s.nivel < pl.req) return aviso('Requiere nivel ' + pl.req);
         if (pl.gema ? s.gemas < pl.gema : s.dinero < pl.coste) return aviso('Sin recursos');
         if (pl.gema) s.gemas -= pl.gema; else s.dinero -= pl.coste;
-        s.plantasDesbloqueadas.push(id); subirXP(30);
+        s.plantasDesbloqueadas.push(id); subirXP(xpTramo(30));
       }
       s.planta = id; guardar(); render();
     }
@@ -627,7 +630,7 @@
       const nom = k.slice(prefix.length);
       const p = (PEDIDOS[s.planta] || []).find(x => x[0] === nom);
       const precio = Math.round((p ? p[5] : 85) * (1 + statsPlanta(s.planta).venta));
-      s.stock[k]--; s.dinero += precio; subirXP(10);
+      s.stock[k]--; s.dinero += precio; subirXP(xpTramo(10));
       lanzarPopVenta('+$' + precio, 41, 38);
       guardar(); render();
     }
@@ -772,7 +775,7 @@
         if (e.fin <= ahora) {
           const k = e.planta + '_' + e.nom;
           s.stock[k] = (s.stock[k] || 0) + e.pack;
-          subirXP(20); aviso('🚚 Llegó: +' + e.pack + ' ' + e.nom);
+          subirXP(xpTramo(20)); aviso('🚚 Llegó: +' + e.pack + ' ' + e.nom);
           cambio = true; llegoAlgo = true; return false;
         }
         return true;
