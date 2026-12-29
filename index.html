@@ -41,11 +41,12 @@
       mix-blend-mode: multiply;
     }
 
+    /* Muebles visibles dentro de la tienda sin cajita blanca */
     .mueble-en-tienda {
       position: absolute; z-index: 16;
-      width: clamp(64px, 9.5vw, 115px);
+      width: clamp(72px, 10.5vw, 128px);
       transform: translate(-50%, -50%);
-      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.2));
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.22));
       pointer-events: auto;
     }
     .mueble-marco { position: relative; }
@@ -59,9 +60,9 @@
       align-content: center; justify-items: center;
     }
     .mini-prod {
-      position: relative; width: 100%; max-width: 32px; aspect-ratio: 1 / 1;
+      position: relative; width: 100%; max-width: 34px; aspect-ratio: 1 / 1;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.22));
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.24));
     }
     .mini-prod img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
     .mini-prod span {
@@ -87,11 +88,12 @@
       padding: 1px 5px; border-radius: 999px;
     }
 
+    /* Muñecos visibles sin cajita blanca ni etiquetas */
     .muneco {
-      position: absolute; z-index: 20; width: clamp(42px, 6.2vw, 62px);
+      position: absolute; z-index: 21; width: clamp(48px, 7vw, 72px);
       transform: translate(-50%, -50%);
       display: flex; flex-direction: column; align-items: center;
-      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.25));
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.28));
       will-change: left, top, transform;
     }
     .muneco img {
@@ -256,7 +258,7 @@
       { id: 'tech', nombre: 'Tech', fondo: 'disenoapp.jpg', desbloqueada: false, coste: 1000 }
     ];
 
-    const STORAGE_KEY = 'market_street_save_v3';
+    const STORAGE_KEY = 'market_street_save_v4';
 
     const estadoDefault = {
       dinero: 500,
@@ -283,16 +285,6 @@
     }
 
     let estado = cargarEstado();
-
-    function ocultarSiFalla(root = document) {
-      root.querySelectorAll('img').forEach((img) => {
-        if (img.dataset.fallbackBound) return;
-        img.dataset.fallbackBound = '1';
-        img.addEventListener('error', () => {
-          img.style.display = 'none';
-        });
-      });
-    }
 
     function mostrarToast(msg) {
       const el = document.getElementById('toast');
@@ -356,8 +348,6 @@
 
         capa.appendChild(div);
       });
-
-      ocultarSiFalla(capa);
     }
 
     function renderExhibidor() {
@@ -380,7 +370,6 @@
         slot.onclick = () => venderProducto(item.id, false);
         box.appendChild(slot);
       });
-      ocultarSiFalla(box);
     }
 
     function renderHUD() {
@@ -394,7 +383,6 @@
       const fondo = document.getElementById('fondoEscena');
       if (fondo.dataset.planta !== planta.id) {
         fondo.dataset.planta = planta.id;
-        fondo.style.display = '';
         fondo.alt = planta.nombre;
         fondo.src = planta.fondo;
       }
@@ -415,7 +403,6 @@
 
       renderMuebles();
       renderExhibidor();
-      ocultarSiFalla();
     }
 
     const PUERTA = { x: 29, y: 72 };
@@ -423,20 +410,19 @@
 
     const capaMunecos = document.getElementById('capaMunecos');
     const clientes = [
-      { nombre: 'Cliente 1', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 20, objetivo: { x: 35, y: 50 }, vel: 0.14 },
-      { nombre: 'Cliente 2', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 420, objetivo: { x: 50, y: 60 }, vel: 0.12 },
-      { nombre: 'Cliente 3', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 840, objetivo: { x: 46, y: 66 }, vel: 0.13 }
+      { nombre: 'Cliente 1', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'entrar', espera: 0, objetivo: { x: 35, y: 50 }, vel: 0.14 },
+      { nombre: 'Cliente 2', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 220, objetivo: { x: 50, y: 60 }, vel: 0.12 },
+      { nombre: 'Cliente 3', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 440, objetivo: { x: 46, y: 66 }, vel: 0.13 }
     ];
 
     const clienteEls = clientes.map((c) => {
       const el = document.createElement('div');
       el.className = 'muneco andando';
-      el.style.opacity = '0';
+      el.style.opacity = c.fase === 'entrar' ? '1' : '0';
       el.innerHTML = `<img src="${c.img}" alt="${c.nombre}">`;
       capaMunecos.appendChild(el);
       return el;
     });
-    ocultarSiFalla(capaMunecos);
 
     function elegirMuebleObjetivo() {
       const conStock = MUEBLES.filter(m => CATALOGO.some(c => c.mueble === m.id && (estado.almacen[c.id] || 0) > 0));
@@ -517,7 +503,7 @@
           el.classList.add('andando');
           if (moverHacia(c, PUERTA, c.vel)) {
             c.fase = 'espera_puerta';
-            c.espera = 240 + Math.floor(Math.random() * 220);
+            c.espera = 200 + Math.floor(Math.random() * 180);
             el.style.opacity = '0';
           }
         }
@@ -637,7 +623,6 @@
         cont.appendChild(grid);
       }
 
-      ocultarSiFalla(cont);
       panel.classList.add('abierto');
     }
 
