@@ -141,16 +141,32 @@
         <path d="M11 5h14l6 8-4 4-1-1v15H10V16l-1 1-4-4 6-8z" fill="#d97706" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
         <line x1="18" y1="9" x2="18" y2="32" stroke="#78350f" stroke-width="1.6"/>
       </g>
+      <g id="modelo-vestido-midi">
+        <path d="M13 6h10l2 9 5 16H6l5-16 2-9z" fill="#ec4899" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="11" y1="16" x2="25" y2="16" stroke="#2b2630" stroke-width="1.4"/>
+      </g>
       <g id="modelo-traje-formal">
         <path d="M11 6h14l7 8-4 4-3-3v16H11V15l-3 3-4-4 7-8z" fill="#334155" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
         <polygon points="18,6 14,15 18,22 22,15" fill="#f8fafc" stroke="#2b2630" stroke-width="1.3"/>
+      </g>
+      <g id="modelo-cazadora-cuero">
+        <path d="M11 6h14l7 8-4 4-3-3v16H11V15l-3 3-4-4 7-8z" fill="#7c2d12" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="18" y1="7" x2="18" y2="31" stroke="#cbd5e1" stroke-width="1.6"/>
+      </g>
+      <g id="modelo-gabardina-atelier">
+        <path d="M11 5h14l6 8-4 4-1-1v15H10V16l-1 1-4-4 6-8z" fill="#ca8a04" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="10" y1="19" x2="26" y2="19" stroke="#713f12" stroke-width="1.8"/>
+      </g>
+      <g id="modelo-alta-costura">
+        <path d="M12 6h12l3 10 5 15H4l5-15 3-10z" fill="#9333ea" stroke="#2b2630" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="18,11 20,15 18,19 16,15" fill="#fde047" stroke="#2b2630" stroke-width="1.1"/>
       </g>
     </defs>
   </svg>
 
   <div class="app">
     <div class="escena planta-moda" id="escena">
-      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=84" alt="Market Street">
+      <img class="fondo" id="imgJuego" src="./nivel0fondo.jpg?v=87" alt="Market Street">
       <div class="camion-repo libre" id="camionRepo">
         <img id="imgCamion" src="./modelodecamion.jpg" alt="Camión" onerror="this.onerror=null;this.style.display='none';">
       </div>
@@ -160,11 +176,11 @@
 
     <div class="hud-top">
       <div class="hud-grupo">
-        <span class="pill" id="uiNivel">⭐ Niv 0/100</span>
-        <span class="pill" id="uiXP">XP 0/100</span>
-        <span class="pill" id="uiDinero">💰 $600</span>
-        <span class="pill" id="uiGemas">💎 20</span>
-        <span class="pill" id="uiExp">📐 Exp 0/4</span>
+        <span class="pill" id="uiNivel">⭐ Niv 100/100</span>
+        <span class="pill" id="uiXP">XP 100/100</span>
+        <span class="pill" id="uiDinero">💰 $100.000</span>
+        <span class="pill" id="uiGemas">💎 500</span>
+        <span class="pill" id="uiExp">📐 Exp 4/4</span>
       </div>
     </div>
 
@@ -198,20 +214,20 @@
   <div class="aviso" id="aviso"></div>
 
   <script>
-    const KEY = 'tienda_v84';
+    const KEY = 'tienda_v87';
     const NIVEL_MAX = 100;
 
     const MODELOS_MODA = {
-      'Camiseta Básica':   { spriteId: 'modelo-camiseta-basica', color: '#60a5fa', img: null },
-      'Polo Clásico':      { spriteId: 'modelo-polo-clasico',    color: '#34d399', img: null },
-      'Vaqueros Rectos':   { spriteId: 'modelo-vaqueros-rectos', color: '#3b82f6', img: null },
-      'Chaqueta Denim':    { spriteId: 'modelo-chaqueta-denim',  color: '#2563eb', img: null },
-      'Abrigo Lana':       { spriteId: 'modelo-abrigo-lana',     color: '#d97706', img: null },
-      'Traje Formal':      { spriteId: 'modelo-traje-formal',    color: '#334155', img: null },
-      'Vestido Midi':      { spriteId: 'modelo-camiseta-basica', color: '#ec4899', img: null },
-      'Cazadora Cuero':    { spriteId: 'modelo-chaqueta-denim',  color: '#7c2d12', img: null },
-      'Gabardina Atelier': { spriteId: 'modelo-abrigo-lana',     color: '#ca8a04', img: null },
-      'Alta Costura':      { spriteId: 'modelo-traje-formal',    color: '#9333ea', img: null }
+      'Camiseta Básica':   { spriteId: 'modelo-camiseta-basica',   color: '#60a5fa', img: null },
+      'Polo Clásico':      { spriteId: 'modelo-polo-clasico',      color: '#34d399', img: null },
+      'Vaqueros Rectos':   { spriteId: 'modelo-vaqueros-rectos',   color: '#3b82f6', img: null },
+      'Chaqueta Denim':    { spriteId: 'modelo-chaqueta-denim',    color: '#2563eb', img: null },
+      'Abrigo Lana':       { spriteId: 'modelo-abrigo-lana',       color: '#d97706', img: null },
+      'Vestido Midi':      { spriteId: 'modelo-vestido-midi',      color: '#ec4899', img: null },
+      'Traje Formal':      { spriteId: 'modelo-traje-formal',      color: '#334155', img: null },
+      'Cazadora Cuero':    { spriteId: 'modelo-cazadora-cuero',    color: '#7c2d12', img: null },
+      'Gabardina Atelier': { spriteId: 'modelo-gabardina-atelier', color: '#ca8a04', img: null },
+      'Alta Costura':      { spriteId: 'modelo-alta-costura',      color: '#9333ea', img: null }
     };
 
     function renderMiniaturaModelo(nombre) {
@@ -239,11 +255,11 @@
     };
 
     const PLANTAS = [
-      { id: 'moda',       nombre: 'P1 · Moda',       icono: '👗', req: 0,   coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=84', './planta-0-moda.jpg'] },
-      { id: 'perfumeria', nombre: 'P2 · Perfumería', icono: '✨', req: 5,   coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=84'] },
-      { id: 'zapateria',  nombre: 'P3 · Zapatería',  icono: '👟', req: 20,  coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=84'] },
-      { id: 'cafeteria',  nombre: 'P4 · Cafetería',  icono: '☕', req: 40,  coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=84'] },
-      { id: 'tech',       nombre: 'P5 · Tech',       icono: '🎧', req: 60,  coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=84'] }
+      { id: 'moda',       nombre: 'P1 · Moda',       icono: '👗', req: 0,  coste: 0,     gema: 0,  fondo: ['./nivel0fondo.jpg?v=87', './planta-0-moda.jpg'] },
+      { id: 'perfumeria', nombre: 'P2 · Perfumería', icono: '✨', req: 5,  coste: 400,   gema: 0,  fondo: ['./planta-0-moda.jpg', './nivel0fondo.jpg?v=87'] },
+      { id: 'zapateria',  nombre: 'P3 · Zapatería',  icono: '👟', req: 20, coste: 1200,  gema: 0,  fondo: ['./tienda-2-plantas.jpg', './nivel0fondo.jpg?v=87'] },
+      { id: 'cafeteria',  nombre: 'P4 · Cafetería',  icono: '☕', req: 40, coste: 2800,  gema: 0,  fondo: ['./diseno-app.jpg', './tienda.jpg', './nivel0fondo.jpg?v=87'] },
+      { id: 'tech',       nombre: 'P5 · Tech',       icono: '🎧', req: 60, coste: 0,     gema: 25, fondo: ['./tienda.jpg', './nivel0fondo.jpg?v=87'] }
     ];
 
     const PEDIDOS = {
@@ -261,15 +277,15 @@
       ],
       perfumeria: [
         ['Colonia Fresca',    4,  5,   65,  6,  120],
-        ['Perfume Floral',   6,  12,  120, 9,  210],
-        ['Labial Mate',      6,  20,  95,  8,  165],
-        ['Crema de Manos',   6,  30,  110, 10, 190],
-        ['Sérum Facial',     5,  42,  180, 14, 320],
-        ['Bruma Corporal',   5,  55,  210, 15, 385],
+        ['Perfume Floral',    6,  12,  120, 9,  210],
+        ['Labial Mate',       6,  20,  95,  8,  165],
+        ['Crema de Manos',    6,  30,  110, 10, 190],
+        ['Sérum Facial',      5,  42,  180, 14, 320],
+        ['Bruma Corporal',    5,  55,  210, 15, 385],
         ['Aceite Esencial',   4,  68,  240, 17, 445],
-        ['Elixir de Lujo',   4,  80,  260, 18, 480],
-        ['Extracto Oud',     4,  92,  420, 26, 790],
-        ['Reserva Imperial', 3,  100, 590, 32, 1120]
+        ['Elixir de Lujo',    4,  80,  260, 18, 480],
+        ['Extracto Oud',      4,  92,  420, 26, 790],
+        ['Reserva Imperial',  3,  100, 590, 32, 1120]
       ],
       zapateria: [
         ['Zapatillas Urban', 4, 20, 95,  8,  170],
@@ -293,35 +309,35 @@
 
     const MUEBLES = {
       moda: [
-        ['Perchero Básico',      0,  90,   0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 54, y: 56 }],
-        ['Mesa Exhibición',     6,  320,  0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 59, y: 62 }],
-        ['Probador Clásico',    14, 580,  0,  { cap: 14, venta: 0.10, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 49, y: 64 }],
-        ['Mostrador Caja',      24, 760,  0,  { cap: 16, venta: 0.06, rapidez: 0.12, ico: '🧾', sprite: 'estantes', x: 55, y: 48 }],
-        ['Góndola Denim',       38, 1600, 0,  { cap: 28, venta: 0.08, rapidez: 0.04, ico: '👖', sprite: 'perchero', x: 51, y: 55 }],
-        ['Espejo 360°',         55, 3400, 0,  { cap: 22, venta: 0.14, rapidez: 0.05, ico: '✨', sprite: 'gorros',   x: 61, y: 53 }],
-        ['Vitrina Pasarela',    78, 7200, 10, { cap: 36, venta: 0.16, rapidez: 0.08, ico: '👑', sprite: 'estantes', x: 57, y: 61 }],
-        ['Stand Alta Costura',  96, 14000,20, { cap: 50, venta: 0.22, rapidez: 0.12, ico: '🎩', sprite: 'perchero', x: 53, y: 50 }]
+        ['Perchero Básico',      0,  90,    0,  { cap: 12, venta: 0,    rapidez: 0,    ico: '🧥', sprite: 'perchero', x: 54, y: 56 }],
+        ['Mesa Exhibición',      6,  320,   0,  { cap: 20, venta: 0.05, rapidez: 0,    ico: '👒', sprite: 'gorros',   x: 59, y: 62 }],
+        ['Probador Clásico',     14, 580,   0,  { cap: 14, venta: 0.10, rapidez: 0,    ico: '🪞', sprite: 'estantes', x: 49, y: 64 }],
+        ['Mostrador Caja',       24, 760,   0,  { cap: 16, venta: 0.06, rapidez: 0.12, ico: '🧾', sprite: 'estantes', x: 55, y: 48 }],
+        ['Góndola Denim',        38, 1600,  0,  { cap: 28, venta: 0.08, rapidez: 0.04, ico: '👖', sprite: 'perchero', x: 51, y: 55 }],
+        ['Espejo 360°',          55, 3400,  0,  { cap: 22, venta: 0.14, rapidez: 0.05, ico: '✨', sprite: 'gorros',   x: 61, y: 53 }],
+        ['Vitrina Pasarela',     78, 7200,  10, { cap: 36, venta: 0.16, rapidez: 0.08, ico: '👑', sprite: 'estantes', x: 57, y: 61 }],
+        ['Stand Alta Costura',   96, 14000, 20, { cap: 50, venta: 0.22, rapidez: 0.12, ico: '🎩', sprite: 'perchero', x: 53, y: 50 }]
       ],
       perfumeria: [
-        ['Expositor Básico',    5,  140,  0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 54, y: 56 }],
-        ['Vitrina Cristal',     16, 420,  0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 59, y: 62 }],
-        ['Tocador Clásico',     28, 620,  0,  { cap: 18, venta: 0.12, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 49, y: 64 }],
-        ['Tocador LED',         44, 0,    12, { cap: 26, venta: 0.16, rapidez: 0.14, ico: '✨', sprite: 'estantes', x: 55, y: 48 }],
-        ['Fuente de Esencias',  62, 3800, 0,  { cap: 34, venta: 0.15, rapidez: 0.06, ico: '🌿', sprite: 'gorros',   x: 52, y: 58 }],
-        ['Cúpula Olfativa',     82, 8500, 15, { cap: 44, venta: 0.19, rapidez: 0.10, ico: '🫧', sprite: 'estantes', x: 60, y: 54 }],
-        ['Cofre Coleccionista', 98, 16000,25, { cap: 58, venta: 0.24, rapidez: 0.14, ico: '🏺', sprite: 'perchero', x: 56, y: 60 }]
+        ['Expositor Básico',     5,  140,   0,  { cap: 14, venta: 0.04, rapidez: 0,    ico: '🧴', sprite: 'gorros',   x: 54, y: 56 }],
+        ['Vitrina Cristal',      16, 420,   0,  { cap: 24, venta: 0.08, rapidez: 0,    ico: '💎', sprite: 'estantes', x: 59, y: 62 }],
+        ['Tocador Clásico',      28, 620,   0,  { cap: 18, venta: 0.12, rapidez: 0,    ico: '🌸', sprite: 'perchero', x: 49, y: 64 }],
+        ['Tocador LED',          44, 0,     12, { cap: 26, venta: 0.16, rapidez: 0.14, ico: '✨', sprite: 'estantes', x: 55, y: 48 }],
+        ['Fuente de Esencias',   62, 3800,  0,  { cap: 34, venta: 0.15, rapidez: 0.06, ico: '🌿', sprite: 'gorros',   x: 52, y: 58 }],
+        ['Cúpula Olfativa',      82, 8500,  15, { cap: 44, venta: 0.19, rapidez: 0.10, ico: '🫧', sprite: 'estantes', x: 60, y: 54 }],
+        ['Cofre Coleccionista',  98, 16000, 25, { cap: 58, venta: 0.24, rapidez: 0.14, ico: '🏺', sprite: 'perchero', x: 56, y: 60 }]
       ],
       zapateria: [
-        ['Estante Calzado',     20, 180,  0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 54, y: 56 }],
-        ['Banco Probador',      30, 480,  0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 59, y: 62 }]
+        ['Estante Calzado',      20, 180,   0,  { cap: 16, venta: 0.05, rapidez: 0,    ico: '👟', sprite: 'estantes', x: 54, y: 56 }],
+        ['Banco Probador',       30, 480,   0,  { cap: 14, venta: 0.10, rapidez: 0.10, ico: '🛋️', sprite: 'gorros',   x: 59, y: 62 }]
       ],
       cafeteria: [
-        ['Barra Espresso',      40, 220,  0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 54, y: 56 }],
-        ['Mesas Terraza',       50, 500,  0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 59, y: 62 }]
+        ['Barra Espresso',       40, 220,   0,  { cap: 18, venta: 0.08, rapidez: 0.15, ico: '☕', sprite: 'estantes', x: 54, y: 56 }],
+        ['Mesas Terraza',        50, 500,   0,  { cap: 20, venta: 0.12, rapidez: 0.05, ico: '🥐', sprite: 'gorros',   x: 59, y: 62 }]
       ],
       tech: [
-        ['Isla Demo',           60, 300,  0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 54, y: 56 }],
-        ['Caja Express',        75, 650,  0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 59, y: 62 }]
+        ['Isla Demo',            60, 300,   0,  { cap: 18, venta: 0.10, rapidez: 0.08, ico: '🎧', sprite: 'gorros',   x: 54, y: 56 }],
+        ['Caja Express',         75, 650,   0,  { cap: 16, venta: 0.12, rapidez: 0.20, ico: '⚡', sprite: 'estantes', x: 59, y: 62 }]
       ]
     };
 
@@ -337,23 +353,59 @@
       { id: 2, x: 20, y: 89, tx: 20, ty: 89, dir: 'der', estado: 'fuera', esperaHasta: 6100, cola: [], el: null, vaAComprar: false, llegoMostrador: false, speed: 11.1 }
     ];
 
-    const base = () => ({
-      nivel: 0, xp: 0, dinero: 600, gemas: 20,
-      planta: 'moda', plantasDesbloqueadas: ['moda'],
-      expansiones: { moda: 0, perfumeria: 0 },
-      modal: null, stock: {}, mueblesColocados: [], entregas: []
-    });
+    const base = () => {
+      const stockInicial = {};
+      const mueblesIniciales = [];
+
+      ['moda', 'perfumeria'].forEach(plId => {
+        (PEDIDOS[plId] || []).forEach(([nom]) => {
+          stockInicial[plId + '_' + nom] = 5;
+        });
+        (MUEBLES[plId] || []).forEach(([nom, , , , ef], idx) => {
+          mueblesIniciales.push({
+            id: 'init_' + plId + '_' + idx,
+            planta: plId,
+            nombre: nom,
+            ico: ef.ico,
+            sprite: ef.sprite,
+            cap: ef.cap,
+            venta: ef.venta,
+            rapidez: ef.rapidez,
+            x: ef.x,
+            y: ef.y
+          });
+        });
+      });
+
+      return {
+        nivel: 100,
+        xp: 100,
+        dinero: 100000,
+        gemas: 500,
+        planta: 'moda',
+        plantasDesbloqueadas: ['moda', 'perfumeria'],
+        expansiones: { moda: 4, perfumeria: 4 },
+        modal: null,
+        stock: stockInicial,
+        mueblesColocados: mueblesIniciales,
+        entregas: []
+      };
+    };
 
     let s = base();
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-      s = {
-        ...base(),
-        ...saved,
-        plantasDesbloqueadas: Array.isArray(saved.plantasDesbloqueadas) && saved.plantasDesbloqueadas.length ? saved.plantasDesbloqueadas : ['moda'],
-        expansiones: { moda: 0, perfumeria: 0, ...(saved.expansiones || {}) },
-        mueblesColocados: Array.isArray(saved.mueblesColocados) ? saved.mueblesColocados.filter(m => m && typeof m.x === 'number' && typeof m.y === 'number') : []
-      };
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        s = {
+          ...base(),
+          ...saved,
+          nivel: Math.min(NIVEL_MAX, typeof saved.nivel === 'number' ? saved.nivel : 100),
+          plantasDesbloqueadas: Array.isArray(saved.plantasDesbloqueadas) && saved.plantasDesbloqueadas.length ? saved.plantasDesbloqueadas : ['moda', 'perfumeria'],
+          expansiones: { moda: 4, perfumeria: 4, ...(saved.expansiones || {}) },
+          mueblesColocados: Array.isArray(saved.mueblesColocados) ? saved.mueblesColocados.filter(m => m && typeof m.x === 'number' && typeof m.y === 'number') : base().mueblesColocados
+        };
+      }
     } catch (e) {}
 
     let camionFase = 'libre', camionSalidaTimer = null;
@@ -426,7 +478,7 @@
     function abrirModal(tab) { s.modal = tab; guardar(); render(); }
     function cambiarTab(tab) { s.modal = tab; guardar(); render(); }
     function cerrarModal() { s.modal = null; guardar(); render(); }
-    function reiniciar() { s = base(); guardar(); render(); aviso('Partida reiniciada'); }
+    function reiniciar() { s = base(); guardar(); render(); aviso('Partida reiniciada en Nivel 100'); }
 
     function pedir(i) {
       const [nom, pack, req, coste, seg] = PEDIDOS[s.planta][i];
@@ -742,7 +794,7 @@
         });
 
         const r = document.createElement('div'); r.className = 'card';
-        r.innerHTML = '<h4>Reiniciar</h4><div class="meta">Limpia partida guardada.</div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
+        r.innerHTML = '<h4>Reiniciar</h4><div class="meta">Restaura el estado inicial en Nivel 100.</div><div class="pie"><button class="btn-acc" onclick="reiniciar()">Reiniciar</button></div>';
         grid.appendChild(r);
       }
     }
