@@ -29,41 +29,64 @@
 
     .capa-entidades { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
 
+    /* Camión por la carretera superior */
     .camion-repo {
-      position: absolute; left: 10%; top: 40%;
-      z-index: 22; pointer-events: none; width: clamp(100px, 13vw, 165px);
+      position: absolute; left: -15%; top: 11%;
+      z-index: 22; pointer-events: none; width: clamp(120px, 18vw, 210px);
       transform: translate(-50%, -50%);
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.25));
-      will-change: left, top;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28));
+      will-change: left, top, transform;
     }
     .camion-repo img {
       width: 100%; height: auto; display: block; object-fit: contain;
-      mix-blend-mode: multiply;
+      border-radius: 12px; mix-blend-mode: multiply;
     }
 
+    /* Muebles visibles en la tienda (vacíos o llenos de productos) */
     .mueble-en-tienda {
       position: absolute; z-index: 16;
-      width: clamp(72px, 10.5vw, 128px);
+      width: clamp(104px, 16vw, 168px);
       transform: translate(-50%, -50%);
-      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.22));
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
       pointer-events: auto;
     }
-    .mueble-marco { position: relative; }
+    .mueble-marco {
+      position: relative;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.82);
+      border: 2px dashed rgba(219, 39, 119, 0.45);
+      padding: 4px;
+    }
+    .mueble-en-tienda.lleno .mueble-marco {
+      border-style: solid;
+      border-color: #f472b6;
+    }
     .mueble-en-tienda img.img-mueble {
       width: 100%; height: auto; object-fit: contain;
-      display: block; mix-blend-mode: multiply;
+      border-radius: 10px; display: block;
+    }
+    .mueble-etiqueta {
+      position: absolute; left: 50%; top: -10px; transform: translateX(-50%);
+      background: rgba(43,38,48,0.85); color: #fff;
+      font-size: 9px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .mueble-en-tienda.vacio .mueble-etiqueta {
+      background: #9ca3af;
     }
     .mueble-productos {
-      position: absolute; inset: 4px;
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px;
+      position: absolute; inset: 8px 6px 6px 6px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
       align-content: center; justify-items: center;
     }
     .mini-prod {
-      position: relative; width: 100%; max-width: 34px; aspect-ratio: 1 / 1;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.24));
+      position: relative; width: 100%; max-width: 44px; aspect-ratio: 1 / 1;
+      background: rgba(255,255,255,0.95); border: 1.5px solid #f472b6;
+      border-radius: 8px; padding: 2px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
     }
-    .mini-prod img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .mini-prod img { width: 100%; height: 100%; object-fit: contain; border-radius: 4px; }
     .mini-prod span {
       position: absolute; right: -4px; bottom: -4px;
       background: #db2777; color: #fff; font-size: 9px; font-weight: 800;
@@ -71,39 +94,66 @@
     }
 
     .exhibidor-productos {
-      position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%);
-      z-index: 18; display: flex; gap: 8px; padding: 4px 8px;
-      max-width: 92vw; overflow-x: auto; pointer-events: auto;
+      position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%);
+      z-index: 18; display: flex; gap: 6px; padding: 6px 10px;
+      background: rgba(255, 252, 253, 0.86); border: 2px solid #f3e8ee;
+      border-radius: 16px; max-width: 92vw; overflow-x: auto; pointer-events: auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
     }
     .producto-slot {
-      position: relative; flex: 0 0 auto; width: 48px; height: 48px;
+      position: relative; flex: 0 0 auto; width: 50px; height: 50px;
+      border-radius: 10px; background: #fff; border: 1px solid #e9d5dc;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.22));
     }
-    .producto-slot img { width: 92%; height: 92%; object-fit: contain; mix-blend-mode: multiply; }
+    .producto-slot img { width: 88%; height: 88%; object-fit: contain; }
     .producto-badge {
-      position: absolute; right: -2px; bottom: -2px;
+      position: absolute; right: -4px; bottom: -4px;
       background: #db2777; color: #fff; font-size: 10px; font-weight: 800;
       padding: 1px 5px; border-radius: 999px;
     }
 
+    /* Muñecos y cajera usando tus imágenes reales */
     .muneco {
-      position: absolute; z-index: 21; width: clamp(48px, 7vw, 72px);
+      position: absolute; z-index: 20; width: clamp(54px, 9vw, 76px);
       transform: translate(-50%, -50%);
       display: flex; flex-direction: column; align-items: center;
-      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.28));
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.28));
       will-change: left, top, transform;
     }
     .muneco img {
-      width: 100%; aspect-ratio: 1 / 1; object-fit: contain;
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+      border-radius: 16px; border: 2px solid #fff;
+      background: rgba(255,255,255,0.85);
       mix-blend-mode: multiply;
     }
     .muneco.andando img {
       animation: pasoCliente 0.45s ease-in-out infinite alternate;
     }
+    .muneco-etiqueta {
+      margin-top: 2px; font-size: 9px; font-weight: 800;
+      background: rgba(43,38,48,0.85); color: #fff; padding: 1px 6px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .muneco.pagando .muneco-etiqueta { background: #16a34a; }
     @keyframes pasoCliente {
       0% { transform: translateY(0) rotate(-2deg); }
       100% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    /* Zona visual de caja */
+    .zona-caja {
+      position: absolute; left: 50%; top: 75%; transform: translate(-50%, -50%);
+      z-index: 17; display: flex; flex-direction: column; align-items: center;
+      pointer-events: none;
+    }
+    .zona-caja img {
+      width: clamp(64px, 11vw, 90px); aspect-ratio: 1 / 1; object-fit: cover;
+      border-radius: 18px; border: 3px solid #f59e0b; background: #fff;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+    }
+    .zona-caja span {
+      margin-top: 3px; font-size: 10px; font-weight: 800;
+      background: #f59e0b; color: #2b2630; padding: 2px 8px; border-radius: 999px;
     }
 
     .hud-top {
@@ -185,6 +235,12 @@
     <div id="escena" class="escena planta-moda">
       <img id="fondoEscena" class="fondo" src="nivel0fondo.jpg" alt="Tienda">
       <div id="capaMuebles" class="capa-entidades"></div>
+
+      <div class="zona-caja">
+        <img src="modelodecajera.jpg" alt="Cajera">
+        <span>Caja</span>
+      </div>
+
       <div id="capaMunecos" class="capa-entidades"></div>
 
       <div id="camionRepo" class="camion-repo">
@@ -227,25 +283,26 @@
     const CATALOGO = [
       { id: 'camiseta', nombre: 'Camiseta Básica', precio: 25, venta: 45, img: 'camisetbasica.jpg', mueble: 'percheros' },
       { id: 'camisa', nombre: 'Camisa de Lino', precio: 40, venta: 72, img: 'camisadelino.jpg', mueble: 'percheros' },
-      { id: 'polo', nombre: 'Polo Clásico', precio: 36, venta: 66, img: 'poloclasico.jpg', mueble: 'percheros' },
-      { id: 'jersey', nombre: 'Jersey de Punto', precio: 52, venta: 98, img: 'jerseydepunto.jpg', mueble: 'percheros' },
-      { id: 'sudadera', nombre: 'Sudadera Hoodie', precio: 48, venta: 90, img: 'sudaderahoodie.jpg', mueble: 'percheros' },
       { id: 'chino', nombre: 'Pantalón Chino', precio: 45, venta: 85, img: 'pantalonchino.jpg', mueble: 'estantes' },
-      { id: 'vaqueros', nombre: 'Vaqueros Rectos', precio: 50, venta: 95, img: 'vaquerosrectos.jpg', mueble: 'estantes' },
-      { id: 'deportivas', nombre: 'Deportivas Rojas', precio: 55, venta: 105, img: 'deportivasrojas.jpg', mueble: 'estantes' },
-      { id: 'bolso', nombre: 'Bolso Tote', precio: 42, venta: 80, img: 'bolsotote.jpg', mueble: 'gorros' },
       { id: 'falda', nombre: 'Falda Plisada', precio: 38, venta: 70, img: 'faldaplisada.jpg', mueble: 'munecos' },
-      { id: 'vestido', nombre: 'Vestido', precio: 58, venta: 110, img: 'vestido.jpg', mueble: 'munecos' },
-      { id: 'traje', nombre: 'Traje Masculino', precio: 110, venta: 210, img: 'trajemasculino.jpg', mueble: 'munecos' },
+      { id: 'jersey', nombre: 'Jersey de Punto', precio: 52, venta: 98, img: 'jerseydepunto.jpg', mueble: 'percheros' },
       { id: 'vaquera', nombre: 'Cazadora Vaquera', precio: 65, venta: 125, img: 'cazadoravaquera.jpg', mueble: 'munecos' },
-      { id: 'abrigo', nombre: 'Abrigo de Lana', precio: 90, venta: 175, img: 'abrigodelana.jpg', mueble: 'munecos' }
+      { id: 'abrigo', nombre: 'Abrigo de Lana', precio: 90, venta: 175, img: 'abrigodelana.jpg', mueble: 'munecos' },
+      { id: 'deportivas', nombre: 'Deportivas Rojas', precio: 55, venta: 105, img: 'deportivasrojas.jpg', mueble: 'estantes' },
+      { id: 'botas', nombre: 'Botas', precio: 75, venta: 145, img: 'botas.jpg', mueble: 'estantes' },
+      { id: 'corbata', nombre: 'Corbata', precio: 20, venta: 38, img: 'corbata.jpg', mueble: 'gorros' },
+      { id: 'bolso', nombre: 'Bolso Tote', precio: 42, venta: 80, img: 'bolsotote.jpg', mueble: 'estantes' },
+      { id: 'cinturon', nombre: 'Cinturón', precio: 24, venta: 45, img: 'cinturon.jpg', mueble: 'gorros' },
+      { id: 'bufanda', nombre: 'Bufanda', precio: 26, venta: 50, img: 'bufanda.jpg', mueble: 'gorros' },
+      { id: 'gorra', nombre: 'Gorra Casual', precio: 22, venta: 42, img: 'gorracasual.jpg', mueble: 'gorros' },
+      { id: 'gafas', nombre: 'Gafas', precio: 35, venta: 68, img: 'gafas.jpg', mueble: 'gorros' }
     ];
 
     const MUEBLES = [
-      { id: 'percheros', nombre: 'Percheros', precio: 120, img: 'modelodepercheros.jpg', x: 31, y: 42 },
-      { id: 'gorros', nombre: 'Gorros y Acc.', precio: 100, img: 'modelodemueblesparagorros.jpg', x: 54, y: 54 },
-      { id: 'estantes', nombre: 'Estantes', precio: 140, img: 'modelosdeestantes.jpg', x: 46, y: 69 },
-      { id: 'munecos', nombre: 'Maniquíes', precio: 160, img: 'modelosdemunecos.jpg', x: 58, y: 68 }
+      { id: 'percheros', nombre: 'Percheros', precio: 120, img: 'modelodepercheros.jpg', x: 18, y: 50 },
+      { id: 'gorros', nombre: 'Gorros y Acc.', precio: 100, img: 'modelodemueblesparagorros.jpg', x: 40, y: 46 },
+      { id: 'estantes', nombre: 'Estantes', precio: 140, img: 'modelosdeestantes.jpg', x: 64, y: 48 },
+      { id: 'munecos', nombre: 'Maniquíes', precio: 160, img: 'modelosdemunecos.jpg', x: 84, y: 54 }
     ];
 
     const PLANTAS = [
@@ -253,10 +310,10 @@
       { id: 'perfumeria', nombre: 'Perfumería', fondo: 'pedidosperfumeria.jpg', desbloqueada: false, coste: 400 },
       { id: 'zapateria', nombre: 'Zapatería', fondo: 'mueblesmoda.jpg', desbloqueada: false, coste: 600 },
       { id: 'cafeteria', nombre: 'Cafetería', fondo: 'mueblesperfumeria.jpg', desbloqueada: false, coste: 800 },
-      { id: 'tech', nombre: 'Tech', fondo: 'diseno-app.jpg', desbloqueada: false, coste: 1000 }
+      { id: 'tech', nombre: 'Tech', fondo: 'disenoapp.jpg', desbloqueada: false, coste: 1000 }
     ];
 
-    const STORAGE_KEY = 'market_street_save_v4';
+    const STORAGE_KEY = 'market_street_save_v2';
 
     const estadoDefault = {
       dinero: 500,
@@ -283,6 +340,23 @@
     }
 
     let estado = cargarEstado();
+
+    function svgPlaceholder(texto) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="100%" height="100%" fill="#fce7f3"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#9d174d" font-family="sans-serif" font-size="14" font-weight="bold">${texto}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function aplicarFallbackImagenes(root = document) {
+      root.querySelectorAll('img').forEach((img) => {
+        if (img.dataset.fallbackBound) return;
+        img.dataset.fallbackBound = '1';
+        img.addEventListener('error', () => {
+          if (img.dataset.fallbackApplied) return;
+          img.dataset.fallbackApplied = '1';
+          img.src = svgPlaceholder(img.alt || 'Img');
+        });
+      });
+    }
 
     function mostrarToast(msg) {
       const el = document.getElementById('toast');
@@ -319,7 +393,7 @@
       MUEBLES.forEach((m) => {
         const itemsEnMueble = CATALOGO.filter(c => c.mueble === m.id && (estado.almacen[c.id] || 0) > 0);
         const div = document.createElement('div');
-        div.className = 'mueble-en-tienda';
+        div.className = `mueble-en-tienda ${itemsEnMueble.length ? 'lleno' : 'vacio'}`;
         div.style.left = `${m.x}%`;
         div.style.top = `${m.y}%`;
 
@@ -332,6 +406,7 @@
 
         div.innerHTML = `
           <div class="mueble-marco">
+            <span class="mueble-etiqueta">${itemsEnMueble.length ? m.nombre : `${m.nombre} · Vacío`}</span>
             <img class="img-mueble" src="${m.img}" alt="${m.nombre}">
             <div class="mueble-productos">${prodsHtml}</div>
           </div>
@@ -346,6 +421,8 @@
 
         capa.appendChild(div);
       });
+
+      aplicarFallbackImagenes(capa);
     }
 
     function renderExhibidor() {
@@ -368,6 +445,7 @@
         slot.onclick = () => venderProducto(item.id, false);
         box.appendChild(slot);
       });
+      aplicarFallbackImagenes(box);
     }
 
     function renderHUD() {
@@ -381,6 +459,7 @@
       const fondo = document.getElementById('fondoEscena');
       if (fondo.dataset.planta !== planta.id) {
         fondo.dataset.planta = planta.id;
+        fondo.dataset.fallbackApplied = '';
         fondo.alt = planta.nombre;
         fondo.src = planta.fondo;
       }
@@ -401,32 +480,37 @@
 
       renderMuebles();
       renderExhibidor();
+      aplicarFallbackImagenes();
     }
 
-    const PUERTA = { x: 29, y: 72 };
-    const CAJA = { x: 42, y: 55 };
+    /* Clientes con recorrido coherente: entrar -> mueble -> caja -> pagar -> salir */
+    const PUERTA = { x: 10, y: 74 };
+    const CAJA = { x: 46, y: 75 };
+    const SALIDA = { x: 92, y: 76 };
 
     const capaMunecos = document.getElementById('capaMunecos');
     const clientes = [
-      { nombre: 'Cliente 1', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'entrar', espera: 0, objetivo: { x: 35, y: 50 }, vel: 0.14 },
-      { nombre: 'Cliente 2', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 220, objetivo: { x: 50, y: 60 }, vel: 0.12 },
-      { nombre: 'Cliente 3', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 440, objetivo: { x: 46, y: 66 }, vel: 0.13 }
+      { nombre: 'Cliente 1', img: 'modelosdemunecos.jpg', x: 12, y: 74, fase: 'entrar', espera: 0, objetivo: { x: 18, y: 60 }, vel: 0.14 },
+      { nombre: 'Cliente 2', img: 'modelosdemunecos.jpg', x: 38, y: 64, fase: 'mirar', espera: 50, objetivo: { x: 64, y: 58 }, vel: 0.12 }
     ];
 
     const clienteEls = clientes.map((c) => {
       const el = document.createElement('div');
       el.className = 'muneco andando';
-      el.style.opacity = c.fase === 'entrar' ? '1' : '0';
-      el.innerHTML = `<img src="${c.img}" alt="${c.nombre}">`;
+      el.innerHTML = `
+        <img src="${c.img}" alt="${c.nombre}">
+        <div class="muneco-etiqueta">Entrando...</div>
+      `;
       capaMunecos.appendChild(el);
       return el;
     });
+    aplicarFallbackImagenes(capaMunecos);
 
     function elegirMuebleObjetivo() {
       const conStock = MUEBLES.filter(m => CATALOGO.some(c => c.mueble === m.id && (estado.almacen[c.id] || 0) > 0));
       const lista = conStock.length ? conStock : MUEBLES;
       const m = lista[Math.floor(Math.random() * lista.length)];
-      return { x: m.x, y: m.y + 6 };
+      return { x: m.x, y: m.y + 10 };
     }
 
     function moverHacia(entidad, destino, vel) {
@@ -443,49 +527,47 @@
       return false;
     }
 
+    /* Camión recorriendo la carretera superior */
     const camionEl = document.getElementById('camionRepo');
-    let camionProgreso = 0;
+    let camionX = -12;
+    let camionDir = 1;
 
     function animarMundo() {
-      camionProgreso += 0.0022;
-      if (camionProgreso > 1.08) camionProgreso = -0.08;
-      const cx = camionProgreso * 54;
-      const cy = 50 - camionProgreso * 50;
-      camionEl.style.left = `${cx}%`;
-      camionEl.style.top = `${cy}%`;
+      camionX += 0.16 * camionDir;
+      if (camionX > 112) camionDir = -1;
+      else if (camionX < -12) camionDir = 1;
+      camionEl.style.left = `${camionX}%`;
+      camionEl.style.top = camionDir === 1 ? '10.5%' : '13.5%';
+      camionEl.style.transform = `translate(-50%, -50%) scaleX(${camionDir})`;
 
       clientes.forEach((c, i) => {
         const el = clienteEls[i];
+        const etq = el.querySelector('.muneco-etiqueta');
 
-        if (c.fase === 'espera_puerta') {
-          el.style.opacity = '0';
-          c.espera -= 1;
-          if (c.espera <= 0) {
-            c.x = PUERTA.x;
-            c.y = PUERTA.y;
-            c.objetivo = elegirMuebleObjetivo();
-            c.fase = 'entrar';
-            el.style.opacity = '1';
-          }
-        } else if (c.fase === 'entrar') {
-          el.style.opacity = '1';
+        if (c.fase === 'entrar') {
           el.classList.add('andando');
+          el.classList.remove('pagando');
+          etq.textContent = 'Mirando...';
           if (moverHacia(c, c.objetivo, c.vel)) {
             c.fase = 'mirar';
             c.espera = 95;
           }
         } else if (c.fase === 'mirar') {
           el.classList.remove('andando');
+          etq.textContent = 'Eligiendo';
           c.espera -= 1;
           if (c.espera <= 0) c.fase = 'ir_caja';
         } else if (c.fase === 'ir_caja') {
           el.classList.add('andando');
+          etq.textContent = 'A caja';
           if (moverHacia(c, CAJA, c.vel)) {
             c.fase = 'pagar';
             c.espera = 75;
           }
         } else if (c.fase === 'pagar') {
           el.classList.remove('andando');
+          el.classList.add('pagando');
+          etq.textContent = 'Pagando...';
           c.espera -= 1;
           if (c.espera <= 0) {
             const conStock = CATALOGO.filter(item => (estado.almacen[item.id] || 0) > 0);
@@ -499,10 +581,13 @@
           }
         } else if (c.fase === 'salir') {
           el.classList.add('andando');
-          if (moverHacia(c, PUERTA, c.vel)) {
-            c.fase = 'espera_puerta';
-            c.espera = 200 + Math.floor(Math.random() * 180);
-            el.style.opacity = '0';
+          el.classList.remove('pagando');
+          etq.textContent = 'Saliendo';
+          if (moverHacia(c, SALIDA, c.vel)) {
+            c.x = PUERTA.x;
+            c.y = PUERTA.y;
+            c.objetivo = elegirMuebleObjetivo();
+            c.fase = 'entrar';
           }
         }
 
@@ -558,7 +643,7 @@
           card.innerHTML = `
             <img src="${m.img}" alt="${m.nombre}">
             <div class="card-titulo">${m.nombre}</div>
-            <div class="card-meta">${cant > 0 ? `${cant} productos colocados` : 'Listo para pedidos'}</div>
+            <div class="card-meta">${cant > 0 ? `${cant} productos colocados` : 'Vacío · Haz un pedido'}</div>
             <button class="accion-btn">${cant > 0 ? 'Ver pedidos' : 'Rellenar'}</button>
           `;
           card.querySelector('button').onclick = () => abrirPanel('pedidos');
@@ -621,6 +706,7 @@
         cont.appendChild(grid);
       }
 
+      aplicarFallbackImagenes(cont);
       panel.classList.add('abierto');
     }
 
