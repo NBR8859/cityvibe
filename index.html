@@ -29,27 +29,6 @@
 
     .capa-entidades { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
 
-    /* Puerta colocada sobre la entrada real de la tienda */
-    .puerta-supermercado {
-      position: absolute; left: 29%; top: 63%;
-      width: clamp(44px, 6.2vw, 72px); height: clamp(66px, 11vw, 110px);
-      transform: translate(-50%, -50%) skewY(22deg);
-      z-index: 19; pointer-events: none;
-      display: flex; overflow: hidden;
-      perspective: 400px;
-    }
-    .hoja-puerta {
-      flex: 1; height: 100%;
-      background: linear-gradient(180deg, rgba(186, 230, 253, 0.45), rgba(125, 211, 252, 0.25));
-      border: 1.5px solid rgba(255, 255, 255, 0.7);
-      transition: transform 0.35s ease;
-    }
-    .hoja-puerta.izq { transform-origin: left center; }
-    .hoja-puerta.der { transform-origin: right center; }
-    .puerta-supermercado.abierta .hoja-puerta.izq { transform: rotateY(-78deg); }
-    .puerta-supermercado.abierta .hoja-puerta.der { transform: rotateY(78deg); }
-
-    /* Camión por la carretera diagonal */
     .camion-repo {
       position: absolute; left: 10%; top: 40%;
       z-index: 22; pointer-events: none; width: clamp(100px, 13vw, 165px);
@@ -62,7 +41,6 @@
       mix-blend-mode: multiply;
     }
 
-    /* Muebles dentro de la tienda sin cajita blanca */
     .mueble-en-tienda {
       position: absolute; z-index: 16;
       width: clamp(64px, 9.5vw, 115px);
@@ -109,7 +87,6 @@
       padding: 1px 5px; border-radius: 999px;
     }
 
-    /* Muñecos sin cajita blanca ni etiquetas */
     .muneco {
       position: absolute; z-index: 20; width: clamp(42px, 6.2vw, 62px);
       transform: translate(-50%, -50%);
@@ -208,12 +185,6 @@
     <div id="escena" class="escena planta-moda">
       <img id="fondoEscena" class="fondo" src="nivel0fondo.jpg" alt="Tienda">
       <div id="capaMuebles" class="capa-entidades"></div>
-
-      <div id="puertaSupermercado" class="puerta-supermercado" aria-hidden="true">
-        <div class="hoja-puerta izq"></div>
-        <div class="hoja-puerta der"></div>
-      </div>
-
       <div id="capaMunecos" class="capa-entidades"></div>
 
       <div id="camionRepo" class="camion-repo">
@@ -256,22 +227,20 @@
     const CATALOGO = [
       { id: 'camiseta', nombre: 'Camiseta Básica', precio: 25, venta: 45, img: 'camisetbasica.jpg', mueble: 'percheros' },
       { id: 'camisa', nombre: 'Camisa de Lino', precio: 40, venta: 72, img: 'camisadelino.jpg', mueble: 'percheros' },
-      { id: 'chino', nombre: 'Pantalón Chino', precio: 45, venta: 85, img: 'pantalonchino.jpg', mueble: 'estantes' },
-      { id: 'falda', nombre: 'Falda Plisada', precio: 38, venta: 70, img: 'faldaplisada.jpg', mueble: 'munecos' },
+      { id: 'polo', nombre: 'Polo Clásico', precio: 36, venta: 66, img: 'poloclasico.jpg', mueble: 'percheros' },
       { id: 'jersey', nombre: 'Jersey de Punto', precio: 52, venta: 98, img: 'jerseydepunto.jpg', mueble: 'percheros' },
-      { id: 'vaquera', nombre: 'Cazadora Vaquera', precio: 65, venta: 125, img: 'cazadoravaquera.jpg', mueble: 'munecos' },
-      { id: 'abrigo', nombre: 'Abrigo de Lana', precio: 90, venta: 175, img: 'abrigodelana.jpg', mueble: 'munecos' },
+      { id: 'sudadera', nombre: 'Sudadera Hoodie', precio: 48, venta: 90, img: 'suderahoodie.jpg', mueble: 'percheros' },
+      { id: 'chino', nombre: 'Pantalón Chino', precio: 45, venta: 85, img: 'pantalonchino.jpg', mueble: 'estantes' },
+      { id: 'vaqueros', nombre: 'Vaqueros Rectos', precio: 50, venta: 95, img: 'vaquerosrectos.jpg', mueble: 'estantes' },
       { id: 'deportivas', nombre: 'Deportivas Rojas', precio: 55, venta: 105, img: 'deportivasrojas.jpg', mueble: 'estantes' },
-      { id: 'botas', nombre: 'Botas', precio: 75, venta: 145, img: 'botas.jpg', mueble: 'estantes' },
-      { id: 'corbata', nombre: 'Corbata', precio: 20, venta: 38, img: 'corbata.jpg', mueble: 'gorros' },
-      { id: 'bolso', nombre: 'Bolso Tote', precio: 42, venta: 80, img: 'bolsotote.jpg', mueble: 'estantes' },
-      { id: 'cinturon', nombre: 'Cinturón', precio: 24, venta: 45, img: 'cinturon.jpg', mueble: 'gorros' },
-      { id: 'bufanda', nombre: 'Bufanda', precio: 26, venta: 50, img: 'bufanda.jpg', mueble: 'gorros' },
-      { id: 'gorra', nombre: 'Gorra Casual', precio: 22, venta: 42, img: 'gorracasual.jpg', mueble: 'gorros' },
-      { id: 'gafas', nombre: 'Gafas', precio: 35, venta: 68, img: 'gafas.jpg', mueble: 'gorros' }
+      { id: 'bolso', nombre: 'Bolso Tote', precio: 42, venta: 80, img: 'bolsotote.jpg', mueble: 'gorros' },
+      { id: 'falda', nombre: 'Falda Plisada', precio: 38, venta: 70, img: 'faldaplisada.jpg', mueble: 'munecos' },
+      { id: 'vestido', nombre: 'Vestido', precio: 58, venta: 110, img: 'vestido.jpg', mueble: 'munecos' },
+      { id: 'traje', nombre: 'Traje Masculino', precio: 110, venta: 210, img: 'trajemascuclino.jpg', mueble: 'munecos' },
+      { id: 'vaquera', nombre: 'Cazadora Vaquera', precio: 65, venta: 125, img: 'cazadoravaquera.jpg', mueble: 'munecos' },
+      { id: 'abrigo', nombre: 'Abrigo de Lana', precio: 90, venta: 175, img: 'abrigodelana.jpg', mueble: 'munecos' }
     ];
 
-    /* Coordenadas interiores de la tienda (sin pisar a la cajera ni salirse de las paredes) */
     const MUEBLES = [
       { id: 'percheros', nombre: 'Percheros', precio: 120, img: 'modelodepercheros.jpg', x: 31, y: 42 },
       { id: 'gorros', nombre: 'Gorros y Acc.', precio: 100, img: 'modelodemueblesparagorros.jpg', x: 54, y: 54 },
@@ -287,7 +256,7 @@
       { id: 'tech', nombre: 'Tech', fondo: 'disenoapp.jpg', desbloqueada: false, coste: 1000 }
     ];
 
-    const STORAGE_KEY = 'market_street_save_v2';
+    const STORAGE_KEY = 'market_street_save_v3';
 
     const estadoDefault = {
       dinero: 500,
@@ -315,19 +284,12 @@
 
     let estado = cargarEstado();
 
-    function svgPlaceholder(texto) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="100%" height="100%" fill="#fce7f3"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#9d174d" font-family="sans-serif" font-size="14" font-weight="bold">${texto}</text></svg>`;
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
-
-    function aplicarFallbackImagenes(root = document) {
+    function ocultarSiFalla(root = document) {
       root.querySelectorAll('img').forEach((img) => {
         if (img.dataset.fallbackBound) return;
         img.dataset.fallbackBound = '1';
         img.addEventListener('error', () => {
-          if (img.dataset.fallbackApplied) return;
-          img.dataset.fallbackApplied = '1';
-          img.src = svgPlaceholder(img.alt || 'Img');
+          img.style.display = 'none';
         });
       });
     }
@@ -395,7 +357,7 @@
         capa.appendChild(div);
       });
 
-      aplicarFallbackImagenes(capa);
+      ocultarSiFalla(capa);
     }
 
     function renderExhibidor() {
@@ -418,7 +380,7 @@
         slot.onclick = () => venderProducto(item.id, false);
         box.appendChild(slot);
       });
-      aplicarFallbackImagenes(box);
+      ocultarSiFalla(box);
     }
 
     function renderHUD() {
@@ -432,7 +394,7 @@
       const fondo = document.getElementById('fondoEscena');
       if (fondo.dataset.planta !== planta.id) {
         fondo.dataset.planta = planta.id;
-        fondo.dataset.fallbackApplied = '';
+        fondo.style.display = '';
         fondo.alt = planta.nombre;
         fondo.src = planta.fondo;
       }
@@ -453,14 +415,12 @@
 
       renderMuebles();
       renderExhibidor();
-      aplicarFallbackImagenes();
+      ocultarSiFalla();
     }
 
-    /* Entrar por el felpudo -> mueble -> mostrador de caja -> salir por la puerta */
     const PUERTA = { x: 29, y: 72 };
     const CAJA = { x: 42, y: 55 };
 
-    const puertaEl = document.getElementById('puertaSupermercado');
     const capaMunecos = document.getElementById('capaMunecos');
     const clientes = [
       { nombre: 'Cliente 1', img: 'modelosdemunecos.jpg', x: PUERTA.x, y: PUERTA.y, fase: 'espera_puerta', espera: 20, objetivo: { x: 35, y: 50 }, vel: 0.14 },
@@ -476,7 +436,7 @@
       capaMunecos.appendChild(el);
       return el;
     });
-    aplicarFallbackImagenes(capaMunecos);
+    ocultarSiFalla(capaMunecos);
 
     function elegirMuebleObjetivo() {
       const conStock = MUEBLES.filter(m => CATALOGO.some(c => c.mueble === m.id && (estado.almacen[c.id] || 0) > 0));
@@ -499,7 +459,6 @@
       return false;
     }
 
-    /* Camión recorriendo la carretera diagonal de izquierda-abajo a arriba-centro */
     const camionEl = document.getElementById('camionRepo');
     let camionProgreso = 0;
 
@@ -510,8 +469,6 @@
       const cy = 50 - camionProgreso * 50;
       camionEl.style.left = `${cx}%`;
       camionEl.style.top = `${cy}%`;
-
-      let alguienEnPuerta = false;
 
       clientes.forEach((c, i) => {
         const el = clienteEls[i];
@@ -529,7 +486,6 @@
         } else if (c.fase === 'entrar') {
           el.style.opacity = '1';
           el.classList.add('andando');
-          if (Math.hypot(c.x - PUERTA.x, c.y - PUERTA.y) < 10) alguienEnPuerta = true;
           if (moverHacia(c, c.objetivo, c.vel)) {
             c.fase = 'mirar';
             c.espera = 95;
@@ -559,7 +515,6 @@
           }
         } else if (c.fase === 'salir') {
           el.classList.add('andando');
-          if (Math.hypot(c.x - PUERTA.x, c.y - PUERTA.y) < 10) alguienEnPuerta = true;
           if (moverHacia(c, PUERTA, c.vel)) {
             c.fase = 'espera_puerta';
             c.espera = 240 + Math.floor(Math.random() * 220);
@@ -570,8 +525,6 @@
         el.style.left = `${c.x}%`;
         el.style.top = `${c.y}%`;
       });
-
-      puertaEl.classList.toggle('abierta', alguienEnPuerta);
 
       requestAnimationFrame(animarMundo);
     }
@@ -684,7 +637,7 @@
         cont.appendChild(grid);
       }
 
-      aplicarFallbackImagenes(cont);
+      ocultarSiFalla(cont);
       panel.classList.add('abierto');
     }
 
